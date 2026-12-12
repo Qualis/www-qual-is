@@ -22,21 +22,14 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html", "lcov"],
+      include: ["src/**/*.{ts,tsx}"],
       exclude: [
-        "node_modules/**",
-        ".next/**",
-        "out/**",
         "**/*.config.*",
         "**/*.d.ts",
         "**/interfaces/**",
-        "playwright/**",
-        "e2e/**",
-        "coverage/**",
         "**/app/**/page.tsx",
         "**/app/layout.tsx",
         "**/app/sitemap.ts",
-        ".dependency-cruiser.js",
-        ".claude/**",
       ],
       thresholds: {
         lines: 100,
