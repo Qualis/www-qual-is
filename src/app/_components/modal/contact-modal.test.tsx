@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+import Modal from "react-modal";
 import { ContactModal } from "./contact-modal";
 
 vi.mock("react-modal", () => {
@@ -174,5 +175,21 @@ describe("ContactModal", () => {
     );
     const svgs = container.querySelectorAll("svg");
     expect(svgs.length).toBeGreaterThan(0);
+  });
+
+  it("should set the app element to #__next when it exists", () => {
+    const appElement = document.getElementById("__next");
+
+    render(<ContactModal isOpen={true} onClose={mockOnClose} />);
+
+    expect(Modal.setAppElement).toHaveBeenCalledWith(appElement);
+  });
+
+  it("should not set the app element when #__next does not exist", () => {
+    document.getElementById("__next")?.remove();
+
+    render(<ContactModal isOpen={true} onClose={mockOnClose} />);
+
+    expect(Modal.setAppElement).not.toHaveBeenCalled();
   });
 });

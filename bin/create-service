@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 NODE_ENV=production npm run build &&
-version=$(node -p "require('./package.json').version") &&
+version=$(git -c safe.directory="$(pwd)" rev-parse --short HEAD) &&
 
 mkdir -p dist &&
 tar -czf "dist/www-qual-is-${version}.tar.gz" .next public &&

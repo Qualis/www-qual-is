@@ -61,11 +61,9 @@ const Switch = () => {
   }, [mode]);
 
   const handleModeSwitch = () => {
-    const index = modes.indexOf(mode);
-    const nextMode = modes[(index + 1) % modes.length];
-    if (nextMode) {
-      setMode(nextMode);
-    }
+    const modesAfterCurrent = modes.slice(modes.indexOf(mode) + 1);
+    const [nextMode = "system"] = modesAfterCurrent;
+    setMode(nextMode);
   };
   return (
     <button

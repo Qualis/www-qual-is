@@ -17,21 +17,19 @@ export function TopicFilter({ topics, allPosts }: TopicFilterProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (containerRef.current) {
-      const buttons = containerRef.current.querySelectorAll("button");
-      let maxWidth = 0;
+    const buttons = containerRef.current?.querySelectorAll("button");
+    let maxWidth = 0;
 
-      buttons.forEach((button) => {
-        button.style.width = "auto";
-        const buttonWidth = button.getBoundingClientRect().width;
-        maxWidth = Math.max(maxWidth, buttonWidth);
+    buttons?.forEach((button) => {
+      button.style.width = "auto";
+      const buttonWidth = button.getBoundingClientRect().width;
+      maxWidth = Math.max(maxWidth, buttonWidth);
+    });
+
+    if (maxWidth > 0) {
+      buttons?.forEach((button) => {
+        button.style.width = `${maxWidth}px`;
       });
-
-      if (maxWidth > 0) {
-        buttons.forEach((button) => {
-          button.style.width = `${maxWidth}px`;
-        });
-      }
     }
   }, [topics]);
 
