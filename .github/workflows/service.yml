@@ -42,7 +42,7 @@ jobs:
         name: Docker:Build
         shell: bash
         run: |
-          ./build-service.sh | tail -n1 >> $GITHUB_OUTPUT
+          ./build-service.sh | tail -n1 >> "$GITHUB_OUTPUT"
 
       - id: image-push
         name: Docker:Push
