@@ -50,7 +50,7 @@ export default function Footer() {
             </div>
 
             <div className="flex items-center space-x-4">
-              <SocialLinks />
+              <SocialLinks location="Footer" />
             </div>
           </div>
         </div>

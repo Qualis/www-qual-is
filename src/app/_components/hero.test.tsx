@@ -66,6 +66,14 @@ describe("Hero", () => {
     expect(reachOutButton).toBeInTheDocument();
   });
 
+  it("should record hero 'Reach out' clicks as an analytics event", () => {
+    render(<Hero />);
+
+    const reachOutButton = screen.getByRole("button", { name: /Reach out/i });
+    expect(reachOutButton).toHaveAttribute("data-umami-event", "Reach out");
+    expect(reachOutButton).toHaveAttribute("data-umami-event-location", "Hero");
+  });
+
   it("should render 'Services on offer' link", () => {
     render(<Hero />);
 

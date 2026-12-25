@@ -17,7 +17,11 @@ vi.mock("./modal/contact-modal", () => ({
 }));
 
 vi.mock("./social-links", () => ({
-  default: () => <div data-testid="social-links">Social Links</div>,
+  default: ({ location }: { location: string }) => (
+    <div data-testid="social-links" data-location={location}>
+      Social Links
+    </div>
+  ),
 }));
 
 vi.mock("next/link", () => ({
@@ -179,6 +183,15 @@ describe("Footer", () => {
     expect(flexContainer).toHaveClass("items-center");
     expect(flexContainer).toHaveClass("h-20");
     expect(flexContainer).toHaveClass("pb-6");
+  });
+
+  it("should record social link clicks as coming from the footer", () => {
+    render(<Footer />);
+
+    expect(screen.getByTestId("social-links")).toHaveAttribute(
+      "data-location",
+      "Footer"
+    );
   });
 
   it("should render social links in flex container", () => {

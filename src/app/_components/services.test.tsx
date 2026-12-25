@@ -169,6 +169,17 @@ describe("Services", () => {
     expect(contactModal).toHaveAttribute("data-open", "false");
   });
 
+  it("should record services 'Reach out' clicks as an analytics event", () => {
+    render(<Services />);
+
+    const reachOutButton = screen.getByRole("button", { name: /Reach out/i });
+    expect(reachOutButton).toHaveAttribute("data-umami-event", "Reach out");
+    expect(reachOutButton).toHaveAttribute(
+      "data-umami-event-location",
+      "Services"
+    );
+  });
+
   it("should open ContactModal when Reach out button is clicked", () => {
     render(<Services />);
 

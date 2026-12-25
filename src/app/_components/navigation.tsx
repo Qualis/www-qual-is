@@ -59,7 +59,7 @@ export function Navigation() {
 
           <div className="flex items-center space-x-4">
             <div className="hidden md:block">
-              <SocialLinks />
+              <SocialLinks location="Navigation" />
             </div>
             <ThemeSwitcher />
 
@@ -112,7 +112,7 @@ export function Navigation() {
                 Blog
               </Link>
               <div className="pt-4 mt-2 border-t border-primary/10 flex justify-center">
-                <SocialLinks />
+                <SocialLinks location="Navigation" />
               </div>
             </div>
           </div>

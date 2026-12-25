@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-export default function SocialLinks() {
+interface SocialLinksProps {
+  readonly location: string;
+}
+
+export default function SocialLinks({ location }: SocialLinksProps) {
   return (
     <div className="flex items-center space-x-4">
       <Link
@@ -9,6 +13,8 @@ export default function SocialLinks() {
         rel="noopener noreferrer"
         className="text-primary dark:text-primary-dark transition-colors"
         aria-label="LinkedIn Profile"
+        data-umami-event="LinkedIn"
+        data-umami-event-location={location}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

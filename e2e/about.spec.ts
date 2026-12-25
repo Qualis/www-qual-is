@@ -104,6 +104,22 @@ test.describe("About Page", () => {
     await expect(modal).toBeVisible({ timeout: 5000 });
   });
 
+  test("should record about 'Reach out' clicks as an analytics event", async ({
+    page,
+  }) => {
+    await page.goto("/about");
+
+    const reachOutButton = page.getByRole("button", { name: /reach out/i });
+    await expect(reachOutButton).toHaveAttribute(
+      "data-umami-event",
+      "Reach out"
+    );
+    await expect(reachOutButton).toHaveAttribute(
+      "data-umami-event-location",
+      "About"
+    );
+  });
+
   test("should have proper navigation back to home", async ({ page }) => {
     await page.goto("/about");
 
