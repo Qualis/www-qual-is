@@ -7,7 +7,11 @@ vi.mock("./theme-switcher", () => ({
 }));
 
 vi.mock("./social-links", () => ({
-  default: () => <div data-testid="social-links">Social Links</div>,
+  default: ({ location }: { location: string }) => (
+    <div data-testid="social-links" data-location={location}>
+      Social Links
+    </div>
+  ),
 }));
 
 vi.mock("next/link", () => ({
@@ -298,6 +302,17 @@ describe("Navigation", () => {
 
     const socialLinks = screen.getAllByTestId("social-links");
     expect(socialLinks.length).toBe(2);
+  });
+
+  it("should record social link clicks as coming from the navigation", () => {
+    render(<Navigation />);
+
+    fireEvent.click(screen.getByLabelText("Toggle menu"));
+
+    const locations = screen
+      .getAllByTestId("social-links")
+      .map((socialLinks) => socialLinks.dataset.location);
+    expect(locations).toEqual(["Navigation", "Navigation"]);
   });
 
   it("should render desktop social links with hidden class", () => {

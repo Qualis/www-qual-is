@@ -4,13 +4,24 @@ import SocialLinks from "./social-links";
 
 describe("SocialLinks", () => {
   it("should render LinkedIn link", () => {
-    render(<SocialLinks />);
+    render(<SocialLinks location="Footer" />);
     const linkedInLink = screen.getByLabelText("LinkedIn Profile");
     expect(linkedInLink).toBeInTheDocument();
   });
 
+  it("should record LinkedIn clicks as an analytics event with their location", () => {
+    render(<SocialLinks location="Navigation" />);
+
+    const linkedInLink = screen.getByLabelText("LinkedIn Profile");
+    expect(linkedInLink).toHaveAttribute("data-umami-event", "LinkedIn");
+    expect(linkedInLink).toHaveAttribute(
+      "data-umami-event-location",
+      "Navigation"
+    );
+  });
+
   it("should have correct LinkedIn href", () => {
-    render(<SocialLinks />);
+    render(<SocialLinks location="Footer" />);
     const linkedInLink = screen.getByLabelText("LinkedIn Profile");
     expect(linkedInLink).toHaveAttribute(
       "href",
@@ -19,19 +30,19 @@ describe("SocialLinks", () => {
   });
 
   it("should render GitHub link", () => {
-    render(<SocialLinks />);
+    render(<SocialLinks location="Footer" />);
     const githubLink = screen.getByLabelText("GitHub Profile");
     expect(githubLink).toBeInTheDocument();
   });
 
   it("should have correct GitHub href", () => {
-    render(<SocialLinks />);
+    render(<SocialLinks location="Footer" />);
     const githubLink = screen.getByLabelText("GitHub Profile");
     expect(githubLink).toHaveAttribute("href", "https://github.com/svo");
   });
 
   it("should open links in new tab", () => {
-    render(<SocialLinks />);
+    render(<SocialLinks location="Footer" />);
     const linkedInLink = screen.getByLabelText("LinkedIn Profile");
     const githubLink = screen.getByLabelText("GitHub Profile");
     expect(linkedInLink).toHaveAttribute("target", "_blank");
@@ -39,7 +50,7 @@ describe("SocialLinks", () => {
   });
 
   it("should have noopener noreferrer for security", () => {
-    render(<SocialLinks />);
+    render(<SocialLinks location="Footer" />);
     const linkedInLink = screen.getByLabelText("LinkedIn Profile");
     const githubLink = screen.getByLabelText("GitHub Profile");
     expect(linkedInLink).toHaveAttribute("rel", "noopener noreferrer");
@@ -47,19 +58,19 @@ describe("SocialLinks", () => {
   });
 
   it("should render SVG icons", () => {
-    const { container } = render(<SocialLinks />);
+    const { container } = render(<SocialLinks location="Footer" />);
     const svgs = container.querySelectorAll("svg");
     expect(svgs).toHaveLength(2);
   });
 
   it("should apply correct CSS classes to container", () => {
-    const { container } = render(<SocialLinks />);
+    const { container } = render(<SocialLinks location="Footer" />);
     const div = container.firstChild;
     expect(div).toHaveClass("flex", "items-center", "space-x-4");
   });
 
   it("should apply correct CSS classes to links", () => {
-    render(<SocialLinks />);
+    render(<SocialLinks location="Footer" />);
     const linkedInLink = screen.getByLabelText("LinkedIn Profile");
     const githubLink = screen.getByLabelText("GitHub Profile");
     expect(linkedInLink).toHaveClass(

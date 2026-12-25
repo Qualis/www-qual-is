@@ -136,6 +136,22 @@ describe("ContactModal", () => {
     expect(linkedInLink).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  it("should record email clicks as an analytics event", () => {
+    render(<ContactModal isOpen={true} onClose={mockOnClose} />);
+    const emailLink = screen.getByText("Email me directly").closest("a");
+    expect(emailLink).toHaveAttribute("data-umami-event", "Email");
+  });
+
+  it("should record contact modal LinkedIn clicks as an analytics event", () => {
+    render(<ContactModal isOpen={true} onClose={mockOnClose} />);
+    const linkedInLink = screen.getByText("Connect on LinkedIn").closest("a");
+    expect(linkedInLink).toHaveAttribute("data-umami-event", "LinkedIn");
+    expect(linkedInLink).toHaveAttribute(
+      "data-umami-event-location",
+      "Contact modal"
+    );
+  });
+
   it("should have proper aria-label on close button", () => {
     render(<ContactModal isOpen={true} onClose={mockOnClose} />);
     const closeButton = screen.getByLabelText("Close");

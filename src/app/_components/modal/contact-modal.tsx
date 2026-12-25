@@ -67,6 +67,7 @@ export function ContactModal({
             <div className="grid gap-4">
               <a
                 href="mailto:svo@qual.is"
+                data-umami-event="Email"
                 className="flex items-center text-accent-3 dark:text-accent-1 hover:text-primary px-4 py-3 rounded-md border border-gray-200 dark:border-gray-700 hover:border-primary transition-colors"
               >
                 <svg
@@ -90,6 +91,8 @@ export function ContactModal({
                 href="https://www.linkedin.com/in/5v0/"
                 target="_blank"
                 rel="noopener noreferrer"
+                data-umami-event="LinkedIn"
+                data-umami-event-location="Contact modal"
                 className="flex items-center text-accent-3 dark:text-accent-1 hover:text-primary px-4 py-3 rounded-md border border-gray-200 dark:border-gray-700 hover:border-primary transition-colors"
               >
                 <svg
