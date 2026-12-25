@@ -11,8 +11,6 @@ export function PostBody({ content }: Props) {
         aria-label="Article content"
         className={markdownStyles["markdown"]}
         dangerouslySetInnerHTML={{ __html: content }}
-        itemScope
-        itemType="https://schema.org/Article"
       />
     </div>
   );

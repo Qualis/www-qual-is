@@ -1,6 +1,7 @@
 import Footer from "@/app/_components/footer";
+import { JsonLd } from "@/app/_components/json-ld";
 import { Navigation } from "@/app/_components/navigation";
-import { HOME_OG_IMAGE_URL } from "@/lib/constants";
+import { HOME_OG_IMAGE_URL, SITE_OPEN_GRAPH } from "@/lib/constants";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import cn from "classnames";
@@ -10,7 +11,10 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: `Engineering Leadership & Fractional CTO | SVO | qual.is`,
+  title: {
+    default: "Engineering Leadership & Fractional CTO | SVO | qual.is",
+    template: "%s | qual.is",
+  },
   description: `Fractional CTO and engineering leadership specialist. AI-driven development, scalable architecture for growing companies.`,
   metadataBase: new URL("https://www.qual.is"),
   keywords: `Sean Van Osselaer, SVO, fractional CTO, engineering leadership, technical strategy, fractional CTO Australia`,
@@ -18,24 +22,16 @@ export const metadata: Metadata = {
   creator: "Sean Van Osselaer",
   publisher: "Sean Van Osselaer",
   openGraph: {
+    ...SITE_OPEN_GRAPH,
     title: "Engineering Leadership & Fractional CTO | SVO | qual.is",
     description:
       "Fractional CTO and engineering leadership specialist. AI-driven development, scalable architecture for growing companies.",
     url: "https://www.qual.is",
-    siteName: "qual.is",
     images: [HOME_OG_IMAGE_URL],
-    locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Engineering Leadership & Fractional CTO | SVO | qual.is",
-    description:
-      "Fractional CTO and engineering leadership specialist. AI-driven development, scalable architecture for growing companies.",
-    images: [HOME_OG_IMAGE_URL],
-  },
-  alternates: {
-    canonical: "https://www.qual.is",
   },
 };
 
@@ -96,14 +92,14 @@ export default function RootLayout({
         />
         <meta name="theme-color" content="#005FCC" />
         <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
-        <script type="application/ld+json">
-          {JSON.stringify({
+        <JsonLd
+          data={{
             "@context": "https://schema.org",
             "@graph": [
               {
                 "@type": "WebSite",
                 "@id": "https://www.qual.is/#website",
-                name: "Engineering Leadership & Fractional CTO | SVO | qual.is",
+                name: "qual.is",
                 url: "https://www.qual.is",
                 description:
                   "Fractional CTO and engineering leadership specialist. AI-driven development, scalable architecture for growing companies.",
@@ -136,57 +132,9 @@ export default function RootLayout({
                 areaServed: "Global",
                 url: "https://www.qual.is/about",
               },
-              {
-                "@type": "FAQPage",
-                "@id": "https://www.qual.is/svo#faq",
-                name: "Fractional CTO Services FAQ",
-                url: "https://www.qual.is/about",
-                mainEntity: [
-                  {
-                    "@type": "Question",
-                    name: "What is a Fractional CTO?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "A Fractional CTO is a part-time Chief Technology Officer who provides strategic technical leadership to growing companies without the full-time commitment and cost. I work with multiple clients to deliver the same high-level technical strategy, team leadership, and architectural guidance that a full-time CTO would provide, but on a flexible engagement model that scales with your needs.",
-                    },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "How does fractional CTO work vs full-time hiring?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "Fractional CTO services offer immediate expertise without the 6-12 month hiring process. You get proven technical leadership from day one, with the flexibility to scale engagement up or down based on your company's growth stage and needs. This approach is ideal for companies that need senior technical guidance but aren't ready for a full-time executive hire.",
-                    },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "What size companies benefit most from fractional CTO services?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "Growing companies with 10-100 employees typically see the greatest value from fractional CTO services. This includes startups scaling beyond their founding team, established companies launching digital initiatives, and businesses experiencing technical bottlenecks that impact growth. If you have engineering challenges but can't justify a full-time CTO salary, fractional services bridge that gap perfectly.",
-                    },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "How do you measure success in a fractional CTO engagement?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "Success is measured through concrete improvements: faster deployment cycles, reduced system downtime, improved team performance metrics, and alignment between technical strategy and business objectives. I establish clear OKRs at engagement start, including things like lead time for changes, deployment frequency, mean time to recovery, change failure rate, and team satisfaction scores. Regular reviews ensure we're delivering measurable value.",
-                    },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "What's the typical engagement timeline and process?",
-                    acceptedAnswer: {
-                      "@type": "Answer",
-                      text: "Engagements typically start with an assessment to understand your technical landscape, team dynamics, and growth objectives. From there, we establish ongoing strategic guidance that might include weekly leadership meetings, monthly architecture reviews, quarterly strategic planning, and as-needed project oversight. Engagements are flexible and can evolve from intensive implementation phases to ongoing advisory relationships.",
-                    },
-                  },
-                ],
-              },
             ],
-          })}
-        </script>
+          }}
+        />
       </head>
       <body
         className={cn(

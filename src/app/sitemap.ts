@@ -25,9 +25,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/svo`,
-      lastModified: mostRecentPostDate,
+      url: `${baseUrl}/about`,
       changeFrequency: "monthly" as const,
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/blog`,
+      lastModified: mostRecentPostDate,
+      changeFrequency: "weekly" as const,
       priority: 0.9,
     },
     ...postEntries,

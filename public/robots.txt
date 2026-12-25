@@ -7,7 +7,4 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
-User-agent: Anthropic-AI
-Allow: /
-
 Sitemap: https://www.qual.is/sitemap.xml

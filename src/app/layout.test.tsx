@@ -1,0 +1,57 @@
+import { describe, it, expect, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import RootLayout, { metadata } from "./layout";
+
+vi.mock("next/font/google", () => ({
+  Inter: () => ({ className: "inter" }),
+}));
+
+vi.mock("@/app/_components/modal/contact-modal", () => ({
+  ContactModal: () => null,
+}));
+
+type StructuredDataNode = { "@type": string; name: string };
+
+const renderStructuredData = (): StructuredDataNode[] => {
+  const html = renderToStaticMarkup(<RootLayout>Page content</RootLayout>);
+  const markup = html.match(
+    /<script type="application\/ld\+json">(.*?)<\/script>/
+  );
+  return JSON.parse(markup?.[1] ?? "{}")["@graph"];
+};
+
+describe("RootLayout metadata", () => {
+  it("should not set a canonical URL when child pages would inherit it", () => {
+    expect(metadata.alternates?.canonical).toBeUndefined();
+  });
+
+  it("should end every child page title with the site name", () => {
+    expect(metadata.title).toMatchObject({ template: "%s | qual.is" });
+  });
+
+  it("should keep the full title for the homepage", () => {
+    expect(metadata.title).toMatchObject({
+      default: "Engineering Leadership & Fractional CTO | SVO | qual.is",
+    });
+  });
+
+  it("should set only the Twitter card type when child pages would inherit the rest", () => {
+    expect(metadata.twitter).toEqual({ card: "summary_large_image" });
+  });
+});
+
+describe("RootLayout structured data", () => {
+  it("should name the website after its domain", () => {
+    const website = renderStructuredData().find(
+      (node) => node["@type"] === "WebSite"
+    );
+
+    expect(website?.name).toBe("qual.is");
+  });
+
+  it("should describe only the website, the person and the service", () => {
+    const types = renderStructuredData().map((node) => node["@type"]);
+
+    expect(types).toEqual(["WebSite", "Person", "ProfessionalService"]);
+  });
+});
