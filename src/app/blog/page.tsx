@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { TopicFilter } from "../_components/topic-filter";
 import { getAllPosts, getAllTopics } from "@/app/lib/api";
+import { HOME_OG_IMAGE_URL, SITE_OPEN_GRAPH } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Engineering Blog | Sean Van Osselaer",
@@ -9,11 +10,16 @@ export const metadata: Metadata = {
   keywords:
     "Engineering blog, technical architecture, leadership strategies, software engineering, team scaling, process improvement, Sean Van Osselaer, SVO",
   openGraph: {
+    ...SITE_OPEN_GRAPH,
+    images: [HOME_OG_IMAGE_URL],
     title: "Engineering Blog | Sean Van Osselaer",
     description:
       "Insights on technical architecture, leadership strategies, process improvement, and hands-on software engineering practices. Complete with working code and real-world examples from scaling engineering teams.",
     url: "https://www.qual.is/blog",
     type: "website",
+  },
+  alternates: {
+    canonical: "https://www.qual.is/blog",
   },
 };
 

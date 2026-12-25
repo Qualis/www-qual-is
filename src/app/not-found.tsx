@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "404 - Page Not Found | qual.is",
+  title: "404 - Page Not Found",
 };
 
 export default function NotFound() {

@@ -24,10 +24,9 @@ describe("PostBody", () => {
     expect(section).toBeInTheDocument();
   });
 
-  it("should have schema.org Article itemType", () => {
+  it("should not declare an empty schema.org item", () => {
     const { container } = render(<PostBody content="<p>Test</p>" />);
-    const section = container.querySelector("section[itemscope]");
-    expect(section).toHaveAttribute("itemtype", "https://schema.org/Article");
+    expect(container.querySelector("[itemscope]")).toBeNull();
   });
 
   it("should apply markdown styles class", () => {
