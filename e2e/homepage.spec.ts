@@ -63,6 +63,13 @@ test.describe("Homepage", () => {
     await expect(servicesHeading).toBeVisible();
   });
 
+  test("should allow the analytics script to send events", async ({ page }) => {
+    const response = await page.goto("/");
+
+    const securityPolicy = response?.headers()["content-security-policy"];
+    expect(securityPolicy).toMatch(/connect-src[^;]* gateway\.umami\.is/);
+  });
+
   test("should have proper meta tags for SEO", async ({ page }) => {
     await page.goto("/");
 
