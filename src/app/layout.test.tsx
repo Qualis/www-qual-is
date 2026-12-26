@@ -55,3 +55,13 @@ describe("RootLayout structured data", () => {
     expect(types).toEqual(["WebSite", "Person", "ProfessionalService"]);
   });
 });
+
+describe("RootLayout analytics", () => {
+  it("should not count moving to a section as a page view", () => {
+    const html = renderToStaticMarkup(<RootLayout>Page content</RootLayout>);
+
+    expect(html).toMatch(
+      /<script[^>]*umami[^>]* data-exclude-hash="true"[^>]*>/
+    );
+  });
+});
