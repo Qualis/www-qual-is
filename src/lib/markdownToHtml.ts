@@ -1,6 +1,15 @@
 import { remark } from "remark";
 import html from "remark-html";
 
+function getUniqueId(id: string, usedIds: Set<string>) {
+  let uniqueId = id;
+  for (let copy = 2; usedIds.has(uniqueId); copy++) {
+    uniqueId = `${id}-${copy}`;
+  }
+  usedIds.add(uniqueId);
+  return uniqueId;
+}
+
 export default async function markdownToHtml(markdown: string) {
   const result = await remark()
     .use(html, {
@@ -10,6 +19,8 @@ export default async function markdownToHtml(markdown: string) {
 
   let htmlContent = result.toString();
 
+  const usedIds = new Set<string>();
+
   htmlContent = htmlContent.replace(
     /<h([1-6])>(.*?)<\/h\1>/g,
     (_match, level, content) => {
@@ -17,7 +28,8 @@ export default async function markdownToHtml(markdown: string) {
         .toLowerCase()
         .replace(/[^\w\s-]/g, "")
         .replace(/\s+/g, "-");
-      return `<h${level} id="${id}">${content}</h${level}>`;
+      const uniqueId = getUniqueId(id || "section", usedIds);
+      return `<h${level} id="${uniqueId}">${content}</h${level}>`;
     }
   );
 

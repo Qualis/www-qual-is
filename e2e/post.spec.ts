@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 
 test.describe("Individual Post Page", () => {
   test.beforeEach(async ({ page }) => {
@@ -56,5 +56,205 @@ test.describe("Individual Post Page", () => {
   test("should have proper Twitter Card meta tags", async ({ page }) => {
     const twitterCard = page.locator('meta[name="twitter:card"]').first();
     await expect(twitterCard).toHaveAttribute("content", /.+/);
+  });
+});
+
+test.describe("Reading a post", () => {
+  const POST_WITH_SECTIONS = "/posts/leadership-and-management";
+  const POST_WITH_WIDE_IMAGES = "/posts/industrial-revolution-of-software";
+  const POST_WITH_SHORT_LAST_SECTIONS = "/posts/my-macos-setup";
+
+  function getSectionLinks(page: Page) {
+    return page
+      .getByRole("navigation", { name: "Sections in this post" })
+      .getByRole("link");
+  }
+
+  function getArticleText(page: Page) {
+    return page.getByRole("region", { name: "Article content" });
+  }
+
+  function getWidth(locator: Locator) {
+    return locator.evaluate((element) => element.getBoundingClientRect().width);
+  }
+
+  test("should keep lines to 80 characters or fewer", async ({ page }) => {
+    await page.goto(POST_WITH_SECTIONS);
+
+    const longestLine = await getArticleText(page).evaluate((article) => {
+      const lineLengths = [...article.querySelectorAll("p")].map(
+        (paragraph) => {
+          const range = document.createRange();
+          range.selectNodeContents(paragraph);
+          const lineCount = new Set(
+            [...range.getClientRects()].map(({ bottom }) => Math.round(bottom))
+          ).size;
+          return (paragraph.textContent ?? "").length / lineCount;
+        }
+      );
+      return Math.max(...lineLengths);
+    });
+
+    expect(longestLine).toBeLessThanOrEqual(80);
+  });
+
+  test("should show pictures wider than the text on a large screen", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(POST_WITH_WIDE_IMAGES);
+    const article = getArticleText(page);
+
+    const pictureWidth = await getWidth(article.locator("img").first());
+    const textWidth = await getWidth(article.locator("p").first());
+
+    expect(pictureWidth).toBeGreaterThan(textWidth * 1.25);
+  });
+
+  test("should bring a section into view below the sticky bars when its dot is picked", async ({
+    page,
+  }) => {
+    await page.goto(POST_WITH_SECTIONS);
+    const heading = page.getByRole("heading", {
+      name: "What's the Difference?",
+    });
+
+    await getSectionLinks(page).filter({ hasText: "Difference" }).click();
+
+    await expect
+      .poll(() =>
+        heading.evaluate((element) => {
+          const { left, top } = element.getBoundingClientRect();
+          return top < 200 && element === document.elementFromPoint(left, top);
+        })
+      )
+      .toBe(true);
+  });
+
+  test("should mark the picked section as current", async ({ page }) => {
+    await page.goto(POST_WITH_SECTIONS);
+    const link = getSectionLinks(page).filter({ hasText: "Difference" });
+
+    await link.click();
+
+    await expect(link).toHaveAttribute("aria-current", "location");
+  });
+
+  test("should return to the post when the reader goes back after picking a section", async ({
+    page,
+  }) => {
+    await page.goto(POST_WITH_SECTIONS);
+    const title = page.getByRole("heading", { level: 1 });
+    await getSectionLinks(page).filter({ hasText: "Difference" }).click();
+    await expect(page).toHaveURL(/#whats-the-difference$/);
+
+    await page
+      .getByRole("link", { name: /Previous post/ })
+      .last()
+      .click();
+    await expect(title).not.toContainText("Leadership and Management");
+    await page.goBack();
+
+    await expect(title).toContainText("Leadership and Management");
+  });
+
+  test("should mark a picked section that is too close to the end to reach the top", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(POST_WITH_SHORT_LAST_SECTIONS);
+    const secondLastLink = getSectionLinks(page).nth(-2);
+
+    await secondLastLink.click();
+    await expect(page.getByText("Finished", { exact: true })).toBeVisible();
+
+    await expect(secondLastLink).toHaveAttribute("aria-current", "location");
+  });
+
+  test("should keep the time left on screen while scrolling", async ({
+    page,
+  }) => {
+    await page.goto(POST_WITH_SECTIONS);
+
+    await getArticleText(page)
+      .locator("h3")
+      .first()
+      .evaluate((heading) => heading.scrollIntoView({ behavior: "instant" }));
+
+    await expect
+      .poll(() =>
+        page.getByText(/^\d+ min left$/).evaluate((element) => {
+          const { left, top } = element.getBoundingClientRect();
+          return element === document.elementFromPoint(left + 1, top + 1);
+        })
+      )
+      .toBe(true);
+  });
+
+  test("should return to the reader's place in a post when they go back", async ({
+    page,
+  }) => {
+    await page.goto(POST_WITH_SECTIONS);
+    await page.evaluate(() => window.scrollTo(0, 2500));
+    await page.getByRole("link", { name: "qual.is" }).first().click();
+    await expect(page).toHaveURL("/");
+    await page.evaluate(() => window.scrollTo(0, 600));
+
+    await page.goBack();
+
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(2000);
+  });
+
+  test("should continue from the picked section when the reader uses the keyboard", async ({
+    page,
+  }) => {
+    await page.goto(POST_WITH_SECTIONS);
+
+    await getSectionLinks(page)
+      .filter({ hasText: "Difference" })
+      .press("Enter");
+
+    await expect(
+      page.getByRole("heading", { name: "What's the Difference?" })
+    ).toBeFocused();
+  });
+
+  test("should give the text the full width of a printed page", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await page.goto(POST_WITH_SECTIONS);
+
+    await page.emulateMedia({ media: "print" });
+
+    expect(
+      await getWidth(getArticleText(page).locator("p").first())
+    ).toBeGreaterThan(600);
+  });
+
+  test("should let the line scroll away on a short screen", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto(POST_WITH_SECTIONS);
+
+    await page.evaluate(() => window.scrollTo(0, 2500));
+
+    await expect(page.getByText(/^\d+ min left$/)).not.toBeInViewport();
+  });
+
+  test("should finish the line at the end of the post", async ({ page }) => {
+    await page.goto(POST_WITH_SECTIONS);
+
+    await page
+      .getByRole("navigation", { name: "Post navigation" })
+      .last()
+      .evaluate((navigation) =>
+        navigation.scrollIntoView({ behavior: "instant", block: "end" })
+      );
+
+    await expect(page.getByText("Finished", { exact: true })).toBeVisible();
   });
 });

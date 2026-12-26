@@ -2,10 +2,12 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAllPosts, getPostBySlug, getPostNavigation } from "@/app/lib/api";
 import markdownToHtml from "@/lib/markdownToHtml";
+import { getPostSections } from "@/lib/readingProgress";
 import Container from "@/app/_components/container";
 import { PostBody } from "@/app/_components/post-body";
 import { PostHeader } from "@/app/_components/post-header";
 import { PostNavigationComponent } from "@/app/_components/post-navigation";
+import { ReadingLine } from "@/app/_components/reading-line";
 import { JsonLd } from "@/app/_components/json-ld";
 import { SITE_OPEN_GRAPH } from "@/lib/constants";
 import { buildBlogPosting } from "@/lib/structuredData";
@@ -24,7 +26,7 @@ export default async function Post(props: Params) {
   return (
     <main>
       <Container>
-        <article className="prose dark:prose-invert lg:prose-xl md:text-4xl items-center">
+        <article className="prose dark:prose-invert lg:prose-xl max-w-none">
           <PostHeader
             title={post.title}
             coverImage={post.coverImage}
@@ -34,7 +36,9 @@ export default async function Post(props: Params) {
           <div className="mt-6 pb-4 mb-4 border-b border-primary/10">
             <PostNavigationComponent navigation={navigation} />
           </div>
-          <PostBody content={content} />
+          <ReadingLine sections={getPostSections(content)}>
+            <PostBody content={content} />
+          </ReadingLine>
         </article>
         <div className="mb-6 mt-6">
           <PostNavigationComponent navigation={navigation} />
