@@ -74,6 +74,29 @@ describe("markdownToHtml", () => {
     );
   });
 
+  it("should give headers with the same text different IDs", async () => {
+    const result = await markdownToHtml("## Example\n\n## Fix\n\n## Example");
+    expect(result.match(/id="[^"]*"/g)).toEqual([
+      'id="example"',
+      'id="fix"',
+      'id="example-2"',
+    ]);
+  });
+
+  it("should not reuse an ID that another header already has", async () => {
+    const result = await markdownToHtml("## Step\n\n## Step 2\n\n## Step");
+    expect(result.match(/id="[^"]*"/g)).toEqual([
+      'id="step"',
+      'id="step-2"',
+      'id="step-3"',
+    ]);
+  });
+
+  it("should give an ID to a header without Latin letters", async () => {
+    const result = await markdownToHtml("## 品質");
+    expect(result).toContain('<h2 id="section">品質</h2>');
+  });
+
   it("should handle markdown with multiple headers", async () => {
     const markdown = "# First Header\n\n## Second Header";
     const result = await markdownToHtml(markdown);

@@ -2,6 +2,18 @@
   @apply text-lg leading-relaxed;
 }
 
+.markdown > * {
+  @apply mx-auto max-w-[40rem];
+}
+
+.markdown > p:has(> img) {
+  @apply max-w-none;
+}
+
+.markdown > pre {
+  @apply w-fit min-w-[min(100%,40rem)] max-w-full;
+}
+
 .markdown p,
 .markdown ul,
 .markdown ol,

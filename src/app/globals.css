@@ -47,6 +47,16 @@
   }
 }
 
+html:has(.post-text) {
+  @apply scroll-pt-36 lg:scroll-pt-24;
+}
+
+@media (max-width: 1023px) and (max-height: 480px) {
+  html:has(.post-text) {
+    @apply scroll-pt-20;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-letter-line {
     stroke-dasharray: 1;
