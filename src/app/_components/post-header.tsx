@@ -16,7 +16,7 @@ function Byline({ authorName }: { authorName: string }) {
   const siteAuthor = findSiteAuthor(authorName);
 
   return (
-    <p className="m-0">
+    <div>
       By{" "}
       {siteAuthor ? (
         <Link href="/about" rel="author">
@@ -25,7 +25,7 @@ function Byline({ authorName }: { authorName: string }) {
       ) : (
         authorName
       )}
-    </p>
+    </div>
   );
 }
 
@@ -42,12 +42,12 @@ export function PostHeader({
 
   return (
     <div className="w-full">
-      <div className="my-6 md:mb-8 flex flex-col sm:flex-row sm:justify-center gap-x-6 gap-y-1 text-lg text-primary dark:text-primary-dark text-center">
+      <div className="my-6 md:mb-8 flex flex-col gap-1 text-lg text-primary dark:text-primary-dark text-center">
         {authorName && <Byline authorName={authorName} />}
         {date && (
-          <p className="m-0">
+          <div>
             Published on <DateFormatter dateString={date} />
-          </p>
+          </div>
         )}
       </div>
       <div className="flex flex-col items-center w-full">

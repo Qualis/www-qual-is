@@ -57,6 +57,20 @@ test.describe("Individual Post Page", () => {
     const twitterCard = page.locator('meta[name="twitter:card"]').first();
     await expect(twitterCard).toHaveAttribute("content", /.+/);
   });
+
+  test("should show the date on the line right under the author", async ({
+    page,
+  }) => {
+    await page.goto("/posts/leadership-and-management");
+    const getPlace = (locator: Locator) =>
+      locator.evaluate((element) => element.getBoundingClientRect().toJSON());
+
+    const byline = await getPlace(page.getByText(/^By Sean/));
+    const date = await getPlace(page.getByText(/^Published on/));
+
+    expect(date.top).toBeGreaterThanOrEqual(byline.bottom);
+    expect(date.top - byline.bottom).toBeLessThan(byline.height / 2);
+  });
 });
 
 test.describe("Reading a post", () => {
