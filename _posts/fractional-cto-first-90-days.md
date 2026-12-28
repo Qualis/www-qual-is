@@ -7,9 +7,10 @@ inBrief: "At two days a week, a fractional CTO's first 90 days are about 26 work
 topic: "lead"
 related:
   - fractional-or-full-time-cto
+  - technical-due-diligence-checklist
   - making-better-decisions-with-adr
-  - running-a-successful-pir
-date: "2026-12-29"
+date: "2026-12-14"
+lastModified: "2026-12-29"
 author:
   name: SVO
   picture: "/assets/blog/authors/svo.png"

@@ -7,9 +7,9 @@ inBrief: "In Australia, a fractional CTO typically costs A$6,000 to A$25,000 a m
 topic: "lead"
 related:
   - fractional-cto-first-90-days
+  - technical-due-diligence-checklist
   - the-fork-in-the-org-chart
-  - making-better-decisions-with-adr
-date: "2026-12-28"
+date: "2026-09-28"
 lastModified: "2026-12-29"
 author:
   name: SVO
@@ -86,7 +86,7 @@ So the saving doesn't come from a cheaper person. It comes from buying fewer day
 
 - **You have developers but nobody senior enough to lead them.** Work gets done, but nobody owns the architecture, the hiring bar, or the hard trade-offs.
 - **Your founding engineer is overwhelmed.** They need support and a sounding board more than a new boss.
-- **You have a big decision ahead.** A rebuild, a platform choice, a funding round, or an acquisition needs experienced judgment for months, not years.
+- **You have a big decision ahead.** A rebuild, a platform choice, or the [technical due diligence](/posts/technical-due-diligence-checklist) for a funding round or a sale needs experienced judgment for months, not years.
 - **You know you need a full-time CTO but can't describe the job yet.** A fractional CTO can keep things moving, work out what the role needs, and help you hire for it.
 
 The role tends to suit companies of roughly 10 to 100 people.
