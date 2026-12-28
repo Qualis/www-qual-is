@@ -176,8 +176,10 @@ test.describe("Reading a post", () => {
   }) => {
     await page.goto(POST_WITH_SECTIONS);
     const title = page.getByRole("heading", { level: 1 });
-    await getSectionLinks(page).filter({ hasText: "Difference" }).click();
+    const link = getSectionLinks(page).filter({ hasText: "Difference" });
+    await link.click();
     await expect(page).toHaveURL(/#whats-the-difference$/);
+    await expect(link).toHaveAttribute("aria-current", "location");
 
     await page
       .getByRole("link", { name: /Previous post/ })
