@@ -41,11 +41,11 @@ const NOTHING_PICKED = -1;
 const NOT_MEASURED: Reading = { restDistances: [], stops: [] };
 const END: PostSection = { id: POST_END_ID, title: "End", words: 0 };
 const CURRENT_DOT =
-  "scale-125 bg-highlight dark:bg-highlight-dark forced-colors:bg-[color:Highlight]";
+  "scale-125 bg-highlight dark:bg-highlight-dark forced-colors:!bg-[color:Highlight]";
 const DOT_ABOVE_CURRENT_SUBSECTION =
-  "max-lg:scale-125 max-lg:bg-highlight max-lg:dark:bg-highlight-dark max-lg:forced-colors:bg-[color:Highlight] lg:bg-primary lg:dark:bg-primary-dark lg:forced-colors:bg-[color:CanvasText]";
+  "max-lg:scale-125 max-lg:bg-highlight max-lg:dark:bg-highlight-dark max-lg:forced-colors:!bg-[color:Highlight] lg:bg-primary lg:dark:bg-primary-dark lg:forced-colors:!bg-[color:CanvasText]";
 const READ_DOT =
-  "bg-primary dark:bg-primary-dark forced-colors:bg-[color:CanvasText]";
+  "bg-primary dark:bg-primary-dark forced-colors:!bg-[color:CanvasText]";
 const UNREAD_DOT = "bg-accent-1 dark:bg-accent-3";
 
 function getSectionStart(id: string) {
@@ -129,7 +129,7 @@ function LineNode({
     >
       {id !== END.id && (
         <span className="visible absolute left-3 right-[-0.75rem] top-[0.6875rem] h-0.5 bg-primary/20 dark:bg-primary-dark/30 lg:bottom-[-0.75rem] lg:left-[0.6875rem] lg:right-auto lg:top-3 lg:h-auto lg:w-0.5">
-          <span className="block h-full w-full origin-left scale-x-[var(--fill)] bg-primary dark:bg-primary-dark lg:origin-top lg:scale-x-100 lg:scale-y-[var(--fill)] forced-colors:bg-[color:CanvasText]" />
+          <span className="block h-full w-full origin-left scale-x-[var(--fill)] bg-primary dark:bg-primary-dark lg:origin-top lg:scale-x-100 lg:scale-y-[var(--fill)] forced-colors:!bg-[color:CanvasText]" />
         </span>
       )}
       <Link
