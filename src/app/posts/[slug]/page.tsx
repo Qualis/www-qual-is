@@ -10,6 +10,7 @@ import markdownToHtml from "@/lib/markdownToHtml";
 import { getPostSections } from "@/lib/readingProgress";
 import { AuthorBox } from "@/app/_components/author-box";
 import Container from "@/app/_components/container";
+import { InBrief } from "@/app/_components/in-brief";
 import { PostBody } from "@/app/_components/post-body";
 import { PostHeader } from "@/app/_components/post-header";
 import { PostNavigationComponent } from "@/app/_components/post-navigation";
@@ -46,6 +47,7 @@ export default async function Post(props: Params) {
             <PostNavigationComponent navigation={navigation} />
           </div>
           <ReadingLine sections={getPostSections(content)}>
+            <InBrief text={post.inBrief} />
             <PostBody content={content} />
           </ReadingLine>
         </article>

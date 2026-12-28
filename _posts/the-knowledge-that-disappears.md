@@ -2,6 +2,7 @@
 title: "The Knowledge That Disappears"
 excerpt: "We are building systems to measure intelligence by decomposing it, while neuroscience shows intelligence is irreducibly systemic, and economics warns that making AI too capable may collapse the shared knowledge it depends on."
 searchDescription: "DeepMind proposes measuring intelligence as ten separate abilities. Neuroscience suggests it only works as a whole. What gets lost in between?"
+inBrief: "DeepMind proposes measuring intelligence as ten separate abilities, while neuroscience research suggests it emerges from how the whole brain coordinates. Economists add a warning: AI that gives good enough answers can stop people building the shared knowledge it depends on. The most valuable systems will guide people through that knowledge instead of around it."
 topic: "think"
 related:
   - after-the-artifact

@@ -3,6 +3,7 @@ title: "Colors of Meaning: An Experiment in Machine Synesthesia"
 excerpt: "What happens when we teach machines to perceive language through color? This experiment in AI synesthesia explores whether semantic meaning can survive translation into radically different perceptual modes, and what such translations reveal about the nature of understanding itself."
 searchTitle: "Colors of Meaning: Machine Synesthesia"
 searchDescription: "What if a machine saw words as colors? An experiment that maps language onto 4,096 colors to see how much meaning survives the translation."
+inBrief: "This experiment maps each word or phrase to one of 4,096 colors, so that a document becomes a palette and similar documents look alike. It squeezes meaning about 2,000-fold to find out which parts survive. The wider point is that meaning isn't tied to one format: every way of representing it reveals some things and hides others."
 topic: "think"
 related:
   - science-and-religion

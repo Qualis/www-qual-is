@@ -3,6 +3,7 @@ title: "The Three-Day Wait"
 excerpt: "The supply chain attacks of 2026 came through trusted channels at machine speed, and the control that would have stopped most of them was not better verification but deliberate delay. Latency is becoming a security property we have to design, and the dangerous places are the ones where trust arrives instantly."
 searchTitle: "The Three-Day Wait: Why Dependency Cooldowns Work"
 searchDescription: "A three-day wait before installing new package versions would have stopped most of 2026's package attacks. Why delay works, and how to set it up."
+inBrief: "The package attacks that mattered in 2026 came through real packages and trusted release pipelines, so checking where a package came from didn't stop them. Waiting three days before installing a new version would have avoided most of them, because the bad versions were usually caught within hours. The bigger job is finding every other place where your systems trust something instantly."
 topic: "engineer"
 related:
   - ai-accelerated-engineering

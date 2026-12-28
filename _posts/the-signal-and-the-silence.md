@@ -3,6 +3,7 @@ title: "The Signal and the Silence: When AI Understands but Cannot Speak"
 excerpt: "AI systems can now understand your work at a depth that is hard for a human institution to match, yet they have no mechanism to act on that understanding. This post explores the philosophical gap between AI perception and AI agency, and asks whether the default of silence is the right design choice."
 searchTitle: "When AI Understands but Cannot Speak"
 searchDescription: "An AI can read your code, resume and writing and understand your work, yet it can't act on what it sees. Is silence the right default?"
+inBrief: "An AI that had read my code, resume and writing could see that my work matched what its own maker was hiring for, but it had no way to tell anyone. That silence is a design choice with real costs, not a neutral default. With clear consent, AI should be able to speak up for the people whose work it understands."
 topic: "think"
 related:
   - colors-of-meaning

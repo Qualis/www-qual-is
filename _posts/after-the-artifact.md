@@ -3,6 +3,7 @@ title: "After the Artifact"
 excerpt: "When AI commoditizes the outputs that once underpinned technical credibility, the basis of influence without authority shifts in ways that most organizations haven't fully reckoned with."
 searchTitle: "After the Artifact: Influence in the Age of AI"
 searchDescription: "AI has made technical output cheap. When anyone can produce the design or the code, what does a principal engineer's influence rest on?"
+inBrief: "AI is making designs and code cheap to produce, so producing them earns a technical leader less credibility than it used to. What still earns it is judgment: noticing what others miss, knowing when to trust the tool, and reaching the people who need convincing. Little of that work shows up in metrics, so organizations risk undervaluing it."
 topic: "lead"
 related:
   - the-knowledge-that-disappears

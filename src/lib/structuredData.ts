@@ -27,6 +27,7 @@ export function buildBlogPosting(post: Post) {
     dateModified: post.lastModified ?? post.date,
     author: buildAuthor(post.author.name),
     description: post.excerpt,
+    abstract: post.inBrief,
     image: `${postUrl}/opengraph-image`,
     mainEntityOfPage: {
       "@type": "WebPage",
