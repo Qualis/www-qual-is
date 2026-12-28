@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 const config: Config = {
   darkMode: "class",
@@ -64,6 +65,13 @@ const config: Config = {
       },
     },
   },
-  plugins: [require("@tailwindcss/typography")],
+  plugins: [
+    require("@tailwindcss/typography"),
+    plugin(({ addVariant }) => {
+      addVariant("paired", "@container picker (min-width: 18rem)");
+      addVariant("roomy", "@container picker (min-width: 42rem)");
+      addVariant("unscripted", "@media (scripting: none)");
+    }),
+  ],
 };
 export default config;

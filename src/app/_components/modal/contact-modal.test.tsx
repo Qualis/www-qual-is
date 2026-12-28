@@ -125,6 +125,43 @@ describe("ContactModal", () => {
     expect(emailLink).toHaveAttribute("href", "mailto:svo@qual.is");
   });
 
+  it("should put the picked problems in the email", () => {
+    render(
+      <ContactModal
+        isOpen={true}
+        onClose={mockOnClose}
+        picks={["Bugs multiply faster than fixes"]}
+      />
+    );
+    const emailLink = screen.getByText("Email me directly").closest("a");
+    expect(decodeURIComponent(emailLink?.getAttribute("href") ?? "")).toContain(
+      "- Bugs multiply faster than fixes"
+    );
+  });
+
+  it("should show the subject and text of the email before it is written", () => {
+    render(
+      <ContactModal
+        isOpen={true}
+        onClose={mockOnClose}
+        picks={["Bugs multiply faster than fixes"]}
+      />
+    );
+    expect(
+      screen.getByText("Subject: Fractional CTO: this sounds like us")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Hi Sean,[\s\S]*- Bugs multiply faster than fixes/)
+    ).toHaveClass("whitespace-pre-line");
+  });
+
+  it("should not announce an email text when nothing was picked", () => {
+    render(<ContactModal isOpen={true} onClose={mockOnClose} />);
+    expect(
+      screen.queryByText(/Your email will start like this/)
+    ).not.toBeInTheDocument();
+  });
+
   it("should render LinkedIn link with correct attributes", () => {
     render(<ContactModal isOpen={true} onClose={mockOnClose} />);
     const linkedInLink = screen.getByText("Connect on LinkedIn").closest("a");

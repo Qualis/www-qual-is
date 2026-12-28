@@ -64,6 +64,10 @@
   z-index: 1;
 }
 
+html:has(.picks-bar) {
+  @apply scroll-pt-20 scroll-pb-24;
+}
+
 html:has(.post-text) {
   @apply scroll-pt-36 lg:scroll-pt-24;
 }

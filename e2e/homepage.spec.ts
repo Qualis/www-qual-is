@@ -1,4 +1,13 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
+import { challenges } from "../src/app/_components/challenges";
+
+const LAPTOP = { width: 1280, height: 720 };
+const PHONE = { width: 390, height: 664 };
+const SMALL_PHONE = { width: 320, height: 568 };
+const NARROW_WINDOW = { width: 300, height: 568 };
+
+const problems = challenges.flatMap((challenge) => challenge.problems);
+const [cardAbove, cardToRead] = challenges;
 
 function getHeroPicture(page: Page) {
   return page.locator("section svg").first();
@@ -27,6 +36,82 @@ function getCentre(locator: Locator) {
     undefined,
     { timeout: 1000 }
   );
+}
+
+async function tap(page: Page, locator: Locator) {
+  const { x, y } = await getCentre(locator);
+  await page.mouse.click(x, y);
+}
+
+function getProblem(page: Page, name: string) {
+  return page.getByRole("button", { name, exact: true });
+}
+
+function getServiceLines(page: Page) {
+  return page.locator("#services path[pathLength='1']");
+}
+
+function getCardText(page: Page) {
+  return page.getByText(cardToRead?.description as string);
+}
+
+function getReadMore(page: Page, title: string) {
+  return page
+    .locator("#services label", { hasText: title })
+    .getByText("Read more");
+}
+
+async function openCard(page: Page, title: string) {
+  const readMore = getReadMore(page, title);
+  await readMore.scrollIntoViewIfNeeded();
+  await tap(page, readMore);
+}
+
+function getControls(page: Page) {
+  return page.locator("#services li :is(button, input):visible");
+}
+
+function getClosingReachOut(page: Page) {
+  return page.locator("[data-umami-event-location='Services']");
+}
+
+function getScrollPosition(page: Page) {
+  return page.evaluate(() => Math.round(window.scrollY));
+}
+
+function scrollToWindowBottom(locator: Locator, distance: number) {
+  return locator.evaluate(
+    (element, pixels) =>
+      window.scrollBy({
+        top:
+          element.getBoundingClientRect().bottom - window.innerHeight + pixels,
+        behavior: "instant",
+      }),
+    distance
+  );
+}
+
+function getPicksBar(page: Page) {
+  return page.getByText(/^\d+ picks? in your message$/).locator("..");
+}
+
+function getDistancesFromLineEnds(page: Page, dots: readonly string[]) {
+  return getServiceLines(page).evaluate((line, names) => {
+    const path = line as SVGPathElement;
+    const toScreen = path.getScreenCTM() as DOMMatrix;
+    return [0, path.getTotalLength()].map((length, index) => {
+      const end = path.getPointAtLength(length).matrixTransform(toScreen);
+      const dot = document
+        .querySelector(`[data-dot="${names.at(index)}"]`)
+        ?.getBoundingClientRect() as DOMRect;
+      return Math.round(
+        Math.hypot(
+          end.x - dot.x - dot.width / 2,
+          end.y - dot.y - dot.height / 2
+        )
+      );
+    });
+  }, dots);
 }
 
 test.describe("Homepage", () => {
@@ -213,5 +298,478 @@ test.describe("Homepage", () => {
 
     const ogTitle = page.locator('meta[property="og:title"]');
     await expect(ogTitle).toHaveAttribute("content", /.+/);
+  });
+
+  test.describe("services picker", () => {
+    const PROBLEM_WITH_TWO_SERVICES = problems.find(
+      ({ alsoHelps }) => alsoHelps
+    )?.text as string;
+    const { id: SERVICE, problems: serviceProblems } = challenges.find(
+      ({ id }) => id === "technical-debt"
+    ) as (typeof challenges)[number];
+    const PROBLEM = serviceProblems[0]?.text as string;
+
+    test("should draw a line to each service that helps", async ({ page }) => {
+      await page.goto("/");
+
+      await getProblem(page, PROBLEM_WITH_TWO_SERVICES).click();
+
+      await expect(getServiceLines(page)).toHaveCount(2);
+    });
+
+    test("should keep the line attached when the window changes size", async ({
+      page,
+    }) => {
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/");
+      await getProblem(page, PROBLEM).click();
+      await expect(getServiceLines(page)).toHaveCount(1);
+
+      await page.setViewportSize(PHONE);
+
+      await expect
+        .poll(() => getDistancesFromLineEnds(page, [PROBLEM, SERVICE]))
+        .toEqual([0, 0]);
+    });
+
+    test("should keep the line attached when a card above it is opened", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+      await getProblem(page, PROBLEM).click();
+      await expect(getServiceLines(page)).toHaveCount(1);
+
+      await openCard(page, cardAbove?.title as string);
+
+      await expect(
+        page.getByText(cardAbove?.description as string)
+      ).toBeVisible();
+      await expect
+        .poll(() => getDistancesFromLineEnds(page, [PROBLEM, SERVICE]))
+        .toEqual([0, 0]);
+    });
+
+    for (const [name, size] of Object.entries({
+      phone: PHONE,
+      laptop: LAPTOP,
+    })) {
+      test(`should show each service beside its problems on a ${name}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(size);
+        await page.goto("/");
+
+        const gaps = await page.locator("#services li").evaluateAll((rows) =>
+          rows.flatMap((row) => {
+            const group = row.querySelector("[role='group']");
+            const title = row.querySelector("h3");
+            return group && title
+              ? [
+                  title.getBoundingClientRect().left -
+                    group.getBoundingClientRect().right,
+                ]
+              : [];
+          })
+        );
+
+        expect(gaps.filter((gap) => gap > 0)).toHaveLength(challenges.length);
+      });
+    }
+
+    test("should give the text of a service more room than its problems on a laptop", async ({
+      page,
+    }) => {
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/");
+
+      const problemBox = await getProblem(page, PROBLEM).boundingBox();
+      const textBox = await getCardText(page).boundingBox();
+
+      expect(textBox?.width).toBeGreaterThan(problemBox?.width as number);
+    });
+
+    test("should let every problem be picked in a narrow window", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(NARROW_WINDOW);
+      await page.goto("/");
+
+      for (const { text } of problems) {
+        await getProblem(page, text).click();
+      }
+
+      await expect(
+        page.locator("#services button[aria-pressed='true']")
+      ).toHaveCount(problems.length);
+    });
+
+    test("should open a card in a narrow window", async ({ page }) => {
+      await page.setViewportSize(NARROW_WINDOW);
+      await page.goto("/");
+
+      await openCard(page, cardToRead?.title as string);
+
+      await expect(getCardText(page)).toBeVisible();
+    });
+
+    test("should outline a card reached by keyboard on a phone", async ({
+      page,
+    }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+      const [firstProblem] = problems;
+      await getProblem(page, firstProblem?.text as string).focus();
+
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+
+      await expect(
+        page.locator("#services li input:focus-visible + div")
+      ).toHaveCSS("outline-style", "solid");
+    });
+
+    test("should remember the picks when the visitor comes back from the About page", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await getProblem(page, PROBLEM).click();
+      await page
+        .locator("#services")
+        .getByRole("link", { name: "About" })
+        .click();
+      await expect(page).toHaveURL(/\/about$/);
+
+      await page.goBack();
+
+      await expect(getProblem(page, PROBLEM)).toHaveAttribute(
+        "aria-pressed",
+        "true"
+      );
+    });
+
+    test("should put the picks in the email", async ({ page }) => {
+      await page.goto("/");
+      await getProblem(page, PROBLEM).click();
+
+      await getPicksBar(page).getByRole("button").click();
+
+      const email = page.getByRole("link", { name: "Email me directly" });
+      const address = new URL((await email.getAttribute("href")) ?? "");
+      expect(address.searchParams.get("body")).toContain(`- ${PROBLEM}`);
+    });
+
+    test("should not leave a problem tapped at the bottom of a phone behind the bar", async ({
+      page,
+    }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+      const problem = getProblem(page, PROBLEM);
+      await expect(async () => {
+        await scrollToWindowBottom(problem, 4);
+        await tap(page, problem);
+        await expect(problem).toHaveAttribute("aria-pressed", "true", {
+          timeout: 500,
+        });
+      }).toPass({ timeout: 5000 });
+
+      await expect
+        .poll(async () => {
+          const problemBox = await problem.boundingBox();
+          const barBox = await getPicksBar(page).boundingBox();
+          return (
+            (barBox?.y ?? 0) - (problemBox?.y ?? 0) - (problemBox?.height ?? 0)
+          );
+        })
+        .toBeGreaterThan(0);
+    });
+
+    test("should not hide a control reached by keyboard behind the bar", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+      const controls = getControls(page);
+      await controls.first().click();
+      const bar = getPicksBar(page);
+      await expect(bar).toBeVisible();
+
+      for (const control of (await controls.all()).slice(1)) {
+        await page.keyboard.press("Tab");
+        await expect(control).toBeFocused();
+        await expect
+          .poll(async () => {
+            const controlCentre = await getCentre(control);
+            const barTop = (await bar.boundingBox())?.y ?? 0;
+            return barTop - controlCentre.y;
+          })
+          .toBeGreaterThan(0);
+      }
+    });
+
+    test("should not hide a control reached backwards by keyboard behind the header", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/");
+      const controls = getControls(page);
+      await controls.last().focus();
+
+      for (const control of (await controls.all()).slice(0, -1).reverse()) {
+        await page.keyboard.press("Shift+Tab");
+        await expect(control).toBeFocused();
+        await expect
+          .poll(async () => {
+            const headerBox = await page.locator("nav").first().boundingBox();
+            const headerBottom = (headerBox?.y ?? 0) + (headerBox?.height ?? 0);
+            return (await getCentre(control)).y - headerBottom;
+          })
+          .toBeGreaterThan(0);
+      }
+    });
+
+    test("should show the bar in the window after a pick on a phone", async ({
+      page,
+    }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+
+      await getProblem(page, PROBLEM).click();
+
+      await expect(getPicksBar(page)).toBeInViewport({ ratio: 1 });
+    });
+
+    test("should not move the page when the bar appears on a small phone", async ({
+      page,
+    }) => {
+      await page.setViewportSize(SMALL_PHONE);
+      await page.goto("/");
+      const place = page.locator(".picks-bar");
+      const heightBefore = (await place.boundingBox())?.height;
+
+      await getProblem(page, PROBLEM).click();
+      await expect(getPicksBar(page)).toBeVisible();
+
+      expect((await place.boundingBox())?.height).toBe(heightBefore);
+    });
+
+    test("should hide the bar when the closing button is in view", async ({
+      page,
+    }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+      await getProblem(page, PROBLEM).click();
+      await expect(getPicksBar(page)).toBeVisible();
+
+      await getClosingReachOut(page).scrollIntoViewIfNeeded();
+
+      await expect(getPicksBar(page)).toBeHidden();
+    });
+
+    test("should keep the keyboard on the bar when the closing button comes into view", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/");
+      await getProblem(page, problems.at(-1)?.text as string).click();
+      const reachOut = getPicksBar(page).getByRole("button");
+      await reachOut.scrollIntoViewIfNeeded();
+
+      await page.keyboard.press("Tab");
+      await getClosingReachOut(page).scrollIntoViewIfNeeded();
+      await expect(getClosingReachOut(page)).toBeInViewport();
+      await page.waitForTimeout(200);
+
+      await expect(reachOut).toBeFocused();
+    });
+
+    test("should stay in place when the contact dialog is closed", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+      await getProblem(page, PROBLEM).click();
+      await getPicksBar(page).getByRole("button").click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      const position = await getScrollPosition(page);
+
+      await dialog.getByText("Close").click();
+      await expect(dialog).toBeHidden();
+
+      expect(await getScrollPosition(page)).toBe(position);
+    });
+
+    test("should stay in place when a card low on a phone is opened", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+      const readMore = getReadMore(page, cardToRead?.title as string);
+      await scrollToWindowBottom(readMore, 10);
+      const position = await getScrollPosition(page);
+
+      await tap(page, readMore);
+      await expect(getCardText(page)).toBeVisible();
+
+      expect(await getScrollPosition(page)).toBe(position);
+    });
+
+    test("should leave a card open when the text below it is tapped", async ({
+      page,
+    }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+      const title = cardToRead?.title as string;
+      await openCard(page, title);
+      const text = getCardText(page);
+      await expect(text).toBeVisible();
+
+      const { x } = await getCentre(getReadMore(page, title));
+      const { y } = await getCentre(text);
+      await page.mouse.click(x, y);
+
+      await expect(text).toBeVisible();
+    });
+
+    test("should show the text of every card on a wide screen", async ({
+      page,
+    }) => {
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/");
+
+      await expect(getCardText(page)).toBeVisible();
+    });
+
+    test("should offer nothing to open on a wide screen", async ({ page }) => {
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/");
+
+      await expect(
+        page.locator("#services li :is(input, label):visible")
+      ).toHaveCount(0);
+    });
+
+    test("should print the text of every card", async ({ page }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+
+      await page.emulateMedia({ media: "print" });
+
+      await expect(getCardText(page)).toBeVisible();
+    });
+
+    test("should leave the bar and the lines out of a print", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await getProblem(page, PROBLEM).click();
+      await expect(getServiceLines(page)).toHaveCount(1);
+
+      await page.emulateMedia({ media: "print" });
+
+      await expect(getPicksBar(page)).toBeHidden();
+      await expect(getServiceLines(page).locator("..")).toBeHidden();
+    });
+
+    test("should open the text of a card on a phone even when scripts do not load", async ({
+      page,
+    }) => {
+      await page.route(/\/_next\/.*\.js/, (route) => route.abort());
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+      await expect(getCardText(page)).toBeHidden();
+
+      await openCard(page, cardToRead?.title as string);
+
+      await expect(getCardText(page)).toBeVisible();
+    });
+
+    test("should not move anything on a pick when reduced motion is requested", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+
+      await getProblem(page, PROBLEM).click();
+      await expect(getServiceLines(page)).toHaveCount(1);
+
+      expect(
+        await page
+          .locator("#services")
+          .evaluate(
+            (services) => services.getAnimations({ subtree: true }).length
+          )
+      ).toBe(0);
+    });
+
+    test("should fit a small phone without scrolling sideways", async ({
+      page,
+    }) => {
+      await page.setViewportSize(SMALL_PHONE);
+      await page.goto("/");
+      await getProblem(page, PROBLEM).click();
+      await expect(getPicksBar(page)).toBeVisible();
+
+      expect(
+        await page
+          .locator("#services")
+          .evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)
+      ).toBe(0);
+    });
+
+    test("should keep a long word inside its problem", async ({ page }) => {
+      await page.setViewportSize(SMALL_PHONE);
+      await page.goto("/");
+
+      const overflow = await getProblem(page, PROBLEM).evaluate((button) => {
+        const words = button.firstChild as ChildNode;
+        words.textContent = "Geschwindigkeitsbegrenzungsverordnung";
+        const range = document.createRange();
+        range.selectNodeContents(words);
+        return (
+          range.getBoundingClientRect().right -
+          button.getBoundingClientRect().right
+        );
+      });
+
+      expect(overflow).toBeLessThan(0);
+    });
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("should show the services in full and hide the problems to pick", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 664 });
+      await page.goto("/");
+
+      await expect(getCardText(page)).toBeVisible();
+      await expect(page.locator("#services button[aria-pressed]")).toHaveCount(
+        problems.length
+      );
+      await expect(
+        page.locator("#services button[aria-pressed]").first()
+      ).toBeHidden();
+    });
+
+    test("should not ask the visitor to pick or open anything", async ({
+      page,
+    }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+
+      await expect(page.getByText("What sounds familiar?")).toBeHidden();
+      await expect(page.locator("#services label:visible")).toHaveCount(0);
+    });
   });
 });
