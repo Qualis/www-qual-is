@@ -62,6 +62,32 @@ describe("Post page summary", () => {
   });
 });
 
+describe("Post page update date", () => {
+  const updatedPost = { ...mockPost, lastModified: "2026-02-01" };
+
+  it("should show when the post was last updated", async () => {
+    vi.mocked(getPostBySlug).mockReturnValueOnce(updatedPost);
+
+    const html = renderToStaticMarkup(await Post({ params }));
+
+    expect(html).toMatch(/Updated on <time dateTime="2026-02-01">/i);
+  });
+
+  it("should tell link previews when the post was last updated", async () => {
+    vi.mocked(getPostBySlug).mockReturnValueOnce(updatedPost);
+
+    const metadata = await generateMetadata({ params });
+
+    expect(metadata.openGraph).toMatchObject({ modifiedTime: "2026-02-01" });
+  });
+
+  it("should leave the update out of link previews when there is none", async () => {
+    const metadata = await generateMetadata({ params });
+
+    expect(metadata.openGraph).not.toHaveProperty("modifiedTime");
+  });
+});
+
 describe("Post page related posts", () => {
   it("should link to related posts after the post", async () => {
     const html = renderToStaticMarkup(await Post({ params }));

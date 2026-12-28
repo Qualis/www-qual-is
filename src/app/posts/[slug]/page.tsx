@@ -40,6 +40,7 @@ export default async function Post(props: Params) {
             title={post.title}
             coverImage={post.coverImage}
             date={post.date}
+            lastModified={post.lastModified}
             topic={post.topic}
             authorName={post.author.name}
           />
@@ -94,6 +95,7 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
       type: "article",
       url: `https://www.qual.is/posts/${post.slug}`,
       publishedTime: post.date,
+      ...(post.lastModified && { modifiedTime: post.lastModified }),
       authors: [author.name],
       tags: [
         post.topic,
