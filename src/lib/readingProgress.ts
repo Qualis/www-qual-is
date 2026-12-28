@@ -1,7 +1,11 @@
-export interface PostSection {
+export interface ReadingNode {
   readonly id: string;
   readonly title: string;
   readonly words: number;
+}
+
+export interface PostSection extends ReadingNode {
+  readonly subsections?: readonly ReadingNode[];
 }
 
 type HeadingMatch = readonly [
@@ -17,6 +21,8 @@ export const POST_END_ID = "post-end";
 
 const SECTION_WITH_HEADING =
   /<h2 id="([^"]*)">(.*?)<\/h2>([\s\S]*?)(?=<h2 id="|$)/g;
+const SUBSECTION_WITH_HEADING =
+  /<h3 id="([^"]*)">(.*?)<\/h3>([\s\S]*?)(?=<h3 id="|$)/g;
 const PART_AFTER_BREAK =
   /<hr>\s*<\w+ id="([^"]*)">([\s\S]*?)(?=<hr>\s*<\w+ id="|$)/g;
 const END_OF_BLOCK = /<\/(?:p|h\d|li|pre)>/;
@@ -27,8 +33,9 @@ const SHORT_WORD_LETTERS = 3;
 const HTML_TAG = /<[^>]*>/g;
 const HTML_CHARACTER_CODE = /&#x([0-9a-f]+);/gi;
 const WORDS_PER_MINUTE = 230;
-const PIXELS_PER_LATE_STOP = 60;
-const REACHED_WITHIN_PIXELS = 2;
+const LONG_SECTION_SHARE = 1 / 4;
+const MINIMUM_SUBSECTIONS = 2;
+const MINIMUM_PIXELS_PER_STOP = 60;
 
 function countWords(html: string) {
   return html.replace(HTML_TAG, " ").split(/\s+/).filter(Boolean).length;
@@ -59,9 +66,29 @@ function getOpeningWords(text: string) {
   return `${name}…`;
 }
 
-function parseSectionWithHeading(match: RegExpExecArray) {
+function countAllWords(nodes: readonly ReadingNode[]) {
+  return nodes.reduce((total, { words }) => total + words, 0);
+}
+
+function parseSubsection(match: RegExpExecArray): ReadingNode {
+  const [html, id, title] = match as unknown as HeadingMatch;
+  return { id, title: getPlainText(title), words: countWords(html) };
+}
+
+function parseSectionWithHeading(
+  match: RegExpExecArray,
+  postWords: number
+): PostSection {
   const [, id, title, body] = match as unknown as HeadingMatch;
-  return { id, title: getPlainText(title), words: countWords(body) };
+  const section = { id, title: getPlainText(title), words: countWords(body) };
+  const subsections = [...body.matchAll(SUBSECTION_WITH_HEADING)].map(
+    parseSubsection
+  );
+  const isLong = section.words >= postWords * LONG_SECTION_SHARE;
+  const wordsBeforeSubsections = section.words - countAllWords(subsections);
+  return isLong && subsections.length >= MINIMUM_SUBSECTIONS
+    ? { ...section, words: wordsBeforeSubsections, subsections }
+    : section;
 }
 
 function parsePartAfterBreak(match: RegExpExecArray) {
@@ -81,6 +108,7 @@ export function getPostSections(html: string): PostSection[] {
   const headings = [...html.matchAll(SECTION_WITH_HEADING)];
   const breaks = [...html.matchAll(PART_AFTER_BREAK)];
   const [first] = headings.length > 0 ? headings : breaks;
+  const postWords = countWords(html);
   const start = {
     id: POST_START_ID,
     title: "Start",
@@ -88,22 +116,49 @@ export function getPostSections(html: string): PostSection[] {
   };
   const sections =
     headings.length > 0
-      ? headings.map(parseSectionWithHeading)
+      ? headings.map((heading) => parseSectionWithHeading(heading, postWords))
       : breaks.map(parsePartAfterBreak).filter(({ words }) => words > 0);
   return start.words > 0 || sections.length === 0
     ? [start, ...sections]
     : sections;
 }
 
+export function getReadingNodes(
+  sections: readonly PostSection[]
+): ReadingNode[] {
+  return sections.flatMap((section) => [
+    section,
+    ...(section.subsections ?? []),
+  ]);
+}
+
 export function getSectionStops(
-  headingDistances: number[],
+  headingDistances: readonly number[],
   endDistance: number
 ) {
-  return headingDistances.map((distance, index) =>
+  return [...headingDistances, endDistance].map((distance, index) =>
     Math.min(
       distance,
-      endDistance - PIXELS_PER_LATE_STOP * (headingDistances.length - index)
+      endDistance - MINIMUM_PIXELS_PER_STOP * (headingDistances.length - index)
     )
+  );
+}
+
+export function delayNextStops(
+  stops: readonly number[],
+  restDistances: readonly number[],
+  pickedIndex: number
+) {
+  const pickedDistance =
+    restDistances.find((_distance, index) => index === pickedIndex) ??
+    -Infinity;
+  return stops.map((stop, index) =>
+    index > pickedIndex
+      ? Math.max(
+          stop,
+          pickedDistance + MINIMUM_PIXELS_PER_STOP * (index - pickedIndex)
+        )
+      : stop
   );
 }
 
@@ -111,17 +166,14 @@ function limitToOneSection(fill: number) {
   return Math.min(1, Math.max(0, fill));
 }
 
-function treatNearlyReachedAsReached(distance: number) {
-  return Math.abs(distance) <= REACHED_WITHIN_PIXELS ? 0 : distance;
-}
-
-export function getReadingPosition(stops: number[], endDistance: number) {
-  return stops.map(treatNearlyReachedAsReached).reduceRight(
-    ({ position, finish }, start) => ({
+export function getReadingPosition(stops: readonly number[]) {
+  const [firstStop = 0, ...nextStops] = stops;
+  return nextStops.reduce(
+    ({ position, start }, finish) => ({
       position: position + limitToOneSection(-start / (finish - start)),
-      finish: start,
+      start: finish,
     }),
-    { position: 0, finish: treatNearlyReachedAsReached(endDistance) }
+    { position: 0, start: firstStop }
   ).position;
 }
 
@@ -130,10 +182,10 @@ export function getSectionFill(position: number, index: number) {
 }
 
 export function getMinutesLeft(
-  sections: readonly PostSection[],
+  nodes: readonly ReadingNode[],
   position: number
 ) {
-  const unreadWords = sections.reduce(
+  const unreadWords = nodes.reduce(
     (total, { words }, index) =>
       total + words * (1 - getSectionFill(position, index)),
     0

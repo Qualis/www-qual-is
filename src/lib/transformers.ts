@@ -1,7 +1,11 @@
 import { Post, PostSummary } from "@/interfaces/post";
 import markdownToHtml from "./markdownToHtml";
 import { getPostCover } from "./postCover";
-import { getMinutesLeft, getPostSections } from "./readingProgress";
+import {
+  getMinutesLeft,
+  getPostSections,
+  getReadingNodes,
+} from "./readingProgress";
 import { TOPICS } from "./topics";
 
 function buildImageUrls(topic: string) {
@@ -64,15 +68,15 @@ export async function summarizePost({
   excerpt,
   content,
 }: Post): Promise<PostSummary> {
-  const sections = getPostSections(await markdownToHtml(content));
-  const words = sections.reduce((total, section) => total + section.words, 0);
+  const nodes = getReadingNodes(getPostSections(await markdownToHtml(content)));
+  const words = nodes.reduce((total, node) => total + node.words, 0);
   return {
     slug,
     title,
     date,
     topic,
     excerpt,
-    minutes: getMinutesLeft(sections, 0),
+    minutes: getMinutesLeft(nodes, 0),
     cover: getPostCover(slug, words),
   };
 }
