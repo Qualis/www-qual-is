@@ -9,7 +9,7 @@ export const faqs: readonly Faq[] = [
   {
     question: "How does fractional CTO work vs full-time hiring?",
     answer:
-      "Fractional CTO services offer immediate expertise without the 6-12 month hiring process. You get proven technical leadership from day one, with the flexibility to scale engagement up or down based on your company's growth stage and needs. This approach is ideal for companies that need senior technical guidance but aren't ready for a full-time executive hire.",
+      "Fractional CTO services offer immediate expertise without the wait for a full-time hire, which typically takes about four months. You get proven technical leadership from day one, with the flexibility to scale engagement up or down based on your company's growth stage and needs. This approach is ideal for companies that need senior technical guidance but aren't ready for a full-time executive hire.",
   },
   {
     question: "What size companies benefit most from fractional CTO services?",
