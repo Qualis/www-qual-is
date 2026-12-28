@@ -6,7 +6,7 @@ searchDescription: "What a fractional CTO costs next to a full-time CTO in Austr
 inBrief: "In Australia, a fractional CTO typically costs A$6,000 to A$25,000 a month, against roughly A$21,500 to A$27,100 for a full-time CTO's salary and super. In the US the ranges are US$9,000 to US$22,000 and about US$20,400 to US$22,100. Fractional fits when you need senior judgment for a few days a week. Once you are paying near the top of the fractional range, it is time to hire."
 topic: "lead"
 related:
-  - engineering-manager-first-90-day-okr
+  - fractional-cto-first-90-days
   - the-fork-in-the-org-chart
   - making-better-decisions-with-adr
 date: "2026-12-28"
@@ -101,7 +101,7 @@ Ask any fractional CTO these, including me:
 5. What will be left behind when you go? [Written decisions](/posts/making-better-decisions-with-adr), [incident reviews](/posts/running-a-successful-pir), and a team that runs without them are good answers.
 6. How do we end this, and how much notice does each side give?
 
-The third question matters most. Someone who can't describe the first month is selling time rather than an outcome.
+The third question matters most. Someone who can't describe the first month is selling time rather than an outcome. I have written up [what the first 90 days should look like](/posts/fractional-cto-first-90-days).
 
 ## How to Decide
 
