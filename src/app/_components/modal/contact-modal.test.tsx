@@ -151,7 +151,7 @@ describe("ContactModal", () => {
       screen.getByText("Subject: Fractional CTO: this sounds like us")
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/^Hi Sean,[\s\S]*- Bugs multiply faster than fixes/)
+      screen.getByText(/^Hi,[\s\S]*- Bugs multiply faster than fixes/)
     ).toHaveClass("whitespace-pre-line");
   });
 

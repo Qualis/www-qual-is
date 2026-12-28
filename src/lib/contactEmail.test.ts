@@ -21,6 +21,10 @@ describe("getContactEmail", () => {
     expect({ subject, body }).toEqual({ subject: "", body: "" });
   });
 
+  it("should greet without a name", () => {
+    expect(getContactEmail(["Bugs multiply"]).body).toMatch(/^Hi,\r\n/);
+  });
+
   it("should list the picks in the order they were given", () => {
     const { body } = getContactEmail(["Bugs multiply", "Changes take weeks"]);
 
