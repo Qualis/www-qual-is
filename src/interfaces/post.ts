@@ -3,12 +3,14 @@ import { type Author } from "./author";
 export type Post = {
   slug: string;
   title: string;
+  searchTitle?: string;
   date: string;
   lastModified?: string;
   coverImage: string;
   topic: string;
   author: Author;
   excerpt: string;
+  searchDescription?: string;
   ogImage: {
     url: string;
   };

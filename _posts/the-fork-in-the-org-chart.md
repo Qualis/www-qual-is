@@ -1,6 +1,8 @@
 ---
 title: "The Fork in the Org Chart"
 excerpt: "The engineering manager role is splitting into two distinct jobs. Companies are making opposite bets on which one survives, and the data says neither side has it figured out."
+searchTitle: "The Engineering Manager Role Is Splitting in Two"
+searchDescription: "The engineering manager role is splitting into two jobs, and companies are making opposite bets. What the data shows, and what works so far."
 topic: "manage"
 date: "2026-11-30"
 author:

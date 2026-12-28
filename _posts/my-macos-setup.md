@@ -1,6 +1,7 @@
 ---
 title: "Make Your macOS Setup Testable and Repeatable"
 excerpt: "Automate your macOS setup with Ansible to ensure a consistent, repeatable, and testable system configuration. This approach saves time, reduces errors, and keeps your setup version-controlled."
+searchDescription: "Automate your Mac setup with Ansible, so every new machine ends up the same. Fork the repository, adapt the roles and test the result."
 topic: "engineer"
 date: "2022-03-12"
 author:

@@ -1,6 +1,8 @@
 ---
 title: "From AI Potential to Engineering Reality: A Practical Guide to Accelerated Development"
 excerpt: "Proven patterns for AI-accelerated engineering, spanning project scaffolding, testing, legacy modernisation, multi-service orchestration, infrastructure automation, and architectural governance. Each pattern is backed by working repositories you can work with today."
+searchTitle: "AI-Accelerated Engineering: A Practical Guide"
+searchDescription: "Working patterns for AI-accelerated engineering, from sprint zero and testing to legacy modernisation, backed by repositories you can use today."
 topic: "engineer"
 date: "2026-03-27"
 author:

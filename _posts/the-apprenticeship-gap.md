@@ -1,6 +1,8 @@
 ---
 title: "The Apprenticeship Gap"
 excerpt: "The flattening of engineering organizations is sold as efficiency. But the coordination layer was also the apprenticeship layer, and nobody has a plan for what replaces it."
+searchTitle: "The Apprenticeship Gap in Flat Engineering Teams"
+searchDescription: "Flattening engineering teams also removes the managers who taught junior engineers. What breaks when that layer goes, and how to replace it."
 topic: "manage"
 date: "2026-12-07"
 author:

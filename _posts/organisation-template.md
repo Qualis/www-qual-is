@@ -1,6 +1,8 @@
 ---
 title: "Organise Your Teams for Combined Health, Happiness, and Success"
 excerpt: "Create a thriving organisation with this Organisation Template, a structured template for defining teams, decision-making, and governance. Whether you're scaling a startup or refining an existing structure, this template provides a sample set of best practices."
+searchTitle: "An Organisation Template for Healthy, Happy Teams"
+searchDescription: "A template to fork for defining teams, roles, decision-making and governance, drawing on Team Topologies. For startups and established companies."
 topic: "manage"
 date: "2022-02-20"
 author:

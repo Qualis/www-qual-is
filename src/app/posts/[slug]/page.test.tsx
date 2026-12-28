@@ -44,6 +44,56 @@ describe("Post page authorship", () => {
   });
 });
 
+describe("Post page search metadata", () => {
+  const givePostSearchFields = () =>
+    vi.mocked(getPostBySlug).mockReturnValueOnce({
+      ...mockPost,
+      searchTitle: "Short Title",
+      searchDescription: "Short description",
+    });
+
+  it("should use the search title when the post has one", async () => {
+    givePostSearchFields();
+
+    const metadata = await generateMetadata({ params });
+
+    expect(metadata.title).toBe("Short Title");
+  });
+
+  it("should use the search description when the post has one", async () => {
+    givePostSearchFields();
+
+    const metadata = await generateMetadata({ params });
+
+    expect(metadata.description).toBe("Short description");
+  });
+
+  it("should use the excerpt when the post has no search description", async () => {
+    const metadata = await generateMetadata({ params });
+
+    expect(metadata.description).toBe("Test excerpt");
+  });
+
+  it("should share the original title and excerpt when the post has search fields", async () => {
+    givePostSearchFields();
+
+    const metadata = await generateMetadata({ params });
+
+    const original = { title: "Test Post", description: "Test excerpt" };
+    expect(metadata.openGraph).toMatchObject(original);
+    expect(metadata.twitter).toMatchObject(original);
+  });
+
+  it("should show the original title on the page when the post has search fields", async () => {
+    givePostSearchFields();
+
+    const html = renderToStaticMarkup(await Post({ params }));
+
+    expect(html).toContain("Test Post</h1>");
+    expect(html).not.toContain("Short Title");
+  });
+});
+
 describe("Post page metadata", () => {
   it("should name the site author in full", async () => {
     const metadata = await generateMetadata({ params });

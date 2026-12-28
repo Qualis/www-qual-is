@@ -1,6 +1,8 @@
 ---
 title: "Deflect and Defer: A Leadership Technique to Avoid Conflict and Achieve Better Results"
 excerpt: "Deflect and Defer is a leadership technique for managing requests without causing unnecessary conflict. Instead of making immediate decisions, it redirects discussions to the right stakeholders and allows time for proper evaluation. This approach ensures informed decision-making, protects prioritization processes, and fosters a collaborative leadership culture."
+searchTitle: "Deflect and Defer: Handling Surprise Requests"
+searchDescription: "Pressed for a yes on the spot? Deflect and Defer sends the request to the right people and buys time to weigh it up, without causing conflict."
 topic: "lead"
 date: "2022-02-27"
 author:

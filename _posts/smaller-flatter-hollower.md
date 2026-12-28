@@ -1,6 +1,8 @@
 ---
 title: "Smaller, Flatter, Hollower"
 excerpt: "Organizations are shrinking teams, flattening hierarchies, and cutting junior hiring simultaneously. Each move is rational in isolation. Together, they create a compounding organizational debt that most leaders aren't tracking."
+searchTitle: "Smaller, Flatter, Hollower Engineering Teams"
+searchDescription: "Smaller teams, flatter hierarchies and less junior hiring each make sense alone. Together they create an organizational debt few leaders track."
 topic: "manage"
 date: "2026-11-23"
 author:

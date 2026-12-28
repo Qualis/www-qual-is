@@ -1,6 +1,8 @@
 ---
 title: "Using Intent Rather Than Domain in Your RESTful API"
 excerpt: "Designing RESTful APIs around user intent rather than domain entities leads to a more intuitive and maintainable system. Instead of CRUD operations on a bill entity, an intent-based split-bill resource encapsulates the entire process. This approach improves UX, supports event-driven architectures, enhances traceability, and keeps business logic encapsulated, making APIs more effective and scalable."
+searchTitle: "Design REST APIs Around Intent, Not CRUD"
+searchDescription: "Model what the user is trying to do, not your internal entities. A split-bill example shows how intent-based REST APIs stay easier to maintain."
 topic: "engineer"
 date: "2022-03-15"
 author:

@@ -1,6 +1,8 @@
 ---
 title: "The Industrial Revolution of Software: How Generative AI Continues a Long Arc of Automation"
 excerpt: "Generative AI is transforming the role of software engineers, much like the industrial revolution transformed automotive mechanics and craftsmen, moving the work from manual creation to automation and oversight. This post explores parallels in automation, workforce impact, and the evolving role of the engineer."
+searchTitle: "The Industrial Revolution of Software"
+searchDescription: "Generative AI is changing software engineering the way factories changed craft work. The parallels, the effect on jobs, and how to adapt."
 topic: "think"
 date: "2025-05-06"
 author:

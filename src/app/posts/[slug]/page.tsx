@@ -74,8 +74,8 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
   const keywords = `${post.topic}, software development, engineering, tech leadership`;
 
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: post.searchTitle ?? post.title,
+    description: post.searchDescription ?? post.excerpt,
     keywords,
     authors: [author],
     openGraph: {
