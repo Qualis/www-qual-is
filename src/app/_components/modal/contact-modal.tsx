@@ -2,18 +2,25 @@
 
 import React from "react";
 import Modal from "react-modal";
+import { getContactEmail } from "@/lib/contactEmail";
 
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
+  picks?: readonly string[];
 }
+
+const NO_PICKS: readonly string[] = [];
 
 export function ContactModal({
   isOpen,
   onClose,
   title = "Reach out",
+  picks = NO_PICKS,
 }: ContactModalProps) {
+  const email = getContactEmail(picks);
+
   React.useEffect(() => {
     const appElement = document.querySelector("#__next");
     if (appElement) {
@@ -24,6 +31,7 @@ export function ContactModal({
     <Modal
       isOpen={isOpen}
       onRequestClose={onClose}
+      preventScroll
       onAfterOpen={() => {
         document.body.style.overflow = "hidden";
       }}
@@ -66,7 +74,7 @@ export function ContactModal({
           <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-primary">
             <div className="grid gap-4">
               <a
-                href="mailto:svo@qual.is"
+                href={email.href}
                 data-umami-event="Email"
                 className="flex items-center text-accent-3 dark:text-accent-1 hover:text-primary px-4 py-3 rounded-md border border-gray-200 dark:border-gray-700 hover:border-primary transition-colors"
               >
@@ -105,6 +113,17 @@ export function ContactModal({
                 </svg>
                 Connect on LinkedIn
               </a>
+
+              {picks.length > 0 && (
+                <div className="border-l-2 border-primary pl-4 text-sm text-accent-3 dark:border-primary-dark dark:text-accent-1">
+                  <p className="mb-2 font-semibold">
+                    Your email will start like this. Change anything before you
+                    send it.
+                  </p>
+                  <p>Subject: {email.subject}</p>
+                  <p className="mt-2 whitespace-pre-line">{email.body}</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

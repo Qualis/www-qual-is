@@ -2,139 +2,37 @@
 
 import Link from "next/link";
 import React from "react";
+import { challenges } from "./challenges";
 import { ContactModal } from "./modal/contact-modal";
+import { ServicePicker } from "./service-picker";
 
-const challenges = [
-  {
-    icon: (
-      <svg
-        className="w-10 h-10"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-      </svg>
-    ),
-    title: "Engineering has become your growth bottleneck",
-    description:
-      "Your product roadmap is delayed, features take months to ship, and technical decisions slow business growth. I help identify bottlenecks, streamline processes, and create scalable development practices that align engineering velocity with business objectives.",
-  },
-  {
-    icon: (
-      <svg
-        className="w-10 h-10"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-        />
-      </svg>
-    ),
-    title: "Scaling beyond your founding technical team",
-    description:
-      "Your original developers are overwhelmed, code quality is declining, and new hires struggle to contribute effectively. I establish scalable team structures, mentoring programs, and development practices that maintain quality while growing fast.",
-  },
-  {
-    icon: (
-      <svg
-        className="w-10 h-10"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-        />
-      </svg>
-    ),
-    title: "Technical debt is slowing everything down",
-    description:
-      "Simple changes take weeks, bugs multiply faster than fixes, and your system feels increasingly fragile. I create pragmatic technical debt reduction strategies that balance immediate business needs with long-term maintainability and system health.",
-  },
-  {
-    icon: (
-      <svg
-        className="w-10 h-10"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-      </svg>
-    ),
-    title: "Need CTO-level strategy without full-time investment",
-    description:
-      "You need senior technical leadership to guide architecture decisions, technology choices, and team development, but can't justify a full-time executive hire. I provide strategic oversight and tactical guidance scaled to your current needs and growth stage.",
-  },
-  {
-    icon: (
-      <svg
-        className="w-10 h-10"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          d="M13 10V3L4 14h7v7l9-11h-7z"
-        />
-      </svg>
-    ),
-    title: "Preparing technology for your next growth phase",
-    description:
-      "Fundraising, acquisition discussions, or rapid scaling demand technical due diligence and architecture that can handle significant growth. I assess current systems, identify scaling risks, and implement the technical foundation needed for your next milestone.",
-  },
-  {
-    icon: (
-      <svg
-        className="w-10 h-10"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-        />
-      </svg>
-    ),
-    title: "Deployments are risky and block feature delivery",
-    description:
-      "Every release requires careful coordination, rollbacks are painful, and the fear of deployment slows feature delivery. Manual processes and fragile infrastructure create bottlenecks that directly impact business velocity and team confidence. I implement automated CI/CD pipelines, safe deployment strategies, and monitoring that makes releases predictable, frequent, and low-risk.",
-  },
-];
+const problemsInPageOrder = challenges.flatMap(({ problems }) =>
+  problems.map(({ text }) => text)
+);
+
+let savedPicks: readonly string[] = [];
 
 export function Services() {
   const [isContactModalOpen, setIsContactModalOpen] = React.useState(false);
+  const [isReachOutInView, setIsReachOutInView] = React.useState(false);
+  const [picks, setPicks] = React.useState(savedPicks);
+
+  const watchReachOut = React.useCallback((button: HTMLButtonElement) => {
+    const observer = new IntersectionObserver((entries) =>
+      entries.forEach(({ isIntersecting }) =>
+        setIsReachOutInView(isIntersecting)
+      )
+    );
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, []);
+
+  function togglePick(problem: string) {
+    savedPicks = problemsInPageOrder.filter(
+      (text) => picks.includes(text) !== (text === problem)
+    );
+    setPicks(savedPicks);
+  }
 
   function openContactModal() {
     setIsContactModalOpen(true);
@@ -148,10 +46,10 @@ export function Services() {
     <>
       <section
         id="services"
-        className="py-12 bg-accent-1/50 dark:bg-accent-3/5 scroll-mt-20"
+        className="py-12 bg-accent-1/50 dark:bg-accent-3/5"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-10">
             <h2 className="text-4xl md:text-5xl font-bold text-primary dark:text-primary-dark mb-6">
               Fractional CTO Services
             </h2>
@@ -163,24 +61,12 @@ export function Services() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16 lg:max-w-5xl lg:mx-auto">
-            {challenges.map((challenge, index) => (
-              <div
-                key={index}
-                className="bg-white dark:bg-accent-3/10 rounded-xl p-6 shadow-sm hover:shadow-lg transition-shadow duration-300"
-              >
-                <div className="bg-highlight/10 dark:bg-highlight-dark/10 rounded-lg p-3 w-fit mb-4 text-highlight dark:text-highlight-dark">
-                  {challenge.icon}
-                </div>
-                <h3 className="text-xl font-semibold text-primary dark:text-primary-dark mb-3">
-                  {challenge.title}
-                </h3>
-                <p className="text-accent-3 dark:text-accent-1 leading-relaxed">
-                  {challenge.description}
-                </p>
-              </div>
-            ))}
-          </div>
+          <ServicePicker
+            picks={picks}
+            onToggle={togglePick}
+            onReachOut={openContactModal}
+            isReachOutInView={isReachOutInView}
+          />
 
           <div className="text-center bg-primary/5 dark:bg-accent-1/5 rounded-2xl p-8 lg:p-12">
             <h3 className="text-2xl md:text-3xl font-bold text-primary dark:text-primary-dark mb-4">
@@ -190,8 +76,26 @@ export function Services() {
               Let's discuss how to accelerate your growth and help you build the
               high-performing engineering organization you need.
             </p>
+            {picks.length > 0 && (
+              <div className="mx-auto mb-8 w-fit text-left text-accent-3 dark:text-accent-1">
+                <p className="mb-3 font-semibold">Your message will say</p>
+                <ul>
+                  {picks.map((problem) => (
+                    <li
+                      key={problem}
+                      className="group relative flex gap-3 pb-2 last:pb-0"
+                    >
+                      <span className="absolute bottom-[-0.75rem] left-[0.3125rem] top-3 w-0.5 bg-primary group-last:hidden dark:bg-primary-dark" />
+                      <span className="relative mt-1.5 h-3 w-3 shrink-0 rounded-full bg-primary dark:bg-primary-dark" />
+                      {problem}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
+                ref={watchReachOut}
                 onClick={openContactModal}
                 data-umami-event="Reach out"
                 data-umami-event-location="Services"
@@ -210,7 +114,11 @@ export function Services() {
         </div>
       </section>
 
-      <ContactModal isOpen={isContactModalOpen} onClose={closeContactModal} />
+      <ContactModal
+        isOpen={isContactModalOpen}
+        onClose={closeContactModal}
+        picks={picks}
+      />
     </>
   );
 }

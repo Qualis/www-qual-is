@@ -1,16 +1,22 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { Services } from "./services";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act, render, screen, fireEvent, within } from "@testing-library/react";
+import { challenges } from "./challenges";
 
 vi.mock("./modal/contact-modal", () => ({
   ContactModal: ({
     isOpen,
     onClose,
+    picks,
   }: {
     isOpen: boolean;
     onClose: () => void;
+    picks: readonly string[];
   }) => (
-    <div data-testid="contact-modal" data-open={isOpen}>
+    <div
+      data-testid="contact-modal"
+      data-open={isOpen}
+      data-picks={picks.join("|")}
+    >
       <button onClick={onClose}>Close Modal</button>
     </div>
   ),
@@ -31,6 +37,62 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
+
+class ControllableIntersectionObserver {
+  static latest: ControllableIntersectionObserver;
+
+  readonly observe = vi.fn();
+  readonly disconnect = vi.fn();
+
+  constructor(
+    readonly notify: (
+      entries: readonly Pick<IntersectionObserverEntry, "isIntersecting">[]
+    ) => void
+  ) {
+    ControllableIntersectionObserver.latest = this;
+  }
+}
+
+const problems = challenges.flatMap((challenge) =>
+  challenge.problems.map(({ text }) => text)
+);
+const FIRST_PROBLEM = problems.at(0) as string;
+const LAST_PROBLEM = problems.at(-1) as string;
+
+let Services: typeof import("./services").Services;
+
+function pick(...names: string[]) {
+  names.forEach((name) =>
+    fireEvent.click(screen.getByRole("button", { name }))
+  );
+}
+
+function getClosingBox() {
+  return screen
+    .getByRole("heading", { name: "Ready to scale your engineering team?" })
+    .closest("div") as HTMLElement;
+}
+
+function getBar() {
+  return screen.getByText(/in your message$/).parentElement;
+}
+
+function showClosingButton(isIntersecting: boolean) {
+  act(() =>
+    ControllableIntersectionObserver.latest.notify([{ isIntersecting }])
+  );
+}
+
+beforeEach(async () => {
+  vi.stubGlobal("IntersectionObserver", ControllableIntersectionObserver);
+  Element.prototype.scrollIntoView = vi.fn();
+  vi.resetModules();
+  ({ Services } = await import("./services"));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("Services", () => {
   it("should render services section", () => {
@@ -65,15 +127,6 @@ describe("Services", () => {
     ).toBeInTheDocument();
   });
 
-  it("should render all 6 challenge cards", () => {
-    const { container } = render(<Services />);
-
-    const cards = container.querySelectorAll(
-      ".bg-white.dark\\:bg-accent-3\\/10"
-    );
-    expect(cards.length).toBe(6);
-  });
-
   it("should render challenge: Engineering bottleneck", () => {
     render(<Services />);
 
@@ -105,7 +158,7 @@ describe("Services", () => {
       screen.getByText("Technical debt is slowing everything down")
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Simple changes take weeks/i, { exact: false })
+      screen.getByText(/Simple changes take weeks, bugs multiply/)
     ).toBeInTheDocument();
   });
 
@@ -247,7 +300,6 @@ describe("Services", () => {
     expect(section).toHaveClass("py-12");
     expect(section).toHaveClass("bg-accent-1/50");
     expect(section).toHaveClass("dark:bg-accent-3/5");
-    expect(section).toHaveClass("scroll-mt-20");
   });
 
   it("should apply correct heading classes", () => {
@@ -259,22 +311,6 @@ describe("Services", () => {
     expect(heading).toHaveClass("font-bold");
     expect(heading).toHaveClass("text-primary");
     expect(heading).toHaveClass("dark:text-primary-dark");
-  });
-
-  it("should apply grid layout to challenges", () => {
-    const { container } = render(<Services />);
-
-    const grid = container.querySelector(".grid.md\\:grid-cols-2");
-    expect(grid).toBeInTheDocument();
-    expect(grid).toHaveClass("lg:grid-cols-3");
-    expect(grid).toHaveClass("gap-8");
-  });
-
-  it("should apply hover effects to challenge cards", () => {
-    const { container } = render(<Services />);
-
-    const cards = container.querySelectorAll(".hover\\:shadow-lg");
-    expect(cards.length).toBe(6);
   });
 
   it("should render Reach out button with correct classes", () => {
@@ -315,15 +351,11 @@ describe("Services", () => {
     expect(maxWidthContainer).toHaveClass("mx-auto");
   });
 
-  it("should render challenge icons with correct styling", () => {
+  it("should give every service an icon", () => {
     const { container } = render(<Services />);
 
-    const iconContainers = container.querySelectorAll(".bg-highlight\\/10");
-    expect(iconContainers.length).toBe(6);
-    iconContainers.forEach((iconContainer) => {
-      expect(iconContainer).toHaveClass("rounded-lg");
-      expect(iconContainer).toHaveClass("p-3");
-    });
+    const icons = container.querySelectorAll(".bg-highlight\\/10 svg");
+    expect(icons.length).toBe(challenges.length);
   });
 
   it("should render challenge titles with correct styling", () => {
@@ -342,5 +374,114 @@ describe("Services", () => {
     expect(buttonContainer).toBeInTheDocument();
     expect(buttonContainer).toHaveClass("gap-4");
     expect(buttonContainer).toHaveClass("justify-center");
+  });
+
+  it("should say nothing about the message before a pick", () => {
+    render(<Services />);
+
+    expect(screen.queryByText("Your message will say")).not.toBeInTheDocument();
+  });
+
+  it("should list the picks in the closing box in the order of the page", () => {
+    render(<Services />);
+
+    pick(LAST_PROBLEM, FIRST_PROBLEM);
+
+    expect(
+      within(getClosingBox())
+        .getAllByRole("listitem")
+        .map(({ textContent }) => textContent)
+    ).toEqual([FIRST_PROBLEM, LAST_PROBLEM]);
+  });
+
+  it("should take a problem out of the closing box when it is picked again", () => {
+    render(<Services />);
+
+    pick(FIRST_PROBLEM, LAST_PROBLEM, FIRST_PROBLEM);
+
+    expect(
+      within(getClosingBox())
+        .getAllByRole("listitem")
+        .map(({ textContent }) => textContent)
+    ).toEqual([LAST_PROBLEM]);
+  });
+
+  it("should remember the picks while the visitor looks at another page", () => {
+    const { unmount } = render(<Services />);
+    pick(LAST_PROBLEM);
+    unmount();
+
+    render(<Services />);
+
+    expect(screen.getByRole("button", { name: LAST_PROBLEM })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+  });
+
+  it("should hand the picks to the contact dialog", () => {
+    render(<Services />);
+
+    pick(FIRST_PROBLEM, LAST_PROBLEM);
+
+    expect(screen.getByTestId("contact-modal")).toHaveAttribute(
+      "data-picks",
+      `${FIRST_PROBLEM}|${LAST_PROBLEM}`
+    );
+  });
+
+  it("should open the contact dialog from the bar", () => {
+    render(<Services />);
+    pick(FIRST_PROBLEM);
+
+    fireEvent.click(
+      screen
+        .getAllByRole("button", { name: /Reach out/ })
+        .find((button) => !getClosingBox().contains(button)) as HTMLElement
+    );
+
+    expect(screen.getByTestId("contact-modal")).toHaveAttribute(
+      "data-open",
+      "true"
+    );
+  });
+
+  it("should hide the bar when the closing button is in view", () => {
+    render(<Services />);
+    pick(FIRST_PROBLEM);
+
+    showClosingButton(true);
+
+    expect(getBar()).toHaveClass("invisible");
+  });
+
+  it("should bring the bar back when the closing button leaves the view", () => {
+    render(<Services />);
+    pick(FIRST_PROBLEM);
+
+    showClosingButton(true);
+    showClosingButton(false);
+
+    expect(getBar()).not.toHaveClass("invisible");
+  });
+
+  it("should watch the closing button", () => {
+    render(<Services />);
+
+    expect(
+      ControllableIntersectionObserver.latest.observe
+    ).toHaveBeenCalledWith(
+      within(getClosingBox()).getByRole("button", { name: /Reach out/ })
+    );
+  });
+
+  it("should stop watching the closing button when it leaves the page", () => {
+    const { unmount } = render(<Services />);
+
+    unmount();
+
+    expect(
+      ControllableIntersectionObserver.latest.disconnect
+    ).toHaveBeenCalled();
   });
 });
