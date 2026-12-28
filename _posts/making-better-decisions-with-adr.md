@@ -4,6 +4,10 @@ excerpt: "Use Architecture Decision Records (ADR) to navigate solution options a
 searchTitle: "Architecture Decision Records: A Practical Guide"
 searchDescription: "How to use Architecture Decision Records (ADR) to weigh options, decide faster and record why. Includes a structure and a worked example."
 topic: "manage"
+related:
+  - organisation-template
+  - agree-and-adjust
+  - running-a-successful-pir
 date: "2025-05-10"
 author:
   name: SVO

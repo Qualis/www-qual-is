@@ -1,6 +1,11 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getAllPosts, getPostBySlug, getPostNavigation } from "@/app/lib/api";
+import {
+  getAllPosts,
+  getPostBySlug,
+  getPostNavigation,
+  getRelatedPosts,
+} from "@/app/lib/api";
 import markdownToHtml from "@/lib/markdownToHtml";
 import { getPostSections } from "@/lib/readingProgress";
 import { AuthorBox } from "@/app/_components/author-box";
@@ -9,6 +14,7 @@ import { PostBody } from "@/app/_components/post-body";
 import { PostHeader } from "@/app/_components/post-header";
 import { PostNavigationComponent } from "@/app/_components/post-navigation";
 import { ReadingLine } from "@/app/_components/reading-line";
+import { RelatedPosts } from "@/app/_components/related-posts";
 import { JsonLd } from "@/app/_components/json-ld";
 import { SITE_OPEN_GRAPH } from "@/lib/constants";
 import { findSiteAuthor } from "@/lib/siteAuthor";
@@ -43,6 +49,7 @@ export default async function Post(props: Params) {
             <PostBody content={content} />
           </ReadingLine>
         </article>
+        <RelatedPosts posts={getRelatedPosts(params.slug)} />
         <AuthorBox author={post.author} />
         <div className="mb-6 mt-6">
           <PostNavigationComponent navigation={navigation} />

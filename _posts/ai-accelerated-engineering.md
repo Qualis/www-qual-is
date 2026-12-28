@@ -4,6 +4,10 @@ excerpt: "Proven patterns for AI-accelerated engineering, spanning project scaff
 searchTitle: "AI-Accelerated Engineering: A Practical Guide"
 searchDescription: "Working patterns for AI-accelerated engineering, from sprint zero and testing to legacy modernisation, backed by repositories you can use today."
 topic: "engineer"
+related:
+  - architecture-for-ai-driven-development
+  - the-three-day-wait
+  - generative-ai-for-research-development-and-documentation
 date: "2026-03-27"
 author:
   name: SVO

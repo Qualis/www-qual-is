@@ -4,6 +4,10 @@ excerpt: "When AI commoditizes the outputs that once underpinned technical credi
 searchTitle: "After the Artifact: Influence in the Age of AI"
 searchDescription: "AI has made technical output cheap. When anyone can produce the design or the code, what does a principal engineer's influence rest on?"
 topic: "lead"
+related:
+  - the-knowledge-that-disappears
+  - the-apprenticeship-gap
+  - leadership-and-management
 date: "2026-04-07"
 author:
   name: SVO

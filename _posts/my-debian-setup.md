@@ -3,6 +3,9 @@ title: "Make Your Debian Setup Testable and Repeatable"
 excerpt: "Automate your Debian setup with Ansible to ensure a consistent, repeatable, and testable system configuration. This approach saves time, reduces errors, and keeps your setup version-controlled."
 searchDescription: "Set up Debian the same way every time with Ansible. Includes a repository to fork, an example playbook and how to test your setup."
 topic: "engineer"
+related:
+  - my-macos-setup
+  - command-line-tools
 date: "2022-03-13"
 author:
   name: SVO

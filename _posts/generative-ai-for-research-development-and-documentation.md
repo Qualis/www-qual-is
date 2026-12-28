@@ -4,6 +4,10 @@ excerpt: "Enhance productivity with generative AI in research, development, and 
 searchTitle: "Generative AI for Research, Code and Documentation"
 searchDescription: "An engineering leader's generative AI workflow, tool by tool: coding, debugging, architecture decisions, research, documentation and planning."
 topic: "engineer"
+related:
+  - ai-accelerated-engineering
+  - industrial-revolution-of-software
+  - making-better-decisions-with-adr
 date: "2025-03-14"
 author:
   name: SVO

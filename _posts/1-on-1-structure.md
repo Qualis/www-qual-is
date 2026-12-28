@@ -4,6 +4,10 @@ excerpt: "Improve your 1:1 with a structured approach that combines Objectives a
 searchTitle: "How to Structure Effective 1:1 Meetings"
 searchDescription: "A four-part structure for 1:1 meetings: review OKRs, check the development plan, run a happiness retrospective and talk about performance."
 topic: "manage"
+related:
+  - measuring-individual-contributor-performance
+  - engineering-manager-first-90-day-okr
+  - leadership-and-management
 date: "2024-01-12"
 author:
   name: SVO

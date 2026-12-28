@@ -4,6 +4,10 @@ excerpt: "Adopt a structured, data-driven approach to evaluating software engine
 searchTitle: "Accelerate Metrics for Individual Performance"
 searchDescription: "How to apply the four Accelerate metrics to individual engineers fairly, adjusting for seniority and leaving room for a manager's judgment."
 topic: "manage"
+related:
+  - 1-on-1-structure
+  - epic-story-and-bug-templates
+  - running-a-successful-pir
 date: "2023-04-21"
 author:
   name: SVO

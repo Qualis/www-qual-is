@@ -4,6 +4,10 @@ excerpt: "What happens when we teach machines to perceive language through color
 searchTitle: "Colors of Meaning: Machine Synesthesia"
 searchDescription: "What if a machine saw words as colors? An experiment that maps language onto 4,096 colors to see how much meaning survives the translation."
 topic: "think"
+related:
+  - science-and-religion
+  - the-signal-and-the-silence
+  - the-knowledge-that-disappears
 date: "2025-10-13"
 author:
   name: SVO

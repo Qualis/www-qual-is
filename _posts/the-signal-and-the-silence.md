@@ -4,6 +4,10 @@ excerpt: "AI systems can now understand your work at a depth that is hard for a 
 searchTitle: "When AI Understands but Cannot Speak"
 searchDescription: "An AI can read your code, resume and writing and understand your work, yet it can't act on what it sees. Is silence the right default?"
 topic: "think"
+related:
+  - colors-of-meaning
+  - the-knowledge-that-disappears
+  - science-and-religion
 date: "2026-03-14"
 author:
   name: SVO

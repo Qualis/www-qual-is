@@ -22,6 +22,7 @@ vi.mock("@/app/lib/api", () => ({
   getPostBySlug: vi.fn(() => mockPost),
   getAllPosts: vi.fn(() => [mockPost]),
   getPostNavigation: vi.fn(() => ({ previous: null, next: null })),
+  getRelatedPosts: vi.fn(() => [{ slug: "next-read", title: "Next Read" }]),
 }));
 
 const params = Promise.resolve({ slug: "test-post" });
@@ -41,6 +42,16 @@ describe("Post page authorship", () => {
 
     expect(aboveContent).toContain("Sean Van Osselaer</a>");
     expect(belowContent).toContain('aria-label="About the author"');
+  });
+});
+
+describe("Post page related posts", () => {
+  it("should link to related posts after the post", async () => {
+    const html = renderToStaticMarkup(await Post({ params }));
+    const [aboveContent, belowContent] = html.split("Content here");
+
+    expect(aboveContent).not.toContain("/posts/next-read");
+    expect(belowContent).toContain('href="/posts/next-read"');
   });
 });
 

@@ -4,6 +4,10 @@ excerpt: "Create a streamlined and efficient task management workflow with this 
 searchTitle: "Epic, Story, and Bug Templates with Examples"
 searchDescription: "Lightweight epic, story and bug templates with examples, clear statuses and work-in-progress limits, for any task management tool."
 topic: "manage"
+related:
+  - measuring-individual-contributor-performance
+  - engineering-manager-first-90-day-okr
+  - running-a-successful-pir
 date: "2025-01-17"
 author:
   name: SVO

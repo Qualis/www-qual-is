@@ -4,6 +4,10 @@ excerpt: "The flattening of engineering organizations is sold as efficiency. But
 searchTitle: "The Apprenticeship Gap in Flat Engineering Teams"
 searchDescription: "Flattening engineering teams also removes the managers who taught junior engineers. What breaks when that layer goes, and how to replace it."
 topic: "manage"
+related:
+  - the-fork-in-the-org-chart
+  - after-the-artifact
+  - 1-on-1-structure
 date: "2026-12-07"
 author:
   name: SVO

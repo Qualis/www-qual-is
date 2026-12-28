@@ -4,6 +4,10 @@ excerpt: "Set yourself up for success in your first 90 days in an engineering ma
 searchTitle: "First 90 Days as an Engineering Manager: OKRs"
 searchDescription: "Seven example objectives with key results for your first 90 days as an engineering manager, from hiring and delivery to budget and culture."
 topic: "manage"
+related:
+  - 1-on-1-structure
+  - organisation-template
+  - job-on-offer-is-the-right-one
 date: "2022-03-19"
 author:
   name: SVO

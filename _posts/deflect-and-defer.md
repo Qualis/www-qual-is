@@ -4,6 +4,10 @@ excerpt: "Deflect and Defer is a leadership technique for managing requests with
 searchTitle: "Deflect and Defer: Handling Surprise Requests"
 searchDescription: "Pressed for a yes on the spot? Deflect and Defer sends the request to the right people and buys time to weigh it up, without causing conflict."
 topic: "lead"
+related:
+  - agree-and-adjust
+  - leadership-and-management
+  - epic-story-and-bug-templates
 date: "2022-02-27"
 author:
   name: SVO

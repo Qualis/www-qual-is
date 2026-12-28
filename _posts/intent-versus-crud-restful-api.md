@@ -4,6 +4,9 @@ excerpt: "Designing RESTful APIs around user intent rather than domain entities 
 searchTitle: "Design REST APIs Around Intent, Not CRUD"
 searchDescription: "Model what the user is trying to do, not your internal entities. A split-bill example shows how intent-based REST APIs stay easier to maintain."
 topic: "engineer"
+related:
+  - architecture-for-ai-driven-development
+  - making-better-decisions-with-adr
 date: "2022-03-15"
 author:
   name: SVO

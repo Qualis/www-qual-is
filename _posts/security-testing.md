@@ -4,6 +4,9 @@ excerpt: "Learn cybersecurity by doing with this hands-on security testing proje
 searchTitle: "Hands-On Security Testing with Vagrant and Docker"
 searchDescription: "Learn security testing by doing it. Vagrant and Docker give you an attack machine and a vulnerable target for scans, brute force and more."
 topic: "engineer"
+related:
+  - command-line-tools
+  - the-three-day-wait
 date: "2022-02-26"
 author:
   name: SVO

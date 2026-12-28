@@ -4,6 +4,10 @@ excerpt: "Looking at how we construct knowledge, intriguing patterns emerge acro
 searchTitle: "How Science and Religion Build Truth"
 searchDescription: "Science has its own rituals and shared beliefs. A philosophical look at how science, religion and AI each build truth, and what they share."
 topic: "think"
+related:
+  - colors-of-meaning
+  - the-signal-and-the-silence
+  - the-knowledge-that-disappears
 date: "2024-08-25"
 author:
   name: SVO
