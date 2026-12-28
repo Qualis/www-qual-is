@@ -1,13 +1,15 @@
 ---
 title: "Running a Successful Post-Incident Review (PIR)"
 excerpt: "Run effective and blameless Post-Incident Reviews (PIRs) with this structured approach using the PODS framework. This guide helps teams identify root causes, align on a shared timeline, and develop actionable solutions to prevent recurrence. By fostering a culture of transparency and collaboration, teams can turn incidents into learning opportunities, improve system reliability, and drive continuous improvement."
-searchDescription: "A 55-minute agenda for blameless post-incident reviews: agree on the timeline, find root causes with the 5 Whys, and leave with owned actions."
+searchTitle: "Post-Incident Review (PIR) Template and Agenda"
+searchDescription: "A template to copy and a 55-minute agenda for blameless post-incident reviews: when to run one, finding root causes, and leaving with owned actions."
 topic: "manage"
 related:
   - making-better-decisions-with-adr
   - epic-story-and-bug-templates
   - organisation-template
 date: "2023-12-16"
+lastModified: "2026-12-28"
 author:
   name: SVO
   picture: "/assets/blog/authors/svo.png"
@@ -19,9 +21,82 @@ Post-Incident Reviews (**PIR**) are essential to understanding the root causes o
 
 ---
 
+## When to Run a **PIR**
+
+Agree on the triggers before an incident happens, so that nobody has to argue for a review afterwards. Google's SRE teams [list some common ones](https://sre.google/sre-book/postmortem-culture/):
+
+- Users saw downtime or degradation beyond a set threshold.
+- Any data was lost.
+- An on-call engineer had to step in, for example to roll back a release or reroute traffic.
+- Resolving the incident took longer than a set time.
+- Monitoring missed the problem and a person found it.
+
+## Before the Session
+
+The agenda below takes 55 minutes, and only five of them are for explaining the timeline. That works when the groundwork is done beforehand:
+
+- Write the expectation and the reality in a sentence or two each.
+- Draft the timeline from the start of the incident to its resolution, with the key events and actions in between.
+- Mark the gaps and the points where accounts differ. The ten minutes on inconsistencies are for these.
+
+---
+
 ## Template
 
-![Miro Template](/assets/blog/running-a-successful-pir/miro-template.png "Miro Template")
+![Miro board with four parts: the agenda, the context with a timeline, a 5 Whys diagram, and solution options with an impact and effort grid](/assets/blog/running-a-successful-pir/miro-template.png "Miro Template")
+
+### Template as Text
+
+The same template in Markdown, for teams that keep their reviews in a repository or a wiki:
+
+```markdown
+# PIR: <incident name>
+
+Date of incident:
+Date of review:
+Participants:
+
+## Context
+
+- Expectation:
+- Reality:
+
+## Timeline
+
+| Time | Event or action |
+| ---- | --------------- |
+|      | Start           |
+|      |                 |
+|      | Resolution      |
+
+Gaps and inconsistencies:
+
+## Root Cause Analysis
+
+Problem:
+
+1. Why? Because:
+2. Why? Because:
+3. Why? Because:
+4. Why? Because:
+5. Why? Because:
+
+Root cause(s):
+
+## Solution Options
+
+| What could we do to make the root cause happen? | How do we prevent that? | Solution option | Impact | Effort |
+| ----------------------------------------------- | ----------------------- | --------------- | ------ | ------ |
+|                                                 |                         |                 |        |        |
+
+## Actions
+
+| Action | Owner | Due |
+| ------ | ----- | --- |
+|        |       |     |
+
+Follow-up session to revisit actions: yes / no
+```
 
 ## **PIR** Agenda
 
@@ -66,7 +141,7 @@ This agenda is structured using the PODS framework (Purpose, Outcome, Decisions,
    Instead of directly proposing solutions, brainstorm ways to make the problem worse. This technique helps identify overlooked factors and creative solutions.
 
 8. **Prioritization of Solution Options by Impact/Effort (5 min)**
-   Rank proposed solutions based on their effectiveness and feasibility.
+   Rank proposed solutions based on their effectiveness and feasibility. The board above sorts them into quick wins (high impact, low effort), major projects (high impact, high effort), fill-ins (low impact, low effort), and thankless tasks (low impact, high effort).
 
 9. **Actions (5 min)**
    Assign action items with clear ownership and deadlines.
@@ -110,6 +185,15 @@ Example:
 5. **Why** did the leak occur? → Insufficient testing for memory consumption before release.
 
 The final "Why" identifies the root cause, which can then be addressed effectively.
+
+### When One Chain Isn't Enough
+
+The example follows a single chain to a single cause, but real incidents usually have several. John Allspaw [argues](https://www.kitchensoap.com/2014/11/14/the-infinite-hows-or-the-dangers-of-the-five-whys/) that the 5 Whys can squeeze them into a linear, simplistic explanation, and that asking "why?" too easily becomes asking "who?". He suggests asking "how?" instead, because it gets people to describe the conditions that allowed the event.
+
+Two habits help within this agenda:
+
+- When a "Why?" has more than one honest answer, start a separate chain for each.
+- When a chain ends at a person's mistake, ask how the system made that mistake possible or easy to miss.
 
 ---
 

@@ -2,13 +2,14 @@
 title: "Making Better Decisions with ADR: Structure, Speed, and Clarity"
 excerpt: "Use Architecture Decision Records (ADR) to navigate solution options and drive confident decisions. This guide provides a structured approach for documenting, evaluating, and sharing decisions across your organisation; boosting traceability, clarity, and alignment."
 searchTitle: "Architecture Decision Records: A Practical Guide"
-searchDescription: "How to use Architecture Decision Records (ADR) to weigh options, decide faster and record why. Includes a structure and a worked example."
+searchDescription: "How to use Architecture Decision Records (ADR) to weigh options, decide faster and record why. Includes a blank template and a worked example."
 topic: "manage"
 related:
   - organisation-template
   - agree-and-adjust
   - running-a-successful-pir
 date: "2025-05-10"
+lastModified: "2026-12-28"
 author:
   name: SVO
   picture: "/assets/blog/authors/svo.png"
@@ -22,7 +23,11 @@ An **Architecture Decision Record (ADR)** is a lightweight, structured document 
 
 This approach is partially explored in [Organise Your Teams for Combined Health, Happiness, and Success](/posts/organisation-template), and focuses on a decision making process that supports long-term organisational health.
 
-For tooling, I personally use [adr-tools](https://github.com/npryce/adr-tools) and store the **ADR** in a [GitHub repository](https://github.com/), utilizing version control to unlock benefits like traceability, collaboration, and automation ([version control](https://www.atlassian.com/git/tutorials/what-is-version-control)).
+For tooling, I personally use [adr-tools](https://github.com/npryce/adr-tools) and store the **ADR** in a [GitHub repository](https://github.com/), utilizing version control to unlock benefits like traceability, collaboration, and automation ([version control](https://www.atlassian.com/git/tutorials/what-is-version-control)). It is a small set of shell scripts that hasn't had a release since 2018. If you would rather use something under active development, [MADR](https://adr.github.io/madr/) is a Markdown template for the same job.
+
+### When to Write One
+
+Michael Nygard, who [described ADR in 2011](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions), kept them for "architecturally significant" decisions: those that affect the structure, non-functional characteristics, dependencies, interfaces, or construction techniques of a system. For decisions about people, processes, and data, a similar test works: write one when the decision will be hard to reverse, or when someone is likely to ask later why it was made.
 
 ---
 
@@ -52,7 +57,10 @@ Typical values include:
 
 - **Proposed** - A draft decision that is open for review and discussion.
 - **Accepted** - A decision that has been agreed upon and is ready to implement.
-- **Deprecated** - A decision that is no longer valid, often because it was replaced by a newer **ADR**.
+- **Deprecated** - A decision that is no longer valid and has not been replaced.
+- **Superseded** - A decision that a newer **ADR** has replaced, with a link to the replacement.
+
+Keep superseded records rather than deleting them; they still explain why things were done that way. With adr-tools, `adr new -s 9 <title>` creates a new record and marks number 9 as superseded.
 
 **Why it matters:**
 
@@ -131,6 +139,66 @@ The **Consequences** section outlines the impact and follow-on effects of making
 - Makes clear the cost and impact of the decision.
 - Helps teams plan implementation steps and allocate resources effectively.
 - Surfaces potential challenges early to support proactive management.
+
+---
+
+## Template
+
+A blank version of this structure to copy:
+
+```
+# <number>. <title>
+
+Date: <YYYY-MM-DD>
+
+## Status
+
+Proposed
+
+## Context
+
+### Problem Statement
+
+#### Ideal
+
+#### Reality
+
+#### Consequences
+
+### Roles
+
+| Role | Owner |
+| -- | -- |
+| Recommend | |
+| Agree | |
+| Perform | |
+| Input | |
+| Decide | |
+
+## Options
+
+### Option 1: Do Nothing
+
+##### +
+
+##### -
+
+### Option 2: <name>
+
+##### +
+
+##### -
+
+### Option 3: <name>
+
+##### +
+
+##### -
+
+## Decision
+
+## Consequences
+```
 
 ---
 
@@ -281,6 +349,10 @@ Forcing 3–5 well-considered options, including **Do Nothing**, encourages late
 ### Machine-Readable Records
 
 With **ADR** stored in source control, you can automate summaries, track changes, and integrate decisions into broader governance processes.
+
+### Context for AI Tools
+
+A coding assistant can read what the code does, but not why it was built that way. **ADR** stored next to the code give it the reasoning too. In [AI-accelerated engineering](/posts/ai-accelerated-engineering), they are part of the architecture governance pattern, alongside automated boundary checks and drift detection.
 
 ---
 
