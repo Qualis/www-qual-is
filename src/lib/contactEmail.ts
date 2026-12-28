@@ -13,7 +13,7 @@ export function getContactEmail(picks: readonly string[]): ContactEmail {
     return { href: CONTACT_LINK, subject: "", body: "" };
   }
   const body = [
-    "Hi Sean,",
+    "Hi,",
     "",
     "This sounds like us:",
     ...picks.map((pick) => `- ${pick}`),
