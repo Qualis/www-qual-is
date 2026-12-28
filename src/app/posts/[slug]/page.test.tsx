@@ -48,6 +48,20 @@ describe("Post page authorship", () => {
   });
 });
 
+describe("Post page summary", () => {
+  it("should sum up the post before it starts", async () => {
+    vi.mocked(getPostBySlug).mockReturnValueOnce({
+      ...mockPost,
+      inBrief: "The whole argument.",
+    });
+
+    const html = renderToStaticMarkup(await Post({ params }));
+    const [aboveContent] = html.split("Content here");
+
+    expect(aboveContent).toContain("The whole argument.</p>");
+  });
+});
+
 describe("Post page related posts", () => {
   it("should link to related posts after the post", async () => {
     const html = renderToStaticMarkup(await Post({ params }));

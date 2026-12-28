@@ -3,6 +3,7 @@ title: "How We Build Truth: Patterns Across Science and Religion"
 excerpt: "Looking at how we construct knowledge, intriguing patterns emerge across seemingly different domains. Science extends our senses with instruments, religion builds meaning through ritual and tradition, and AI processes reality through data and algorithms. Through the lens of philosophy, we can explore whether these different approaches to truth-making might share more fundamental similarities than we typically recognize."
 searchTitle: "How Science and Religion Build Truth"
 searchDescription: "Science has its own rituals and shared beliefs. A philosophical look at how science, religion and AI each build truth, and what they share."
+inBrief: "Science and religion both build truth through tools, rituals and institutions, and neither shows reality as it is. Science is better at prediction and control, religion at meaning and community. AI continues the same pattern, so the truths it helps us find will be provisional too."
 topic: "think"
 related:
   - colors-of-meaning

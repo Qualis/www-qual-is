@@ -12,6 +12,7 @@ export type Post = {
   author: Author;
   excerpt: string;
   searchDescription?: string;
+  inBrief?: string;
   ogImage: {
     url: string;
   };

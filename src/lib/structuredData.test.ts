@@ -31,6 +31,16 @@ describe("buildBlogPosting", () => {
     });
   });
 
+  it("should include the summary when the post has one", () => {
+    const summarized = { ...post, inBrief: "The whole argument." };
+
+    expect(buildBlogPosting(summarized).abstract).toBe("The whole argument.");
+  });
+
+  it("should leave the summary out when the post has none", () => {
+    expect(JSON.stringify(buildBlogPosting(post))).not.toContain("abstract");
+  });
+
   it("should identify the site author when the post uses their initials", () => {
     expect(buildBlogPosting(post).author).toEqual(siteAuthor);
   });

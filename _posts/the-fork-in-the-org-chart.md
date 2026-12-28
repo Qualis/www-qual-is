@@ -3,6 +3,7 @@ title: "The Fork in the Org Chart"
 excerpt: "The engineering manager role is splitting into two distinct jobs. Companies are making opposite bets on which one survives, and the data says neither side has it figured out."
 searchTitle: "The Engineering Manager Role Is Splitting in Two"
 searchDescription: "The engineering manager role is splitting into two jobs, and companies are making opposite bets. What the data shows, and what works so far."
+inBrief: "The engineering manager role is splitting into two jobs: a tech lead manager who stays hands-on with three or four people, and a multi-team manager who looks after people across many teams. Companies are making opposite bets on which they need, and the data shows no consensus. What works so far is choosing deliberately, and not asking one person to do both."
 topic: "manage"
 related:
   - the-apprenticeship-gap
