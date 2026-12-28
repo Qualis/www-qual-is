@@ -40,7 +40,6 @@ export default async function Post(props: Params) {
             title={post.title}
             coverImage={post.coverImage}
             date={post.date}
-            lastModified={post.lastModified}
             topic={post.topic}
             authorName={post.author.name}
           />

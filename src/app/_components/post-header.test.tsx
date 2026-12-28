@@ -32,25 +32,6 @@ describe("PostHeader", () => {
     expect(screen.getByText("2024-01-01")).toBeInTheDocument();
   });
 
-  it("should say when the post was last updated", () => {
-    render(
-      <PostHeader
-        title="Test Title"
-        coverImage="/test.jpg"
-        date="2024-01-01"
-        lastModified="2026-12-28"
-      />
-    );
-    expect(screen.getByText("Updated on")).toHaveTextContent("2026-12-28");
-  });
-
-  it("should not mention an update when the post has none", () => {
-    render(
-      <PostHeader title="Test Title" coverImage="/test.jpg" date="2024-01-01" />
-    );
-    expect(screen.queryByText(/Updated on/)).not.toBeInTheDocument();
-  });
-
   it("should link the site author's full name to the about page", () => {
     render(
       <PostHeader title="Test Title" coverImage="/test.jpg" authorName="SVO" />

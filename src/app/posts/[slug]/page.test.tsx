@@ -65,12 +65,12 @@ describe("Post page summary", () => {
 describe("Post page update date", () => {
   const updatedPost = { ...mockPost, lastModified: "2026-02-01" };
 
-  it("should show when the post was last updated", async () => {
+  it("should show readers only the date the post was published", async () => {
     vi.mocked(getPostBySlug).mockReturnValueOnce(updatedPost);
 
     const html = renderToStaticMarkup(await Post({ params }));
 
-    expect(html).toMatch(/Updated on <time dateTime="2026-02-01">/i);
+    expect(html.match(/(Published|Updated) on/g)).toEqual(["Published on"]);
   });
 
   it("should tell link previews when the post was last updated", async () => {
