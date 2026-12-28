@@ -80,4 +80,4 @@ Link: </email/356FF116-A362-11EC-B909-0242AC120002>; rel="email"
 - **Location header**: Returns the newly created resource identifier.
 - **Link headers**: Provide references to related entities, such as the original bill and an associated email confirmation.
 
-This approach streamlines API design by focusing on user interactions rather than domain structures, resulting in a cleaner and more maintainable architecture.
+This approach streamlines API design by focusing on user interactions rather than domain structures, resulting in a cleaner and [more maintainable architecture](/posts/architecture-for-ai-driven-development).

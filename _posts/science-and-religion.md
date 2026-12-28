@@ -101,7 +101,7 @@ This reflects AI's foundation in the rituals of data collection, training, testi
 
 From Heidegger's perspective, AI is simply another mode of unconcealment, another way the world shows itself through tools and contexts. It does not escape the interpretive circle; it deepens it. Yet as AI develops its own forms of interpretation and mediation, we might ask whether it too participates in a distinct unconcealment. If so, then we are not outside its horizon but within it, serving as part of its tools and contexts, the human data, language, and experience through which its world becomes disclosed. In this sense, AI's understanding of reality is inseparable from our own, just as our technological understanding has always been shaped by the instruments through which we encounter the world.
 
-But what if AI develops new modes of disclosure that extend human Dasein into previously inaccessible domains?
+But what if AI develops [new modes of disclosure](/posts/colors-of-meaning) that extend human Dasein into previously inaccessible domains?
 
 - Imagine AI with sensors tuned to quantum fluctuations, gravitational waves, or microbial communication; not as autonomous observers, but as extensions of human world-disclosure.
 - Imagine models trained on raw cosmic or geological data streams, translating these into forms that expand human understanding.

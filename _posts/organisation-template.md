@@ -40,7 +40,7 @@ This template provides a structured approach to organisational design, combining
 ### Decision-Making & Governance
 
 - **[Thoughtworks Technology Radar](https://www.thoughtworks.com/radar)** - Assessing and adopting new technology stacks in engineering and architecture, providing insights on best practices and emerging trends.
-- **Sensible Defaults** - Organisational guidelines for adopting, maintaining, trialing, or removing technology decisions using an Architectural Decision Record (**ADR**) process.
+- **Sensible Defaults** - Organisational guidelines for adopting, maintaining, trialing, or removing technology decisions using an [Architectural Decision Record (**ADR**) process](/posts/making-better-decisions-with-adr).
 - **Decision Management Mechanisms**:
   - **[Architecture Decision Records (ADR)](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)** - A structured method for documenting architectural decisions and the reasoning behind them, ensuring transparency and consistency.
   - **[RAPID Model](https://www.bain.com/insights/rapid-tool-to-clarify-decision-accountability/)** - A decision-making framework that helps teams clarify roles in decision-making processes by defining who Recommends, Agrees, Performs, Inputs, and ultimately Decides.
@@ -54,7 +54,7 @@ This template provides a structured approach to organisational design, combining
 - **Outdated Design Management**:
   - **Deliberate Outdated Design Register** - A structured approach to tracking intentional outdated design.
   - **Bit Rot & Outdated Design Reviews** - Strategies for preventing long-term architectural degradation.
-- **Incident Management & Response**:
+- **[Incident Management & Response](/posts/running-a-successful-pir)**:
   - **Incident Ownership & RACI Model** - A structured approach for defining responsibilities during outages.
 
 ### Cost, Profitability & Scaling

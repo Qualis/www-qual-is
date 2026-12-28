@@ -48,7 +48,7 @@ By incorporating these elements, this 1:1 meeting structure fosters alignment, e
 - For both managers and individual contributors:
   - Review personal **OKR**, which capture what the direct report wants to achieve relative to team/business **OKR**.
   - Balance aspirations with business needs through negotiation with the manager.
-  - Document and track **OKR** using a **Kanban** board.
+  - Document and track **OKR** using a [**Kanban** board](/posts/epic-story-and-bug-templates).
   - **OKR** should include both committed and aspirational goals.
 
 ### 2. Review Development Plan
@@ -77,7 +77,7 @@ A structured approach to understanding employee satisfaction and engagement.
 
 ### 4. Performance Conversation
 
-A structured conversation for performance evaluation.
+A structured conversation for [performance evaluation](/posts/measuring-individual-contributor-performance).
 
 - Uses a **Discrete Visual Analog** scale from 1 to 5:
   - **1:** Should no longer be in the business due to consistently failing to meet expectations.
