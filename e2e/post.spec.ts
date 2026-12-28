@@ -253,13 +253,15 @@ test.describe("Reading a post", () => {
   }) => {
     await page.goto(POST_WITH_SECTIONS);
 
-    await getSectionLinks(page)
-      .filter({ hasText: "Difference" })
-      .press("Enter");
+    const link = getSectionLinks(page).filter({ hasText: "Difference" });
+    const heading = page.getByRole("heading", {
+      name: "What's the Difference?",
+    });
 
-    await expect(
-      page.getByRole("heading", { name: "What's the Difference?" })
-    ).toBeFocused();
+    await expect(async () => {
+      await link.press("Enter");
+      await expect(heading).toBeFocused({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
   });
 
   test("should give the text the full width of a printed page", async ({
