@@ -16,7 +16,7 @@ export default defineConfig({
   expect: { timeout: 15000 },
   use: {
     baseURL: "http://localhost:3000",
-    trace: "on-first-retry",
+    trace: "retain-on-first-failure",
     screenshot: "only-on-failure",
   },
 
