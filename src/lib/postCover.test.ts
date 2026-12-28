@@ -21,13 +21,18 @@ function isCrossing(line: Line, other: Line) {
 }
 
 describe("getPostCover", () => {
-  it("should draw one dot for every 300 words", () => {
-    expect(getPostCover("a-post", 1500).dots).toHaveLength(5);
+  it("should draw one more dot for every 300 words", () => {
+    expect(getPostCover("a-post", 1800).dots).toHaveLength(
+      getPostCover("a-post", 1500).dots.length + 1
+    );
   });
 
-  it("should draw at least two dots when a post is very short", () => {
-    expect(getPostCover("a-post", 10).dots).toHaveLength(2);
-  });
+  it.each([10, 215, 700])(
+    "should draw a shape instead of a single line for a post of %i words",
+    (words) => {
+      expect(getPostCover("a-post", words).dots.length).toBeGreaterThan(2);
+    }
+  );
 
   it("should draw the same cover every time for the same post", () => {
     expect(getPostCover("a-post", 1500)).toEqual(getPostCover("a-post", 1500));

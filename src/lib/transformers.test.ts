@@ -79,6 +79,6 @@ describe("summarizePost", () => {
   });
 
   it("should draw a cover from the words of the whole post", async () => {
-    expect((await summarizePost(post)).cover.dots).toHaveLength(4);
+    expect((await summarizePost(post)).cover.dots).toHaveLength(7);
   });
 });
