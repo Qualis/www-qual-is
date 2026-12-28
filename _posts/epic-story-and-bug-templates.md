@@ -1,6 +1,8 @@
 ---
 title: "Epic, Story, and Bug Templates for Task Management Software"
 excerpt: "Create a streamlined and efficient task management workflow with this Epic, Story, and Bug Template. Whether you're leading a development team, managing a project, or improving an existing workflow, this structured approach helps teams maintain clarity, reduce friction, and improve collaboration across all work items."
+searchTitle: "Epic, Story, and Bug Templates with Examples"
+searchDescription: "Lightweight epic, story and bug templates with examples, clear statuses and work-in-progress limits, for any task management tool."
 topic: "manage"
 date: "2025-01-17"
 author:

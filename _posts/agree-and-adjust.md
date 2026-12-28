@@ -1,6 +1,8 @@
 ---
 title: "Agree and Adjust: A Leadership Technique for Collaboration and Balanced Decisions"
 excerpt: "Agree and Adjust is a leadership technique that fosters collaboration by first finding common ground before guiding discussions toward balanced decisions. This method defuses tension, encourages open dialogue, and ensures reasoned outcomes, making it a powerful tool for constructive problem-solving in any setting."
+searchTitle: "Agree and Adjust: A Way Through Disagreement"
+searchDescription: "When a discussion turns defensive, start with what you agree on, then adjust from there. When to use Agree and Adjust, and how to do it."
 topic: "lead"
 date: "2022-03-11"
 author:

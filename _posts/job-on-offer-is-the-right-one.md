@@ -1,6 +1,8 @@
 ---
 title: "Helping You Determine if a Job Offer is the Right Fit"
 excerpt: "Uncertain about a job offer? A Radar Chart can help you compare key factors between your current role and the new opportunity. By assigning weightings and scores, you can visualize which job aligns better with your priorities."
+searchTitle: "Is This Job Offer Right for You?"
+searchDescription: "Compare a job offer with your current role on a radar chart. Weight what matters to you, score both jobs and see which fits better."
 topic: "think"
 date: "2022-03-10"
 author:

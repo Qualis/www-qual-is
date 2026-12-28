@@ -1,6 +1,8 @@
 ---
 title: "Structuring Effective 1:1 Meetings for Growth and Alignment"
 excerpt: "Improve your 1:1 with a structured approach that combines Objectives and Key Results, personal development plans, happiness retrospectives, and transparent performance discussions-driving alignment, growth, and stronger communication."
+searchTitle: "How to Structure Effective 1:1 Meetings"
+searchDescription: "A four-part structure for 1:1 meetings: review OKRs, check the development plan, run a happiness retrospective and talk about performance."
 topic: "manage"
 date: "2024-01-12"
 author:

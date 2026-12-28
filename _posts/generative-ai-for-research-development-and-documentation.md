@@ -1,6 +1,8 @@
 ---
 title: "Leveraging Generative AI for Research, Development, and Documentation"
 excerpt: "Enhance productivity with generative AI in research, development, and documentation. From AI-assisted coding and debugging to architectural decisions and sprint planning, this structured approach streamlines workflows and improves efficiency."
+searchTitle: "Generative AI for Research, Code and Documentation"
+searchDescription: "An engineering leader's generative AI workflow, tool by tool: coding, debugging, architecture decisions, research, documentation and planning."
 topic: "engineer"
 date: "2025-03-14"
 author:

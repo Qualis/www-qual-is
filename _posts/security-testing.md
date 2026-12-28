@@ -1,6 +1,8 @@
 ---
 title: "Learn About Black Hats by Putting on a White One"
 excerpt: "Learn cybersecurity by doing with this hands-on security testing project. Using Vagrant and Docker, you'll explore real-world attack scenarios in a controlled environment. Test vulnerabilities, run reconnaissance, and strengthen your security skills."
+searchTitle: "Hands-On Security Testing with Vagrant and Docker"
+searchDescription: "Learn security testing by doing it. Vagrant and Docker give you an attack machine and a vulnerable target for scans, brute force and more."
 topic: "engineer"
 date: "2022-02-26"
 author:
