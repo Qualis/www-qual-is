@@ -97,6 +97,15 @@ describe("TopicFilter", () => {
     expect(screen.queryByText("Lead Post")).not.toBeInTheDocument();
   });
 
+  it("should replace the first post rather than update it when its topic is deselected", () => {
+    render(<TopicFilter topics={mockTopics} allPosts={mockPosts} />);
+    const firstPostBeforeFiltering = screen.getByTestId("hero-post");
+
+    fireEvent.click(screen.getByRole("button", { name: /engineer/i }));
+
+    expect(firstPostBeforeFiltering).not.toBeInTheDocument();
+  });
+
   it("should filter posts when topic is selected after deselection", () => {
     render(<TopicFilter topics={mockTopics} allPosts={mockPosts} />);
 

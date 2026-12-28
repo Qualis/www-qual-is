@@ -72,6 +72,10 @@ const config: Config = {
       addVariant("roomy", "@container picker (min-width: 42rem)");
       addVariant("wide", "@container weeks (min-width: 44rem)");
       addVariant("unscripted", "@media (scripting: none)");
+      addVariant(
+        "hoverless",
+        "@media screen and (hover: none), screen and (pointer: coarse)"
+      );
     }),
   ],
 };

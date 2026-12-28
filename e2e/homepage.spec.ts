@@ -27,6 +27,12 @@ function getIntroStates(page: Page) {
   ]);
 }
 
+function getFadeDelays(locator: Locator) {
+  return locator.evaluate((element) =>
+    element.getAnimations().map(({ effect }) => effect?.getTiming().delay)
+  );
+}
+
 function getCentre(locator: Locator) {
   return locator.evaluate(
     (element) => {
@@ -386,6 +392,28 @@ test.describe("Homepage", () => {
       expect(dot.x).toBeCloseTo(pointer.x, 0);
       expect(dot.y).toBeCloseTo(pointer.y, 0);
     }).toPass({ timeout: 5000 });
+  });
+
+  test.describe("on a touch screen", () => {
+    test.use({ hasTouch: true });
+
+    test("should leave the pointer links for two seconds after a tap on the hero picture", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await scrollToHeroPicture(page);
+      const pointerLinks = page.locator(".hero-pointer-links");
+      await expect(async () => {
+        const { x, y } = await getCentre(getHeroPicture(page));
+        await page.touchscreen.tap(x, y);
+        await expect(pointerLinks).toBeAttached({ timeout: 500 });
+        await expect
+          .poll(() => getFadeDelays(pointerLinks), { timeout: 500 })
+          .toEqual([2000]);
+      }).toPass({ timeout: 5000 });
+
+      await expect(pointerLinks).toHaveCSS("opacity", "0");
+    });
   });
 
   test("should allow the analytics script to send events", async ({ page }) => {

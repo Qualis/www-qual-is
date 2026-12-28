@@ -634,6 +634,36 @@ describe("Hero", () => {
     expect(getPointerLinks(container)).toHaveClass("opacity-0");
   });
 
+  it("should show the links at once where a finger touches the picture", () => {
+    const { container } = render(<Hero />);
+
+    fireEvent.pointerDown(getPanel(container));
+
+    expect(getPointerLinks(container)).toHaveClass("hoverless:duration-0");
+  });
+
+  it("should leave the links for two seconds after a finger lifts", () => {
+    const { container } = render(<Hero />);
+    fireEvent.pointerDown(getPanel(container));
+
+    fireEvent.pointerLeave(getPanel(container));
+
+    expect(getPointerLinks(container)).toHaveClass("hoverless:delay-[2000ms]");
+    expect(getPointerLinks(container)).not.toHaveClass("hoverless:duration-0");
+  });
+
+  it("should keep the links of a finger that lifted when the held intro starts", () => {
+    const { container } = render(<Hero />);
+    scrollPictureTo(0.2);
+    fireEvent.pointerDown(getPanel(container));
+    fireEvent.pointerLeave(getPanel(container));
+    const linksOfLiftedFinger = getPointerLinks(container);
+
+    scrollPictureTo(0.3);
+
+    expect(linksOfLiftedFinger).toBeInTheDocument();
+  });
+
   it("should keep the links in place while they fade out", () => {
     const { container } = render(<Hero />);
     movePointerToDrawingPoint(container, -35, 275);

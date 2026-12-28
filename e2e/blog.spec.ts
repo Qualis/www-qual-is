@@ -1,4 +1,4 @@
-import { test, expect, type Locator } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 
 function getDrawingAnimations(cover: Locator) {
   return cover.evaluate((element) =>
@@ -6,6 +6,46 @@ function getDrawingAnimations(cover: Locator) {
       .getAnimations({ subtree: true })
       .filter((animation) => animation instanceof CSSAnimation)
       .map(({ animationName }) => animationName)
+  );
+}
+
+function getLastCover(page: Page) {
+  return page.locator("a[href^='/posts/']").last();
+}
+
+function getLines(page: Page) {
+  return page.locator("a[href^='/posts/'] path[pathLength]");
+}
+
+function getLineVisibilities(page: Page) {
+  return getLines(page).evaluateAll((lines) => [
+    ...new Set(lines.map((line) => getComputedStyle(line).visibility)),
+  ]);
+}
+
+function waitUntilLastLineIsHeld(page: Page) {
+  return expect(getLines(page).last()).toHaveClass(/hoverless:invisible/);
+}
+
+function claimToHover(page: Page) {
+  return page.route(/\.css/, async (route) => {
+    const response = await route.fetch();
+    const styles = await response.text();
+    await route.fulfill({
+      response,
+      body: styles.replace(/hover:\s*none/g, "hover: hover"),
+    });
+  });
+}
+
+function getNextAnimation(cover: Locator) {
+  return cover.evaluate(
+    (element: HTMLElement) =>
+      new Promise((resolve) =>
+        element.addEventListener("animationstart", ({ animationName }) =>
+          resolve(animationName)
+        )
+      )
   );
 }
 
@@ -135,28 +175,125 @@ test.describe("Blog Page", () => {
     );
   });
 
-  test("should redraw the line when a cover is hovered", async ({ page }) => {
-    await page.goto("/blog");
-    const cover = page.locator("a[href^='/posts/']").first();
+  test.describe("on a screen that can hover", () => {
+    test.use({ hasTouch: false, isMobile: false });
 
-    await cover.hover();
+    test("should redraw the line when a cover is hovered", async ({ page }) => {
+      await page.goto("/blog");
+      const cover = page.locator("a[href^='/posts/']").first();
+      expect(await getDrawingAnimations(cover)).toEqual([]);
 
-    await expect
-      .poll(() => getDrawingAnimations(cover))
-      .toContain("connect-dots");
+      await cover.hover();
+
+      await expect
+        .poll(() => getDrawingAnimations(cover))
+        .toContain("connect-dots");
+    });
+
+    test("should not redraw the line when the visitor prefers reduced motion", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/blog");
+      const cover = page.locator("a[href^='/posts/']").first();
+
+      await cover.hover();
+
+      await expect(cover.getByText("👀")).toHaveCSS("opacity", "1");
+      expect(await getDrawingAnimations(cover)).toEqual([]);
+    });
+
+    test("should show the line of every cover without waiting for a scroll", async ({
+      page,
+    }) => {
+      await page.goto("/blog");
+
+      await waitUntilLastLineIsHeld(page);
+
+      expect(await getLineVisibilities(page)).toEqual(["visible"]);
+    });
   });
 
-  test("should not redraw the line when the visitor prefers reduced motion", async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/blog");
-    const cover = page.locator("a[href^='/posts/']").first();
+  test.describe("on a touch screen", () => {
+    test.use({ hasTouch: true });
 
-    await cover.hover();
+    test("should hold the line of a cover that is out of view", async ({
+      page,
+    }) => {
+      await page.goto("/blog");
 
-    await expect(cover.getByText("👀")).toHaveCSS("opacity", "1");
-    expect(await getDrawingAnimations(cover)).toEqual([]);
+      await expect(getLines(page).last()).toHaveCSS("visibility", "hidden");
+    });
+
+    test("should hold the line of a cover that is out of view when the phone claims to hover", async ({
+      page,
+    }) => {
+      await claimToHover(page);
+
+      await page.goto("/blog");
+
+      await expect(getLines(page).last()).toHaveCSS("visibility", "hidden");
+    });
+
+    test("should print the lines that are still held", async ({ page }) => {
+      await page.goto("/blog");
+      await waitUntilLastLineIsHeld(page);
+
+      await page.emulateMedia({ media: "print" });
+
+      expect(await getLineVisibilities(page)).toEqual(["visible"]);
+    });
+
+    test("should draw the line of a cover when it is scrolled into view", async ({
+      page,
+    }) => {
+      await page.goto("/blog");
+      await waitUntilLastLineIsHeld(page);
+      const nextAnimation = getNextAnimation(getLastCover(page));
+
+      await getLastCover(page).scrollIntoViewIfNeeded();
+
+      expect(await nextAnimation).toBe("connect-dots");
+      await expect(getLines(page).last()).toHaveCSS("visibility", "visible");
+    });
+
+    test("should show the finished lines when the visitor prefers reduced motion", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/blog");
+
+      await waitUntilLastLineIsHeld(page);
+
+      expect(await getLineVisibilities(page)).toEqual(["visible"]);
+    });
+
+    test("should not draw the line of a cover that is scrolled into view when the visitor prefers reduced motion", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/blog");
+      await waitUntilLastLineIsHeld(page);
+
+      await getLastCover(page).scrollIntoViewIfNeeded();
+
+      const lastLine = getLines(page).last();
+      await expect(lastLine).not.toHaveClass(/hoverless:invisible/);
+      await expect(lastLine).toHaveCSS("animation-name", "none");
+    });
+  });
+
+  test.describe("on a touch screen without scripts", () => {
+    test.use({ hasTouch: true, javaScriptEnabled: false });
+
+    test("should show the finished line of every cover", async ({ page }) => {
+      await page.goto("/blog");
+
+      await expect
+        .poll(() => getDrawingAnimations(page.locator("body")))
+        .toEqual([]);
+      expect(await getLineVisibilities(page)).toEqual(["visible"]);
+    });
   });
 
   test("should keep the date apart from the reading time when read without styles", async ({

@@ -1,6 +1,45 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, act } from "@testing-library/react";
 import CoverImageWithTitle from "./cover-image-with-title";
+
+vi.mock("next/link", () => ({
+  default: (props: React.ComponentProps<"a">) => <a {...props} />,
+}));
+
+class ControllableIntersectionObserver {
+  static latest: ControllableIntersectionObserver;
+
+  readonly observe = vi.fn();
+  readonly disconnect = vi.fn();
+
+  constructor(
+    private readonly notify: (
+      entries: readonly Pick<IntersectionObserverEntry, "intersectionRatio">[]
+    ) => void
+  ) {
+    ControllableIntersectionObserver.latest = this;
+  }
+
+  report(intersectionRatio: number) {
+    act(() => this.notify([{ intersectionRatio }]));
+  }
+}
+
+function scrollDrawingTo(visibleRatio: number) {
+  ControllableIntersectionObserver.latest.report(visibleRatio);
+}
+
+function getLine(container: HTMLElement) {
+  return container.querySelector("path[pathLength='1']");
+}
+
+beforeEach(() => {
+  vi.stubGlobal("IntersectionObserver", ControllableIntersectionObserver);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("CoverImageWithTitle", () => {
   const defaultProps = {
@@ -114,6 +153,50 @@ describe("CoverImageWithTitle", () => {
       expect(screen.getByRole("link")).toHaveClass("group");
     }
   );
+
+  it("should draw the line without waiting for scripts on a screen that cannot hover", () => {
+    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
+
+    expect(getLine(container)).toHaveClass(
+      "motion-safe:hoverless:animate-connect-dots"
+    );
+  });
+
+  it("should watch the drawing rather than the title below it", () => {
+    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
+
+    expect(
+      ControllableIntersectionObserver.latest.observe
+    ).toHaveBeenCalledWith(container.querySelector("svg"));
+  });
+
+  it.each([0, 0.29])(
+    "should hold the line on a screen that cannot hover while %s of the drawing is in view",
+    (visibleRatio) => {
+      const { container } = render(<CoverImageWithTitle {...defaultProps} />);
+
+      scrollDrawingTo(visibleRatio);
+
+      expect(getLine(container)).toHaveClass("motion-safe:hoverless:invisible");
+      expect(getLine(container)).not.toHaveClass(
+        "motion-safe:hoverless:animate-connect-dots"
+      );
+    }
+  );
+
+  it("should draw a line that was held when the drawing is scrolled into view", () => {
+    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
+
+    scrollDrawingTo(0);
+    scrollDrawingTo(0.3);
+
+    expect(getLine(container)).toHaveClass(
+      "motion-safe:hoverless:animate-connect-dots"
+    );
+    expect(getLine(container)).not.toHaveClass(
+      "motion-safe:hoverless:invisible"
+    );
+  });
 
   it("should show the eyes only while the cover is hovered", () => {
     render(<CoverImageWithTitle {...defaultProps} />);
