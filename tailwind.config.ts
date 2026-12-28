@@ -70,6 +70,7 @@ const config: Config = {
     plugin(({ addVariant }) => {
       addVariant("paired", "@container picker (min-width: 18rem)");
       addVariant("roomy", "@container picker (min-width: 42rem)");
+      addVariant("wide", "@container weeks (min-width: 44rem)");
       addVariant("unscripted", "@media (scripting: none)");
     }),
   ],

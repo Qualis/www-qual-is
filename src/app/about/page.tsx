@@ -2,8 +2,27 @@
 
 import Image from "next/image";
 import React from "react";
+import { Milestones } from "../_components/milestones";
 import { ContactModal } from "../_components/modal/contact-modal";
 import { faqs } from "./faqs";
+
+interface ReachOutButtonProps {
+  readonly location: string;
+  readonly onReachOut: () => void;
+}
+
+function ReachOutButton({ location, onReachOut }: ReachOutButtonProps) {
+  return (
+    <button
+      onClick={onReachOut}
+      data-umami-event="Reach out"
+      data-umami-event-location={location}
+      className="bg-primary hover:bg-highlight dark:hover:bg-highlight-dark hover:text-accent-3 border-2 border-primary text-white font-bold py-4 px-8 text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 text-center"
+    >
+      Reach out →
+    </button>
+  );
+}
 
 export default function AboutPage() {
   const [isContactModalOpen, setIsContactModalOpen] = React.useState(false);
@@ -18,10 +37,10 @@ export default function AboutPage() {
 
   return (
     <>
-      <main>
+      <main className="[overflow-wrap:anywhere]">
         <section className="pt-20 pb-4">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
+            <div className="text-center">
               <div className="mb-8">
                 <Image
                   src="/assets/blog/authors/svo.png"
@@ -37,7 +56,7 @@ export default function AboutPage() {
               <p className="text-2xl text-accent-3 dark:text-accent-1 mb-8">
                 Technical Strategy & Team Scaling
               </p>
-              <div className="max-w-4xl mx-auto space-y-6">
+              <div className="mx-auto mb-10 max-w-[40rem] space-y-6 text-left">
                 <p className="text-lg text-primary dark:text-primary-dark leading-relaxed">
                   Growing companies face challenges when scaling their
                   engineering capabilities - from startups moving beyond their
@@ -63,9 +82,15 @@ export default function AboutPage() {
                   data-driven approaches.
                 </p>
               </div>
+              <ReachOutButton
+                location="About introduction"
+                onReachOut={openContactModal}
+              />
             </div>
           </div>
         </section>
+
+        <Milestones />
 
         <section className="py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -132,7 +157,7 @@ export default function AboutPage() {
                 Connecting Technical & Human Systems
               </p>
 
-              <div className="space-y-6 text-lg text-primary dark:text-primary-dark leading-relaxed">
+              <div className="mx-auto max-w-[40rem] space-y-6 text-left text-lg text-primary dark:text-primary-dark leading-relaxed">
                 <p>
                   My approach centers on connecting seemingly disconnected
                   technical challenges to reveal the underlying patterns that
@@ -173,17 +198,37 @@ export default function AboutPage() {
               </h2>
             </div>
 
-            <div className="max-w-4xl mx-auto space-y-8">
-              {faqs.map((faq, index) => (
+            <div className="max-w-4xl mx-auto space-y-3 md:space-y-8">
+              {faqs.map(({ question, answer }) => (
                 <div
-                  key={index}
-                  className="bg-white dark:bg-accent-3/10 rounded-xl p-6 shadow-sm"
+                  key={question}
+                  className="relative grid rounded-xl bg-white shadow-sm dark:bg-accent-3/10"
                 >
-                  <h3 className="text-xl font-semibold text-primary dark:text-primary-dark mb-3">
-                    {faq.question}
+                  <input
+                    type="checkbox"
+                    aria-label={`Show the answer: ${question}`}
+                    onKeyDown={({ key, currentTarget }) =>
+                      key === "Enter" && currentTarget.click()
+                    }
+                    className="peer absolute inset-0 z-[1] row-start-1 row-end-2 h-full w-full cursor-pointer opacity-0 md:hidden unscripted:hidden"
+                  />
+                  <h3 className="flex items-center justify-between gap-3 rounded-xl px-6 py-4 text-xl font-semibold text-primary outline-offset-2 outline-primary peer-checked:[&_svg]:rotate-180 peer-focus-visible:outline peer-focus-visible:outline-2 md:pb-3 md:pt-6 dark:text-primary-dark dark:outline-primary-dark">
+                    {question}
+                    <svg
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      className="h-5 w-5 shrink-0 motion-safe:transition-transform md:hidden unscripted:hidden print:hidden"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
                   </h3>
-                  <p className="text-accent-3 dark:text-accent-1 leading-relaxed">
-                    {faq.answer}
+                  <p className="hidden px-6 pb-6 leading-relaxed text-accent-3 peer-checked:block md:block unscripted:block print:block dark:text-accent-1">
+                    {answer}
                   </p>
                 </div>
               ))}
@@ -203,14 +248,10 @@ export default function AboutPage() {
                 engineering teams.
               </p>
               <div className="flex justify-center">
-                <button
-                  onClick={openContactModal}
-                  data-umami-event="Reach out"
-                  data-umami-event-location="About"
-                  className="bg-primary hover:bg-highlight dark:hover:bg-highlight-dark hover:text-accent-3 border-2 border-primary text-white font-bold py-4 px-8 text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 text-center"
-                >
-                  Reach out →
-                </button>
+                <ReachOutButton
+                  location="About"
+                  onReachOut={openContactModal}
+                />
               </div>
             </div>
           </div>
