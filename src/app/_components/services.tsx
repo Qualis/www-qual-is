@@ -153,12 +153,13 @@ export function Services() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-4xl md:text-5xl font-bold text-primary dark:text-primary-dark mb-6">
-              Services
+              Fractional CTO Services
             </h2>
             <p className="text-xl text-accent-3 dark:text-accent-1 leading-relaxed">
-              For the complex technical problems fast-paced growing companies
-              face when scaling their engineering capabilities. Here's how I
-              help solve them through strategic leadership and proven solutions.
+              For the complex technical problems growing companies face when
+              scaling their engineering capabilities. Here's how I help solve
+              them as a fractional CTO, through strategic leadership and proven
+              solutions.
             </p>
           </div>
 

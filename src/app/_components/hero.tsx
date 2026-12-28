@@ -382,10 +382,10 @@ export function Hero() {
               </h1>
 
               <p className="text-xl md:text-2xl text-primary dark:text-primary-dark leading-relaxed mb-8">
-                Need to scale your engineering capabilities and accelerate
-                delivery? I help growing companies achieve faster deployments,
-                build high-performing teams, and implement smart technology
-                solutions that deliver measurable results.
+                I&apos;m Sean Van Osselaer, a fractional CTO. I help growing
+                companies scale their engineering, deliver faster and build
+                high-performing teams, without the cost of a full-time
+                executive.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
