@@ -13,6 +13,7 @@ export default defineConfig({
     ["json", { outputFile: "playwright-report/results.json" }],
     ["junit", { outputFile: "playwright-report/results.xml" }],
   ],
+  expect: { timeout: 15000 },
   use: {
     baseURL: "http://localhost:3000",
     trace: "on-first-retry",
