@@ -48,7 +48,7 @@ If you want to see what each role does, browse the **roles** directory and open 
 
 Here's what these roles do:
 
-- **cli-tools** - Installs essential command-line utilities (e.g., **htop**, **curl**).
+- **cli-tools** - Installs essential [command-line utilities](/posts/command-line-tools) (e.g., **htop**, **curl**).
 - **development** - Sets up development tools like **git**, **docker**, and programming languages.
 
 **NOTE:** This is not necessarily best practice, as roles should ideally be singularly purposed. However, I have structured it this way to reduce the number of roles and make it easier to maintain the setup.

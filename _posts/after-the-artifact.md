@@ -36,7 +36,7 @@ There's a useful way to think about tools and attention: when tools work well, t
 
 This is what AI code generation is becoming in most engineering organizations: [ready-to-hand](https://en.wikipedia.org/wiki/Heideggerian_terminology#Ready-to-hand). The act of writing code is ceasing to be a site of focused attention and becoming infrastructure, like the text editor or the compiler. You don't notice it until it fails.
 
-There's something quietly significant in this. When a tool is ready-to-hand, you stop developing expertise _in the tool itself_. The generation that grew up using automatic spell-checkers writes more but proofreads less carefully. The engineer who reaches for AI code generation as a default reflex may never build the low-level intuition that comes from wrestling with the problem directly: the feel for why a particular abstraction is leaky, the memory of the time you made the same mistake in a slightly different context and it cost weeks of debugging.
+There's something quietly significant in this. When a tool is ready-to-hand, you stop developing expertise _in the tool itself_. The generation that grew up using automatic spell-checkers writes more but proofreads less carefully. The engineer who reaches for AI code generation as a default reflex [may never build the low-level intuition](/posts/the-apprenticeship-gap) that comes from wrestling with the problem directly: the feel for why a particular abstraction is leaky, the memory of the time you made the same mistake in a slightly different context and it cost weeks of debugging.
 
 The principal engineer in the back of the meeting has that intuition. They built it in the era when tools were [present-at-hand](https://en.wikipedia.org/wiki/Heideggerian_terminology#Present-at-hand); when they had to pay attention to the code because no tool would generate it for them. The question is whether organizations are creating conditions where the next generation of technical leaders can build equivalent judgment, even when the artifact-generating work is increasingly automated.
 
@@ -64,7 +64,7 @@ AI is making engineering output more legible than it has ever been. Velocity met
 
 The principal engineer who redirects a disastrous architectural decision in a whiteboard session contributes nothing to the sprint metrics. The technical leader who recognizes that a team is about to make a choice that will calcify a bad assumption shows up nowhere in the throughput charts. The person who simply _remembers the right things_ and makes them available at the right moment; their work is invisible until the counterfactual plays out.
 
-The risk is that as AI makes the producing side of engineering faster and more visible, organizations inadvertently devalue the reading side: the accumulated understanding of why things are the way they are, who made which decisions under what pressures, and which coupling looks innocuous on the diagram but may bite you in six months.
+The risk is that as AI makes the producing side of engineering faster and more visible, organizations inadvertently devalue the reading side: [the accumulated understanding of why things are the way they are](/posts/the-knowledge-that-disappears), who made which decisions under what pressures, and which coupling looks innocuous on the diagram but may bite you in six months.
 
 ---
 

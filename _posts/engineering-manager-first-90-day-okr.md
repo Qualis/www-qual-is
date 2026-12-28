@@ -81,7 +81,7 @@ Ensure you and your new peers are using the same words with similar interpretati
 
 Understand how your new peers work and live their lives so you can align, build relationships, and motivate your team.
 
-1. I have conducted one-on-one discussions with at least **80%** of the engineering team to understand cultural norms and values.
+1. I have conducted [one-on-one discussions](/posts/1-on-1-structure) with at least **80%** of the engineering team to understand cultural norms and values.
 2. I have facilitated discussions with **100%** of the key stakeholders in other business functions to align on cultural norms and values.
 3. I have documented and shared at least **1** version of a vision statement for the engineering function.
 4. I have documented and communicated at least **1** version of our engineering function core values that align with **100%** of our business objectives.

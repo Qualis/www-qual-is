@@ -55,7 +55,7 @@ I utilize multiple AI tools, each serving a distinct role in my workflow:
 ### **Researching Emerging Technologies & Sprint Zero Activities**
 
 - **Tool:** [ChatGPT - 4.5](https://openai.com/index/chatgpt/)
-- **Use Case:** Exploring new patterns and technologies in-depth to stay ahead in the field and facilitating sprint zero activities.
+- **Use Case:** Exploring new patterns and technologies in-depth to stay ahead in the field and facilitating [sprint zero activities](/posts/architecture-for-ai-driven-development).
 - **Benefits:** Faster knowledge acquisition, deeper technical understanding, and improved early-stage planning. Sprint zero activities, such as defining technical spikes, mapping system dependencies, and validating feasibility of proposed solutions, are streamlined using AI to rapidly prototype ideas, suggest best practices, and identify potential blockers before development begins.
 
 ### **Documentation & Summarization**

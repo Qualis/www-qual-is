@@ -26,7 +26,7 @@ Below is a list of essential command-line tools covered in this session, along w
 - **ncdu** - A command-line tool for visualizing file system usage with navigable output.
 - **tree** - Displays directory structures in a hierarchical format.
 - **pstree** - Shows processes running on the system in a tree-like format.
-- **nmap** - A powerful network scanner used to discover hosts and services on a network.
+- **nmap** - A powerful [network scanner](/posts/security-testing) used to discover hosts and services on a network.
 - **lsof** - Lists open files and the processes that are using them, including network ports.
 - **mc** - Midnight Commander, a text-based file manager for the command-line.
 - **who** - Shows who is currently logged into the system.
