@@ -1,4 +1,7 @@
-import { Post } from "@/interfaces/post";
+import { Post, PostSummary } from "@/interfaces/post";
+import markdownToHtml from "./markdownToHtml";
+import { getPostCover } from "./postCover";
+import { getMinutesLeft, getPostSections } from "./readingProgress";
 
 function buildImageUrls(topic: string) {
   const categoryImageUrl = `/assets/blog/categories/${topic}.png`;
@@ -51,4 +54,25 @@ export function filterExistingTopics(posts: Post[]): string[] {
   const topicsSet = new Set(posts.map((post) => post.topic));
   const topicOrder = ["engineer", "lead", "manage", "think"];
   return topicOrder.filter((topic) => topicsSet.has(topic));
+}
+
+export async function summarizePost({
+  slug,
+  title,
+  date,
+  topic,
+  excerpt,
+  content,
+}: Post): Promise<PostSummary> {
+  const sections = getPostSections(await markdownToHtml(content));
+  const words = sections.reduce((total, section) => total + section.words, 0);
+  return {
+    slug,
+    title,
+    date,
+    topic,
+    excerpt,
+    minutes: getMinutesLeft(sections, 0),
+    cover: getPostCover(slug, words),
+  };
 }

@@ -1,19 +1,19 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import { TopicFilter } from "./topic-filter";
-import { Post } from "@/interfaces/post";
+import { PostSummary } from "@/interfaces/post";
 
 vi.mock("./hero-post", () => ({
-  HeroPost: ({ title, topic }: { title: string; topic: string }) => (
+  HeroPost: ({ post }: { post: PostSummary }) => (
     <div data-testid="hero-post">
-      <h1>{title}</h1>
-      <span>{topic}</span>
+      <h1>{post.title}</h1>
+      <span>{post.topic}</span>
     </div>
   ),
 }));
 
 vi.mock("./more-posts", () => ({
-  MorePosts: ({ posts }: { posts: Post[] }) => (
+  MorePosts: ({ posts }: { posts: PostSummary[] }) => (
     <div data-testid="more-posts">
       {posts.map((post) => (
         <div key={post.slug}>{post.title}</div>
@@ -23,49 +23,41 @@ vi.mock("./more-posts", () => ({
 }));
 
 describe("TopicFilter", () => {
-  const mockPosts: Post[] = [
+  const mockPosts: PostSummary[] = [
     {
       slug: "post-1",
       title: "Engineer Post",
       date: "2024-01-01",
-      coverImage: "/image1.jpg",
-      author: { name: "Author 1", picture: "/author1.jpg" },
       excerpt: "Excerpt 1",
-      ogImage: { url: "/og1.jpg" },
-      content: "Content 1",
+      minutes: 3,
+      cover: { dots: [], backgroundDots: [] },
       topic: "engineer",
     },
     {
       slug: "post-2",
       title: "Lead Post",
       date: "2024-01-02",
-      coverImage: "/image2.jpg",
-      author: { name: "Author 2", picture: "/author2.jpg" },
       excerpt: "Excerpt 2",
-      ogImage: { url: "/og2.jpg" },
-      content: "Content 2",
+      minutes: 3,
+      cover: { dots: [], backgroundDots: [] },
       topic: "lead",
     },
     {
       slug: "post-3",
       title: "Manage Post",
       date: "2024-01-03",
-      coverImage: "/image3.jpg",
-      author: { name: "Author 3", picture: "/author3.jpg" },
       excerpt: "Excerpt 3",
-      ogImage: { url: "/og3.jpg" },
-      content: "Content 3",
+      minutes: 3,
+      cover: { dots: [], backgroundDots: [] },
       topic: "manage",
     },
     {
       slug: "post-4",
       title: "Another Engineer Post",
       date: "2024-01-04",
-      coverImage: "/image4.jpg",
-      author: { name: "Author 4", picture: "/author4.jpg" },
       excerpt: "Excerpt 4",
-      ogImage: { url: "/og4.jpg" },
-      content: "Content 4",
+      minutes: 3,
+      cover: { dots: [], backgroundDots: [] },
       topic: "engineer",
     },
   ];
@@ -173,16 +165,14 @@ describe("TopicFilter", () => {
   });
 
   it("should show no posts message when no posts match filter", () => {
-    const postsWithDifferentTopic: Post[] = [
+    const postsWithDifferentTopic: PostSummary[] = [
       {
         slug: "post-1",
         title: "Think Post",
         date: "2024-01-01",
-        coverImage: "/image1.jpg",
-        author: { name: "Author 1", picture: "/author1.jpg" },
         excerpt: "Excerpt 1",
-        ogImage: { url: "/og1.jpg" },
-        content: "Content 1",
+        minutes: 3,
+        cover: { dots: [], backgroundDots: [] },
         topic: "think",
       },
     ];
@@ -354,5 +344,113 @@ describe("TopicFilter", () => {
     });
 
     HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
+  });
+
+  it("should tell screen readers which topics are on", () => {
+    render(<TopicFilter topics={mockTopics} allPosts={mockPosts} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /lead/i }));
+
+    expect(
+      screen
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-pressed"))
+    ).toEqual(["true", "false", "true"]);
+  });
+
+  describe("when the browser can animate the change", () => {
+    const startViewTransition = vi.fn();
+
+    function preferReducedMotion(isPreferred: boolean) {
+      vi.spyOn(window, "matchMedia").mockImplementation(
+        (query) =>
+          ({
+            matches: isPreferred && query.includes("reduce"),
+          }) as MediaQueryList
+      );
+    }
+
+    beforeEach(() => {
+      startViewTransition.mockReturnValue({ ready: Promise.resolve() });
+      Object.assign(document, { startViewTransition });
+      preferReducedMotion(false);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(document, "startViewTransition");
+    });
+
+    function clickTopic(name: RegExp) {
+      fireEvent.click(screen.getByRole("button", { name }));
+    }
+
+    function finishTransitions() {
+      act(() => startViewTransition.mock.calls.forEach(([update]) => update()));
+    }
+
+    it("should have changed the posts by the time the animation starts", () => {
+      render(<TopicFilter topics={mockTopics} allPosts={mockPosts} />);
+
+      clickTopic(/lead/i);
+
+      act(() => {
+        startViewTransition.mock.calls.forEach(([update]) => update());
+        expect(screen.queryByText("Lead Post")).not.toBeInTheDocument();
+      });
+    });
+
+    it("should leave the posts in place until the browser is ready to animate", () => {
+      render(<TopicFilter topics={mockTopics} allPosts={mockPosts} />);
+
+      clickTopic(/lead/i);
+
+      expect(screen.getByText("Lead Post")).toBeInTheDocument();
+    });
+
+    it("should turn the topic off before the posts start to move", () => {
+      render(<TopicFilter topics={mockTopics} allPosts={mockPosts} />);
+
+      clickTopic(/lead/i);
+
+      const leadButton = screen.getByRole("button", { name: /lead/i });
+      expect(leadButton).toHaveAttribute("aria-pressed", "false");
+      expect(leadButton).not.toHaveClass("bg-primary");
+    });
+
+    it("should not report an error when another click interrupts the animation", async () => {
+      const ready = Promise.reject(new Error("Skipped"));
+      const handleRejection = vi.spyOn(ready, "catch");
+      startViewTransition.mockReturnValue({ ready });
+      render(<TopicFilter topics={mockTopics} allPosts={mockPosts} />);
+
+      clickTopic(/lead/i);
+
+      expect(handleRejection).toHaveBeenCalled();
+      await expect(
+        handleRejection.mock.results[0]?.value
+      ).resolves.toBeUndefined();
+    });
+
+    it("should keep both changes when two topics are clicked in quick succession", () => {
+      render(<TopicFilter topics={mockTopics} allPosts={mockPosts} />);
+
+      clickTopic(/lead/i);
+      clickTopic(/manage/i);
+      finishTransitions();
+
+      expect(screen.queryByText("Lead Post")).not.toBeInTheDocument();
+      expect(screen.queryByText("Manage Post")).not.toBeInTheDocument();
+    });
+
+    it("should change the posts at once when the visitor prefers reduced motion", () => {
+      preferReducedMotion(true);
+      render(<TopicFilter topics={mockTopics} allPosts={mockPosts} />);
+
+      clickTopic(/lead/i);
+
+      expect(startViewTransition).not.toHaveBeenCalled();
+      expect(screen.queryByText("Lead Post")).not.toBeInTheDocument();
+    });
   });
 });

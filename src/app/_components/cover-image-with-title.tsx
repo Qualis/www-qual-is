@@ -1,63 +1,68 @@
 import cn from "classnames";
 import Link from "next/link";
-import { OptimizedImage } from "./optimized-image";
+import { CoverDot, PostSummary } from "@/interfaces/post";
+import { COVER_SIZE } from "@/lib/postCover";
 
-type Props = {
-  title: string;
-  src: string;
-  slug?: string;
-  priority?: boolean;
-};
+type Props = Pick<PostSummary, "slug" | "title" | "topic" | "cover">;
 
-const CoverImageWithTitle = ({ title, src, slug, priority = false }: Props) => {
-  const image = (
-    <div
-      className={cn(
-        "relative group overflow-hidden rounded-lg shadow-md transition-all duration-300",
-        { "cursor-pointer transform hover:scale-[1.02] hover:shadow-xl": slug }
-      )}
+const TOPIC_COLORS = new Map([
+  ["engineer", "bg-topic-engineer"],
+  ["lead", "bg-topic-lead"],
+  ["manage", "bg-topic-manage"],
+  ["think", "bg-topic-think"],
+]);
+
+function getDotsPath(dots: readonly CoverDot[]) {
+  return dots.map(([x, y]) => `M${x} ${y}h0`).join("");
+}
+
+function getLinePath(dots: readonly CoverDot[]) {
+  return `M${dots.map(([x, y]) => `${x} ${y}`).join("L")}`;
+}
+
+const CoverImageWithTitle = ({ slug, title, topic, cover }: Props) => (
+  <Link
+    href={`/posts/${slug}`}
+    aria-label={title}
+    className={cn(
+      "group relative flex aspect-[1300/630] flex-col rounded-lg text-accent-1 shadow-md transition-[transform,box-shadow] duration-300 [print-color-adjust:exact] hover:scale-[1.02] hover:shadow-xl",
+      TOPIC_COLORS.get(topic) ?? "bg-primary"
+    )}
+  >
+    <svg
+      viewBox={`0 0 ${COVER_SIZE.width} ${COVER_SIZE.height}`}
+      className="min-h-24 w-full flex-1"
+      fill="none"
+      stroke="currentColor"
+      aria-hidden="true"
     >
-      <OptimizedImage
-        src={src}
-        alt={`Cover Image for ${title}`}
-        className="w-full transition-transform duration-500 group-hover:scale-105"
-        width={1300}
-        height={630}
-        priority={priority}
+      <path
+        d={getDotsPath(cover.backgroundDots)}
+        strokeWidth="3"
+        strokeLinecap="round"
+        className="opacity-30"
       />
-      <div
-        className={cn(
-          "absolute inset-0 flex items-center justify-center transition-all duration-300",
-          { "group-hover:shadow-inner": slug }
-        )}
-      >
-        <div className="absolute inset-0 flex items-center justify-center w-full">
-          <h3 className="text-lg md:text-xl lg:text-2xl text-accent-1 font-bold text-center px-4 max-w-[90%] drop-shadow-lg">
-            {title}
-          </h3>
-          {slug && (
-            <div className="absolute bottom-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-              <span className="bg-white text-black text-sm py-1 px-3 rounded-full inline-flex items-center">
-                👀
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="sm:mx-0 md:max-w-5xl lg:max-w-4xl xl:max-w-3xl md:mx-auto">
-      {slug ? (
-        <Link href={`/posts/${slug}`} aria-label={title} className="block">
-          {image}
-        </Link>
-      ) : (
-        image
-      )}
-    </div>
-  );
-};
+      <path
+        d={getLinePath(cover.dots)}
+        pathLength="1"
+        strokeWidth="1.5"
+        className="opacity-85 motion-safe:group-hover:animate-connect-dots motion-safe:group-focus-visible:animate-connect-dots"
+      />
+      <path d={getDotsPath(cover.dots)} strokeWidth="9" strokeLinecap="round" />
+      <path
+        d={getDotsPath(cover.dots.slice(-1))}
+        strokeWidth="9"
+        strokeLinecap="round"
+        className="stroke-highlight"
+      />
+    </svg>
+    <h3 className="break-words px-5 pb-5 text-lg font-bold leading-snug md:text-xl lg:text-2xl">
+      {title}
+    </h3>
+    <span className="absolute right-3 top-3 rounded-full bg-white px-3 py-1 text-sm opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+      👀
+    </span>
+  </Link>
+);
 
 export default CoverImageWithTitle;

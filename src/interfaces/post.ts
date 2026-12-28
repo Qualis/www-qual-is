@@ -17,3 +17,16 @@ export type Post = {
   };
   content: string;
 };
+
+export type CoverDot = readonly [x: number, y: number];
+
+export interface PostCover {
+  readonly dots: readonly CoverDot[];
+  readonly backgroundDots: readonly CoverDot[];
+}
+
+export interface PostSummary
+  extends Pick<Post, "slug" | "title" | "date" | "topic" | "excerpt"> {
+  readonly minutes: number;
+  readonly cover: PostCover;
+}

@@ -333,4 +333,11 @@ describe("Navigation", () => {
     expect(screen.getByTestId("theme-switcher")).toBeInTheDocument();
     expect(screen.getByLabelText("Toggle menu")).toBeInTheDocument();
   });
+
+  it("should take part in slides so that it stays in front of them", () => {
+    render(<Navigation />);
+    expect(screen.getByRole("navigation")).toHaveClass(
+      "[view-transition-name:site-header]"
+    );
+  });
 });

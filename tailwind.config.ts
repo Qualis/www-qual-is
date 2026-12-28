@@ -22,6 +22,21 @@ const config: Config = {
         "primary-dark": "#3B82F6",
         highlight: "#ffc300",
         "highlight-dark": "#ffd60a",
+        topic: {
+          engineer: "#034878",
+          lead: "#026480",
+          manage: "#114150",
+          think: "#2874ab",
+        },
+      },
+      animation: {
+        "connect-dots": "connect-dots 0.9s ease-in-out",
+      },
+      keyframes: {
+        "connect-dots": {
+          from: { strokeDasharray: "1", strokeDashoffset: "1" },
+          to: { strokeDasharray: "1", strokeDashoffset: "0" },
+        },
       },
       spacing: {
         28: "7rem",
