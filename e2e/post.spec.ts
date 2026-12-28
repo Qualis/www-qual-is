@@ -311,6 +311,23 @@ test.describe("Reading a post", () => {
     );
   });
 
+  test("should keep the line visible in a dark high-contrast theme", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === "webkit", "WebKit has no high-contrast themes");
+    await page.emulateMedia({ colorScheme: "dark", forcedColors: "active" });
+    await page.goto(POST_WITH_SECTIONS);
+    const getBackground = (locator: Locator) =>
+      locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+    const lineColor = await getBackground(
+      getReadingLine(page).locator(".origin-left").first()
+    );
+
+    expect(lineColor).not.toBe(await getBackground(page.locator("body")));
+  });
+
   test("should return to the post when the reader goes back after picking a section", async ({
     page,
   }) => {
