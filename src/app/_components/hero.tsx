@@ -4,6 +4,7 @@ import cn from "classnames";
 import Link from "next/link";
 import React from "react";
 import { ContactModal } from "./modal/contact-modal";
+import { useHoldUntilInView } from "./use-hold-until-in-view";
 
 type Point = readonly [x: number, y: number];
 type BackgroundDot = readonly [x: number, y: number, radius: number];
@@ -19,7 +20,6 @@ const VIEW_BOX = { left: -35, top: -35, width: 390, height: 310 };
 
 const LETTER_CONNECT_SECONDS = 0.6;
 const SETTLE_INTERVAL_SECONDS = 0.014;
-const INTRO_START_VISIBLE_RATIO = 0.3;
 
 const SCATTER_AREA = { left: 15, top: 15, width: 290, height: 210 };
 const HORIZONTAL_SCATTER_STEP = 0.56984;
@@ -271,7 +271,9 @@ function PointerLinks({ pointer, isVisible }: PointerLinksProps) {
     <g
       className={cn(
         "hero-pointer-links transition-opacity duration-300",
-        isVisible ? "opacity-100" : "opacity-0"
+        isVisible
+          ? "opacity-100 hoverless:duration-0"
+          : "opacity-0 hoverless:delay-[2000ms]"
       )}
     >
       {getNearestDots(pointer).map(({ x, y, distance }) => (
@@ -297,7 +299,8 @@ function PointerLinks({ pointer, isVisible }: PointerLinksProps) {
 }
 
 function Constellation() {
-  const [isIntroWaiting, setIsIntroWaiting] = React.useState(false);
+  const { isHeld: isIntroWaiting, releaseOnceInView: playIntroOnceInView } =
+    useHoldUntilInView();
   const [pointer, setPointer] = React.useState<Point | null>(null);
   const [isPointerOver, setIsPointerOver] = React.useState(false);
 
@@ -310,24 +313,6 @@ function Constellation() {
     setIsPointerOver(false);
   }
 
-  const playIntroOnceInView = React.useCallback((panel: HTMLDivElement) => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const isInView = entries.some(
-          ({ intersectionRatio }) =>
-            intersectionRatio >= INTRO_START_VISIBLE_RATIO
-        );
-        setIsIntroWaiting(!isInView);
-        if (isInView) {
-          observer.disconnect();
-        }
-      },
-      { threshold: INTRO_START_VISIBLE_RATIO }
-    );
-    observer.observe(panel);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <div
       ref={playIntroOnceInView}
@@ -337,7 +322,6 @@ function Constellation() {
       className="bg-gradient-to-br from-primary/10 to-accent-3/10 dark:from-accent-1/10 dark:to-primary/10 rounded-2xl"
     >
       <svg
-        key={isIntroWaiting ? "waiting" : "playing"}
         className={cn(
           "block w-full pointer-events-none text-primary dark:text-primary-dark",
           { "hero-intro-waiting": isIntroWaiting }
@@ -350,7 +334,9 @@ function Constellation() {
         {pointer && (
           <PointerLinks pointer={pointer} isVisible={isPointerOver} />
         )}
-        {connectedLetters}
+        <React.Fragment key={isIntroWaiting ? "waiting" : "playing"}>
+          {connectedLetters}
+        </React.Fragment>
       </svg>
     </div>
   );

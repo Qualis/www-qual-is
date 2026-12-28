@@ -140,7 +140,7 @@ export function TopicFilter({ topics, allPosts }: TopicFilterProps) {
         </div>
       </div>
 
-      {heroPost && <HeroPost post={heroPost} />}
+      {heroPost && <HeroPost key={heroPost.slug} post={heroPost} />}
 
       {morePosts.length > 0 ? (
         <MorePosts posts={morePosts} />
