@@ -9,7 +9,7 @@ related:
   - fractional-or-full-time-cto
   - fractional-cto-first-90-days
   - running-a-successful-pir
-date: "2026-06-22"
+date: "2026-12-14"
 lastModified: "2026-12-29"
 author:
   name: SVO

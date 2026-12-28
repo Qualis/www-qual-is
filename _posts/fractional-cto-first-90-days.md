@@ -9,7 +9,7 @@ related:
   - fractional-or-full-time-cto
   - technical-due-diligence-checklist
   - making-better-decisions-with-adr
-date: "2026-12-14"
+date: "2026-11-02"
 lastModified: "2026-12-29"
 author:
   name: SVO
