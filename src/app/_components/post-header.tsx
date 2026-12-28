@@ -8,6 +8,7 @@ type Props = {
   title: string;
   coverImage: string;
   date?: string;
+  lastModified?: string | undefined;
   topic?: string;
   authorName?: string;
 };
@@ -33,6 +34,7 @@ export function PostHeader({
   title,
   coverImage: _coverImage,
   date,
+  lastModified,
   topic,
   authorName,
 }: Props) {
@@ -47,6 +49,11 @@ export function PostHeader({
         {date && (
           <div>
             Published on <DateFormatter dateString={date} />
+          </div>
+        )}
+        {lastModified && (
+          <div>
+            Updated on <DateFormatter dateString={lastModified} />
           </div>
         )}
       </div>
