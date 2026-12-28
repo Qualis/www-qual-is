@@ -41,10 +41,18 @@ describe("Services", () => {
     expect(section).toHaveAttribute("id", "services");
   });
 
+  it("should say in the introduction who solves the problems", () => {
+    render(<Services />);
+
+    expect(
+      screen.getByText(/how I help solve them as a fractional CTO/)
+    ).toBeInTheDocument();
+  });
+
   it("should render Services heading", () => {
     render(<Services />);
 
-    const heading = screen.getByText("Services");
+    const heading = screen.getByText("Fractional CTO Services");
     expect(heading).toBeInTheDocument();
     expect(heading.tagName).toBe("H2");
   });

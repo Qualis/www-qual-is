@@ -129,13 +129,13 @@ test.describe("Homepage", () => {
   test("should release the pointer links when a jump scroll starts the held intro", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 700, height: 700 });
+    await page.setViewportSize({ width: 700, height: 660 });
     await page.goto("/");
     await expect.poll(() => getIntroStates(page)).toEqual(["paused"]);
     const pointerLinks = page.locator(".hero-pointer-links");
     await expect(async () => {
-      await page.mouse.move(340, 690);
-      await page.mouse.move(350, 690);
+      await page.mouse.move(340, 650);
+      await page.mouse.move(350, 650);
       await expect(pointerLinks).toHaveCSS("opacity", "1", { timeout: 500 });
     }).toPass({ timeout: 5000 });
     await page.waitForTimeout(500);
@@ -144,7 +144,7 @@ test.describe("Homepage", () => {
       window.scrollBy({ top: 620, behavior: "instant" })
     );
     await expect.poll(() => getIntroStates(page)).toContain("running");
-    await page.mouse.move(350, 695);
+    await page.mouse.move(350, 655);
 
     await expect(pointerLinks).toHaveCSS("opacity", "0");
   });

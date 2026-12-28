@@ -158,13 +158,11 @@ describe("Hero", () => {
     expect(screen.getByText(/Decoding Complexity/i)).toBeInTheDocument();
   });
 
-  it("should render description text", () => {
+  it("should introduce the author by name and role", () => {
     render(<Hero />);
 
     expect(
-      screen.getByText(/Need to scale your engineering capabilities/i, {
-        exact: false,
-      })
+      screen.getByText(/^I'm Sean Van Osselaer, a fractional CTO\./)
     ).toBeInTheDocument();
   });
 
