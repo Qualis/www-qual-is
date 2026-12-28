@@ -16,13 +16,13 @@ export function LatestPosts({ posts }: Props) {
         >
           Latest Posts
         </h2>
-        <div className="grid gap-10 max-w-2xl mx-auto mb-12 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0 lg:max-w-none">
+        <div className="grid grid-cols-1 gap-10 max-w-2xl mx-auto mb-12 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0 lg:max-w-none">
           {posts.map((post) => (
             <PostPreview
               key={post.slug}
               post={post}
               canSlide={false}
-              className="lg:grid lg:row-span-4 lg:grid-rows-subgrid"
+              className="lg:grid lg:row-span-4 lg:grid-cols-1 lg:grid-rows-subgrid"
             />
           ))}
         </div>
