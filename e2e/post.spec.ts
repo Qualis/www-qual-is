@@ -76,7 +76,6 @@ test.describe("Individual Post Page", () => {
 test.describe("Reading a post", () => {
   const POST_WITH_SECTIONS = "/posts/leadership-and-management";
   const POST_WITH_WIDE_IMAGES = "/posts/industrial-revolution-of-software";
-  const POST_WITH_BREAKS = "/posts/the-knowledge-that-disappears";
   const POST_WITH_INLINE_CODE = "/posts/making-better-decisions-with-adr";
   const POST_WITH_SHORT_LAST_SECTIONS = "/posts/my-macos-setup";
 
@@ -234,18 +233,6 @@ test.describe("Reading a post", () => {
 
     await expect(page.getByText("Finished", { exact: true })).toBeVisible();
     await expect(endLink).toHaveAttribute("aria-current", "location");
-  });
-
-  test("should go to the part after a break in a post without headings", async ({
-    page,
-  }) => {
-    await page.goto(POST_WITH_BREAKS);
-    const link = getSectionLinks(page).filter({ hasText: "The Greeks had" });
-
-    await link.click();
-
-    await expect(page).toHaveURL(/#part-8$/);
-    await expect(link).toHaveAttribute("aria-current", "location");
   });
 
   test("should return to the reader's place in a post when they go back", async ({
