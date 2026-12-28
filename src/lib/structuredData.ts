@@ -1,22 +1,19 @@
 import type { Faq } from "@/interfaces/faq";
 import type { Post } from "@/interfaces/post";
+import { findSiteAuthor, SITE_AUTHOR } from "./siteAuthor";
 
 const SITE_URL = "https://www.qual.is";
 const ABOUT_URL = `${SITE_URL}/about`;
 
-const SITE_AUTHOR = {
+const SITE_PERSON = {
   "@type": "Person",
-  "@id": ABOUT_URL,
-  name: "Sean Van Osselaer",
-  url: ABOUT_URL,
+  "@id": SITE_AUTHOR.url,
+  name: SITE_AUTHOR.name,
+  url: SITE_AUTHOR.url,
 };
 
-const SITE_AUTHOR_NAMES = ["SVO", SITE_AUTHOR.name];
-
 function buildAuthor(name: string) {
-  return SITE_AUTHOR_NAMES.includes(name)
-    ? SITE_AUTHOR
-    : { "@type": "Person", name };
+  return findSiteAuthor(name) ? SITE_PERSON : { "@type": "Person", name };
 }
 
 export function buildBlogPosting(post: Post) {
@@ -35,7 +32,7 @@ export function buildBlogPosting(post: Post) {
       "@type": "WebPage",
       "@id": postUrl,
     },
-    publisher: SITE_AUTHOR,
+    publisher: SITE_PERSON,
   };
 }
 

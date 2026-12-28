@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import Post, { generateMetadata } from "./page";
+import { getPostBySlug } from "@/app/lib/api";
 import { buildBlogPosting } from "@/lib/structuredData";
 
 const { mockPost } = vi.hoisted(() => ({
@@ -33,7 +34,44 @@ describe("Post page", () => {
   });
 });
 
+describe("Post page authorship", () => {
+  it("should show who wrote the post above and below it", async () => {
+    const html = renderToStaticMarkup(await Post({ params }));
+    const [aboveContent, belowContent] = html.split("Content here");
+
+    expect(aboveContent).toContain("Sean Van Osselaer</a>");
+    expect(belowContent).toContain('aria-label="About the author"');
+  });
+});
+
 describe("Post page metadata", () => {
+  it("should name the site author in full", async () => {
+    const metadata = await generateMetadata({ params });
+
+    expect(metadata.authors).toEqual([
+      { name: "Sean Van Osselaer", url: "https://www.qual.is/about" },
+    ]);
+  });
+
+  it("should name a guest author without a page", async () => {
+    vi.mocked(getPostBySlug).mockReturnValueOnce({
+      ...mockPost,
+      author: { ...mockPost.author, name: "Guest Writer" },
+    });
+
+    const metadata = await generateMetadata({ params });
+
+    expect(metadata.authors).toEqual([{ name: "Guest Writer" }]);
+  });
+
+  it("should share the site author's full name", async () => {
+    const metadata = await generateMetadata({ params });
+
+    expect(metadata.openGraph).toMatchObject({
+      authors: ["Sean Van Osselaer"],
+    });
+  });
+
   it("should use the post title without a tagline", async () => {
     const metadata = await generateMetadata({ params });
 

@@ -1,19 +1,40 @@
+import Link from "next/link";
 import { PostTitle } from "@/app/_components/post-title";
 import DateFormatter from "./date-formatter";
 import { OptimizedImage } from "./optimized-image";
+import { findSiteAuthor } from "@/lib/siteAuthor";
 
 type Props = {
   title: string;
   coverImage: string;
   date?: string;
   topic?: string;
+  authorName?: string;
 };
+
+function Byline({ authorName }: { authorName: string }) {
+  const siteAuthor = findSiteAuthor(authorName);
+
+  return (
+    <p className="m-0">
+      By{" "}
+      {siteAuthor ? (
+        <Link href="/about" rel="author">
+          {siteAuthor.name}
+        </Link>
+      ) : (
+        authorName
+      )}
+    </p>
+  );
+}
 
 export function PostHeader({
   title,
   coverImage: _coverImage,
   date,
   topic,
+  authorName,
 }: Props) {
   const bannerImage = topic
     ? `/assets/blog/categories/${topic}-banner.png`
@@ -21,13 +42,14 @@ export function PostHeader({
 
   return (
     <div className="w-full">
-      {date && (
-        <div className="mb-4 md:mb-8 text-lg text-primary dark:text-primary-dark text-center">
-          <p>
+      <div className="my-6 md:mb-8 flex flex-col sm:flex-row sm:justify-center gap-x-6 gap-y-1 text-lg text-primary dark:text-primary-dark text-center">
+        {authorName && <Byline authorName={authorName} />}
+        {date && (
+          <p className="m-0">
             Published on <DateFormatter dateString={date} />
           </p>
-        </div>
-      )}
+        )}
+      </div>
       <div className="flex flex-col items-center w-full">
         <div className="post-title-wrapper w-full h-24 md:h-32 lg:h-36 flex items-center justify-center bg-black dark:bg-black">
           <PostTitle>{title}</PostTitle>

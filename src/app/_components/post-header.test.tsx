@@ -32,6 +32,32 @@ describe("PostHeader", () => {
     expect(screen.getByText("2024-01-01")).toBeInTheDocument();
   });
 
+  it("should link the site author's full name to the about page", () => {
+    render(
+      <PostHeader title="Test Title" coverImage="/test.jpg" authorName="SVO" />
+    );
+    expect(
+      screen.getByRole("link", { name: "Sean Van Osselaer" })
+    ).toHaveAttribute("href", "/about");
+  });
+
+  it("should name a guest author without a link", () => {
+    render(
+      <PostHeader
+        title="Test Title"
+        coverImage="/test.jpg"
+        authorName="Guest Writer"
+      />
+    );
+    expect(screen.getByText("By Guest Writer")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("should not render a byline when the author is not provided", () => {
+    render(<PostHeader title="Test Title" coverImage="/test.jpg" />);
+    expect(screen.queryByText(/^By/)).not.toBeInTheDocument();
+  });
+
   it("should not render date section when date is not provided", () => {
     render(<PostHeader title="Test Title" coverImage="/test.jpg" />);
     expect(screen.queryByText("Published on")).not.toBeInTheDocument();

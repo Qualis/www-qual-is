@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getAllPosts, getPostBySlug, getPostNavigation } from "@/app/lib/api";
 import markdownToHtml from "@/lib/markdownToHtml";
 import { getPostSections } from "@/lib/readingProgress";
+import { AuthorBox } from "@/app/_components/author-box";
 import Container from "@/app/_components/container";
 import { PostBody } from "@/app/_components/post-body";
 import { PostHeader } from "@/app/_components/post-header";
@@ -10,6 +11,7 @@ import { PostNavigationComponent } from "@/app/_components/post-navigation";
 import { ReadingLine } from "@/app/_components/reading-line";
 import { JsonLd } from "@/app/_components/json-ld";
 import { SITE_OPEN_GRAPH } from "@/lib/constants";
+import { findSiteAuthor } from "@/lib/siteAuthor";
 import { buildBlogPosting } from "@/lib/structuredData";
 
 export default async function Post(props: Params) {
@@ -32,6 +34,7 @@ export default async function Post(props: Params) {
             coverImage={post.coverImage}
             date={post.date}
             topic={post.topic}
+            authorName={post.author.name}
           />
           <div className="mt-6 pb-4 mb-4 border-b border-primary/10">
             <PostNavigationComponent navigation={navigation} />
@@ -40,6 +43,7 @@ export default async function Post(props: Params) {
             <PostBody content={content} />
           </ReadingLine>
         </article>
+        <AuthorBox author={post.author} />
         <div className="mb-6 mt-6">
           <PostNavigationComponent navigation={navigation} />
         </div>
@@ -63,13 +67,17 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
     return notFound();
   }
 
+  const siteAuthor = findSiteAuthor(post.author.name);
+  const author = siteAuthor
+    ? { name: siteAuthor.name, url: siteAuthor.url }
+    : { name: post.author.name };
   const keywords = `${post.topic}, software development, engineering, tech leadership`;
 
   return {
     title: post.title,
     description: post.excerpt,
     keywords,
-    authors: [{ name: post.author.name }],
+    authors: [author],
     openGraph: {
       ...SITE_OPEN_GRAPH,
       title: post.title,
@@ -77,7 +85,7 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
       type: "article",
       url: `https://www.qual.is/posts/${post.slug}`,
       publishedTime: post.date,
-      authors: [post.author.name],
+      authors: [author.name],
       tags: [
         post.topic,
         "software development",
