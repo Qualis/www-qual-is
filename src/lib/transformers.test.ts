@@ -78,6 +78,13 @@ describe("summarizePost", () => {
     expect((await summarizePost(post)).minutes).toBe(6);
   });
 
+  it("should count the words under the subheadings of a long section", async () => {
+    const words = "word ".repeat(600);
+    const content = `## Part\n\n### One\n\n${words}\n\n### Two\n\n${words}`;
+
+    expect((await summarizePost({ ...post, content })).minutes).toBe(6);
+  });
+
   it("should draw a cover from the words of the whole post", async () => {
     expect((await summarizePost(post)).cover.dots).toHaveLength(7);
   });

@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
+  delayNextStops,
   getMinutesLeft,
   getPostSections,
+  getReadingNodes,
   getReadingPosition,
   getSectionStops,
 } from "./readingProgress";
@@ -71,6 +73,54 @@ describe("getPostSections", () => {
     const html = await markdownToHtml("## Zero & <Scaffolding\n\nBody");
 
     expect(getPostSections(html)[0]?.title).toBe("Zero & <Scaffolding");
+  });
+});
+
+describe("getPostSections for a post with a long section", () => {
+  async function getLastSection(...blocks: string[]) {
+    const html = await markdownToHtml(blocks.join("\n\n"));
+    return getPostSections(html).at(-1);
+  }
+
+  const SEVEN_WORDS = [
+    "One",
+    "### First part",
+    "Two three",
+    "### Next",
+    "Four",
+  ];
+
+  it("should list the subheadings of a section with a quarter of the words", async () => {
+    expect(
+      await getLastSection("word ".repeat(20), "## Long", ...SEVEN_WORDS)
+    ).toEqual({
+      id: "long",
+      title: "Long",
+      words: 1,
+      subsections: [
+        { id: "first-part", title: "First part", words: 4 },
+        { id: "next", title: "Next", words: 2 },
+      ],
+    });
+  });
+
+  it("should not list the subheadings of a shorter section", async () => {
+    expect(
+      await getLastSection("word ".repeat(21), "## Short", ...SEVEN_WORDS)
+    ).toEqual({ id: "short", title: "Short", words: 7 });
+  });
+
+  it("should show plain text for a subheading with formatting", async () => {
+    const section = await getLastSection(
+      "## Long",
+      "### The **PIR**",
+      "### After"
+    );
+
+    expect(section?.subsections?.map(({ title }) => title)).toEqual([
+      "The PIR",
+      "After",
+    ]);
   });
 });
 
@@ -154,31 +204,67 @@ describe("getPostSections for a post divided by breaks", () => {
   });
 });
 
+describe("getReadingNodes", () => {
+  it("should list the subheadings of a section right after it", () => {
+    const first = { id: "first", title: "First", words: 60 };
+    const second = { id: "second", title: "Second", words: 30 };
+    const long = {
+      id: "long",
+      title: "Long",
+      words: 10,
+      subsections: [first, second],
+    };
+    const last = { id: "last", title: "Last", words: 15 };
+
+    expect(getReadingNodes([long, last])).toEqual([long, first, second, last]);
+  });
+});
+
 describe("getSectionStops", () => {
-  it("should stop where each heading reaches the top", () => {
-    expect(getSectionStops([0, 500, 900], 2000)).toEqual([0, 500, 900]);
+  it("should stop at each heading and at the end", () => {
+    expect(getSectionStops([0, 500, 900], 2000)).toEqual([0, 500, 900, 2000]);
   });
 
   it("should give every heading past the end its own stop before the end", () => {
-    expect(getSectionStops([0, 1100, 1300], 1000)).toEqual([0, 880, 940]);
+    expect(getSectionStops([0, 1100, 1300], 1000)).toEqual([0, 880, 940, 1000]);
+  });
+});
+
+describe("delayNextStops", () => {
+  it("should give the sections close after the picked one a stop each", () => {
+    expect(delayNextStops([400, 450, 500], [600, 650, 700], 0)).toEqual([
+      400, 660, 720,
+    ]);
+  });
+
+  it("should keep a stop that is far enough from the picked section", () => {
+    expect(delayNextStops([400, 1500], [600, 1700], 0)).toEqual([400, 1500]);
+  });
+
+  it("should keep the stops before the picked section", () => {
+    expect(delayNextStops([100, 400], [300, 600], 1)).toEqual([100, 400]);
+  });
+
+  it("should keep every stop when no section is picked", () => {
+    expect(delayNextStops([400, 450], [600, 650], -1)).toEqual([400, 450]);
   });
 });
 
 describe("getReadingPosition", () => {
+  it("should be zero before the post is measured", () => {
+    expect(getReadingPosition([])).toBe(0);
+  });
+
   it("should be zero before the first stop", () => {
-    expect(getReadingPosition([300, 800], 1200)).toBe(0);
+    expect(getReadingPosition([300, 800, 1200])).toBe(0);
   });
 
   it("should grow with the distance read since the last stop", () => {
-    expect(getReadingPosition([-700, -100, 300], 900)).toBe(1.25);
-  });
-
-  it("should reach a section when its heading is within two pixels of the top", () => {
-    expect(getReadingPosition([-400, 2, 600], 900)).toBe(1);
+    expect(getReadingPosition([-700, -100, 300, 900])).toBe(1.25);
   });
 
   it("should equal the number of sections at the end of the post", () => {
-    expect(getReadingPosition([-900, -400], 0)).toBe(2);
+    expect(getReadingPosition([-900, -400, 0])).toBe(2);
   });
 });
 

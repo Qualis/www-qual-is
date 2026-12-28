@@ -7,7 +7,7 @@ import {
   afterEach,
   type MockInstance,
 } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { LinkProps } from "next/link";
 import { ReadingLine } from "./reading-line";
 
@@ -39,10 +39,29 @@ const SECTIONS = [
   { id: "problem", title: "Problem", words: 460 },
   { id: "fix", title: "Fix", words: 230 },
 ];
-const HEADING_TOPS: Record<string, number> = { problem: 1000, fix: 3000 };
+const SECTIONS_WITH_SUBHEADINGS = [
+  { id: "post-start", title: "Start", words: 230 },
+  {
+    id: "problem",
+    title: "Problem",
+    words: 115,
+    subsections: [
+      { id: "cause", title: "Cause", words: 230 },
+      { id: "effect", title: "Effect", words: 115 },
+    ],
+  },
+  { id: "fix", title: "Fix", words: 230 },
+];
+const HEADING_TOPS: Record<string, number> = {
+  problem: 1000,
+  cause: 1400,
+  effect: 2200,
+  fix: 3000,
+};
 const LATE_HEADING_TOPS = { problem: 3500, fix: 3700 };
+const CLOSE_HEADING_TOPS = { problem: 1000, fix: 1120 };
 const POST_HEIGHT = 4000;
-const SCREEN_HEIGHT = 800;
+const SCREEN_HEIGHT = 700;
 const END_OF_POST = POST_HEIGHT - SCREEN_HEIGHT;
 
 let headingTops: Record<string, number>;
@@ -53,6 +72,8 @@ function renderReadingLine(sections = SECTIONS) {
   return render(
     <ReadingLine sections={sections}>
       <h2 id="problem">Problem heading</h2>
+      <h3 id="cause">Cause heading</h3>
+      <h3 id="effect">Effect heading</h3>
       <h2 id="fix">Fix heading</h2>
     </ReadingLine>
   );
@@ -76,10 +97,16 @@ function getCurrentSections() {
     .map((link) => link.textContent);
 }
 
-function getFills() {
+function getNodes() {
   return screen
-    .getAllByRole("listitem")
-    .map((item) => Number(item.style.getPropertyValue("--fill")));
+    .getAllByRole("link")
+    .map((link) => link.parentElement as HTMLElement);
+}
+
+function getFills() {
+  return getNodes().map((node) =>
+    Number(node.style.getPropertyValue("--fill"))
+  );
 }
 
 describe("ReadingLine", () => {
@@ -134,9 +161,12 @@ describe("ReadingLine", () => {
   it("should size each section by its words", () => {
     renderReadingLine();
 
-    expect(
-      screen.getAllByRole("listitem").map((item) => item.style.flexGrow)
-    ).toEqual(["230", "460", "230", "0"]);
+    expect(getNodes().map((node) => node.style.flexGrow)).toEqual([
+      "230",
+      "460",
+      "230",
+      "0",
+    ]);
   });
 
   it("should mark the start as current before the reader scrolls", () => {
@@ -145,11 +175,14 @@ describe("ReadingLine", () => {
     expect(getCurrentSections()).toEqual(["Start"]);
   });
 
-  it("should mark a section as current when its heading reaches the top", () => {
+  it("should mark a section as current once its heading is a third of the way down", () => {
     renderReadingLine();
 
-    scrollPostTo(900);
+    scrollPostTo(699);
+    const sectionsJustBefore = getCurrentSections();
+    scrollPostTo(700);
 
+    expect(sectionsJustBefore).toEqual(["Start"]);
     expect(getCurrentSections()).toEqual(["Problem"]);
   });
 
@@ -164,7 +197,7 @@ describe("ReadingLine", () => {
   it("should fill the line up to the reader", () => {
     renderReadingLine();
 
-    scrollPostTo(1900);
+    scrollPostTo(1700);
 
     expect(getFills()).toEqual([1, 0.5, 0, 0]);
   });
@@ -178,7 +211,7 @@ describe("ReadingLine", () => {
   });
 
   it("should follow the reader when the post opens part way down", () => {
-    window.scrollY = 1900;
+    window.scrollY = 1700;
 
     renderReadingLine();
 
@@ -208,7 +241,7 @@ describe("ReadingLine", () => {
   it("should show the minutes left for the unread part", () => {
     renderReadingLine();
 
-    scrollPostTo(1900);
+    scrollPostTo(1700);
 
     expect(screen.getByText("2 min left")).toBeInTheDocument();
   });
@@ -233,9 +266,7 @@ describe("ReadingLine", () => {
     renderReadingLine();
 
     expect(
-      screen
-        .getAllByRole("listitem")
-        .map((item) => item.querySelectorAll(".origin-left").length)
+      getNodes().map((node) => node.querySelectorAll(".origin-left").length)
     ).toEqual([1, 1, 1, 0]);
   });
 
@@ -250,7 +281,7 @@ describe("ReadingLine", () => {
   it("should name the current section beside the minutes left", () => {
     renderReadingLine();
 
-    scrollPostTo(1900);
+    scrollPostTo(1700);
 
     expect(screen.getByRole("paragraph")).toHaveTextContent(
       /^Problem\s*2 min left$/
@@ -467,12 +498,93 @@ describe("ReadingLine", () => {
     });
   });
 
-  it("should not hold on to a picked section that reached the top", () => {
+  it("should not hold on to a picked section when the reader reads on", () => {
     renderReadingLine();
 
     fireEvent.click(getSectionLink("Problem"));
     scrollPostTo(END_OF_POST);
 
     expect(getCurrentSections()).toEqual(["End"]);
+  });
+
+  describe("when the next heading is already in view below a picked section", () => {
+    const PROBLEM_AT_REST = 900;
+
+    beforeEach(() => {
+      headingTops = CLOSE_HEADING_TOPS;
+    });
+
+    it("should mark the picked section", () => {
+      renderReadingLine();
+
+      fireEvent.click(getSectionLink("Problem"));
+      scrollPostTo(PROBLEM_AT_REST);
+
+      expect(getCurrentSections()).toEqual(["Problem"]);
+    });
+
+    it("should mark the next section once the reader reads on", () => {
+      renderReadingLine();
+
+      fireEvent.click(getSectionLink("Problem"));
+      scrollPostTo(PROBLEM_AT_REST);
+      scrollPostTo(PROBLEM_AT_REST + 60);
+
+      expect(getCurrentSections()).toEqual(["Fix"]);
+    });
+  });
+
+  describe("when a long section has subheadings", () => {
+    it("should list them under their section", () => {
+      renderReadingLine(SECTIONS_WITH_SUBHEADINGS);
+
+      const section = getSectionLink("Problem").closest("li") as HTMLElement;
+      const subheadings = within(within(section).getByRole("list"));
+
+      expect(
+        subheadings.getAllByRole("link").map((link) => link.textContent)
+      ).toEqual(["Cause", "Effect"]);
+    });
+
+    it("should size each subheading by its words", () => {
+      renderReadingLine(SECTIONS_WITH_SUBHEADINGS);
+
+      expect(getNodes().map((node) => node.style.flexGrow)).toEqual([
+        "230",
+        "115",
+        "230",
+        "115",
+        "230",
+        "0",
+      ]);
+    });
+
+    it("should mark the subheading being read and its section as current", () => {
+      renderReadingLine(SECTIONS_WITH_SUBHEADINGS);
+
+      scrollPostTo(1500);
+
+      expect(getCurrentSections()).toEqual(["Problem", "Cause"]);
+    });
+
+    it("should name the subheading being read beside the minutes left", () => {
+      renderReadingLine(SECTIONS_WITH_SUBHEADINGS);
+
+      scrollPostTo(1500);
+
+      expect(screen.getByRole("paragraph")).toHaveTextContent(
+        /^Cause\s*2 min left$/
+      );
+    });
+
+    it("should go to a subheading when the reader picks it", () => {
+      renderReadingLine(SECTIONS_WITH_SUBHEADINGS);
+
+      fireEvent.click(getSectionLink("Effect"));
+
+      expect(
+        screen.getByRole("heading", { name: "Effect heading" })
+      ).toHaveFocus();
+    });
   });
 });

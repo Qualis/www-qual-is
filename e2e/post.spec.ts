@@ -78,11 +78,16 @@ test.describe("Reading a post", () => {
   const POST_WITH_WIDE_IMAGES = "/posts/industrial-revolution-of-software";
   const POST_WITH_INLINE_CODE = "/posts/making-better-decisions-with-adr";
   const POST_WITH_SHORT_LAST_SECTIONS = "/posts/my-macos-setup";
+  const POST_WITH_SUBHEADINGS = "/posts/engineering-manager-first-90-day-okr";
+  const LAPTOP = { width: 1280, height: 800 };
+  const PHONE = { width: 390, height: 844 };
+
+  function getReadingLine(page: Page) {
+    return page.getByRole("navigation", { name: "Sections in this post" });
+  }
 
   function getSectionLinks(page: Page) {
-    return page
-      .getByRole("navigation", { name: "Sections in this post" })
-      .getByRole("link");
+    return getReadingLine(page).getByRole("link");
   }
 
   function getArticleText(page: Page) {
@@ -91,6 +96,21 @@ test.describe("Reading a post", () => {
 
   function getWidth(locator: Locator) {
     return locator.evaluate((element) => element.getBoundingClientRect().width);
+  }
+
+  function getTop(locator: Locator) {
+    return locator.evaluate((element) => element.getBoundingClientRect().top);
+  }
+
+  async function scrollHeadingTo(distanceFromTop: number, heading: Locator) {
+    await heading.evaluate(
+      (element, distance) =>
+        window.scrollBy({
+          top: element.getBoundingClientRect().top - distance,
+          behavior: "instant",
+        }),
+      distanceFromTop
+    );
   }
 
   test("should keep lines to 80 characters or fewer", async ({ page }) => {
@@ -170,6 +190,127 @@ test.describe("Reading a post", () => {
     await expect(link).toHaveAttribute("aria-current", "location");
   });
 
+  test("should mark a section once its heading is a third of the way down the page", async ({
+    page,
+  }) => {
+    await page.setViewportSize(LAPTOP);
+    await page.goto(POST_WITH_SECTIONS);
+    const heading = page.getByRole("heading", {
+      name: "What's the Difference?",
+    });
+
+    await scrollHeadingTo(300, heading);
+
+    await expect(
+      getSectionLinks(page).filter({ hasText: "Difference" })
+    ).toHaveAttribute("aria-current", "location");
+  });
+
+  test("should mark the subheading being read in a long section", async ({
+    page,
+  }) => {
+    await page.setViewportSize(LAPTOP);
+    await page.goto(POST_WITH_SUBHEADINGS);
+
+    await scrollHeadingTo(
+      200,
+      page.getByRole("heading", { name: "Objective 4" })
+    );
+
+    await expect(
+      getSectionLinks(page).filter({ hasText: "Objective 4" })
+    ).toHaveAttribute("aria-current", "location");
+  });
+
+  test("should show the whole line beside a post with many subheadings", async ({
+    page,
+  }) => {
+    await page.setViewportSize(LAPTOP);
+    await page.goto(POST_WITH_SUBHEADINGS);
+
+    const hiddenHeight = await getReadingLine(page).evaluate(
+      ({ scrollHeight, clientHeight }) => scrollHeight - clientHeight
+    );
+
+    expect(hiddenHeight).toBeLessThanOrEqual(1);
+  });
+
+  test("should name the subheading being read on a phone", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(POST_WITH_SUBHEADINGS);
+
+    await scrollHeadingTo(
+      200,
+      page.getByRole("heading", { name: "Objective 4" })
+    );
+
+    await expect(getReadingLine(page).getByRole("paragraph")).toContainText(
+      "Objective 4"
+    );
+  });
+
+  test("should highlight the dot of the section on a phone while its subheading is read", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(POST_WITH_SUBHEADINGS);
+    const highlight = "rgb(255, 195, 0)";
+
+    await scrollHeadingTo(
+      200,
+      page.getByRole("heading", { name: "Objective 4" })
+    );
+
+    await expect(
+      getSectionLinks(page)
+        .filter({ hasText: "Example" })
+        .locator(".rounded-full")
+    ).toHaveCSS("background-color", highlight);
+  });
+
+  test("should give only the sections a dot on a phone", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(POST_WITH_SUBHEADINGS);
+
+    await expect(getSectionLinks(page).last()).toBeVisible();
+
+    await expect(
+      getSectionLinks(page).filter({ hasText: "Objective" })
+    ).toHaveCount(0);
+  });
+
+  test("should draw the line through a long section on a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(POST_WITH_SUBHEADINGS);
+
+    await scrollHeadingTo(
+      200,
+      page.getByRole("heading", { name: "Objective 4" })
+    );
+
+    await expect(
+      getReadingLine(page)
+        .getByRole("listitem", { includeHidden: true })
+        .filter({ hasText: /^Objective 1/ })
+        .locator(".origin-left")
+    ).toBeVisible();
+  });
+
+  test("should list only the sections to a screen reader on a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(POST_WITH_SUBHEADINGS);
+
+    const sectionCount = await getSectionLinks(page).count();
+
+    await expect(getReadingLine(page).getByRole("listitem")).toHaveCount(
+      sectionCount
+    );
+  });
+
   test("should return to the post when the reader goes back after picking a section", async ({
     page,
   }) => {
@@ -193,12 +334,15 @@ test.describe("Reading a post", () => {
   test("should mark a picked section that is too close to the end to reach the top", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize(LAPTOP);
     await page.goto(POST_WITH_SHORT_LAST_SECTIONS);
     const lateLink = getSectionLinks(page).nth(-3);
+    const lateHeading = page.getByRole("heading", {
+      name: await lateLink.innerText(),
+    });
 
     await lateLink.click();
-    await expect(page.getByText("Finished", { exact: true })).toBeVisible();
+    await expect.poll(() => getTop(lateHeading)).toBeLessThan(100);
 
     await expect(lateLink).toHaveAttribute("aria-current", "location");
   });
