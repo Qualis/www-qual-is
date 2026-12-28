@@ -2,13 +2,14 @@
 title: "Structuring Effective 1:1 Meetings for Growth and Alignment"
 excerpt: "Improve your 1:1 with a structured approach that combines Objectives and Key Results, personal development plans, happiness retrospectives, and transparent performance discussions-driving alignment, growth, and stronger communication."
 searchTitle: "How to Structure Effective 1:1 Meetings"
-searchDescription: "A four-part structure for 1:1 meetings: review OKRs, check the development plan, run a happiness retrospective and talk about performance."
+searchDescription: "A four-part structure for 1:1 meetings with an agenda to copy: OKRs, development plan, happiness retrospective and performance. Plus how often to meet."
 topic: "manage"
 related:
   - measuring-individual-contributor-performance
   - engineering-manager-first-90-day-okr
   - leadership-and-management
 date: "2024-01-12"
+lastModified: "2026-12-28"
 author:
   name: SVO
   picture: "/assets/blog/authors/svo.png"
@@ -92,6 +93,54 @@ A structured conversation for [performance evaluation](/posts/measuring-individu
 - Both the manager and direct report provide their independent ratings.
 - The conversation aims to ensure alignment and identify areas for improvement.
 - This is a bi-directional conversation between the manager and direct report i.e. both the manager and direct report are measured on the same scale.
+
+## How Often to Meet
+
+Set the cadence by need rather than by calendar:
+
+- **Weekly** for people in a transition: new to the team, new to the role, or working through a difficult project.
+- **Every two weeks or every month** for people who are stable and self-directing.
+
+The size of your team sets the limit. With fifteen direct reports, spending 20% of a 40-hour week on developing people leaves about half an hour each. I look at what gets lost at that ratio in [The Apprenticeship Gap](/posts/the-apprenticeship-gap).
+
+## Agenda to Copy
+
+The same structure in Markdown:
+
+```markdown
+# 1:1 - <name> - <date>
+
+## 1. Personal OKR
+
+| Key result | Committed or aspirational | Progress | Confidence |
+| ---------- | ------------------------- | -------- | ---------- |
+|            |                           |          |            |
+
+## 2. Development Plan
+
+| Focus area | Progress | Next step |
+| ---------- | -------- | --------- |
+|            |          |           |
+
+## 3. Happiness Retrospective
+
+- :-) Maintain:
+- :-( Resolve:
+- :-/ Clarify:
+- Overall happiness (1-5):
+
+## 4. Performance Conversation
+
+| Rating (1-5)      | By the direct report | By the manager |
+| ----------------- | -------------------- | -------------- |
+| The direct report |                      |                |
+| The manager       |                      |                |
+
+## Decisions
+
+- The manager will:
+- The direct report will:
+```
 
 ## Conclusion
 
