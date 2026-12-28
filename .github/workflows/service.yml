@@ -38,6 +38,15 @@ jobs:
           path: coverage/junit.xml
         if: ${{ always() }}
 
+      - id: playwright-upload
+        name: Playwright:Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright
+          path: test-results
+          if-no-files-found: ignore
+        if: ${{ always() }}
+
       - id: docker-build
         name: Docker:Build
         shell: bash
