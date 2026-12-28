@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { TopicFilter } from "../_components/topic-filter";
 import { getAllPosts, getAllTopics } from "@/app/lib/api";
 import { HOME_OG_IMAGE_URL, SITE_OPEN_GRAPH } from "@/lib/constants";
+import { summarizePost } from "@/lib/transformers";
 
 export const metadata: Metadata = {
   title: "Engineering Blog | Sean Van Osselaer",
@@ -23,8 +24,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BlogPage() {
-  const allPosts = getAllPosts();
+export default async function BlogPage() {
+  const allPosts = await Promise.all(getAllPosts().map(summarizePost));
   const topics = getAllTopics();
 
   return (

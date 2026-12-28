@@ -1,19 +1,50 @@
 "use client";
 
 import { useState, useRef, useLayoutEffect } from "react";
-import { Post } from "@/interfaces/post";
+import { flushSync } from "react-dom";
+import { PostSummary } from "@/interfaces/post";
 import { HeroPost } from "./hero-post";
 import { MorePosts } from "./more-posts";
 import styles from "./topic-filter.module.css";
 
 type TopicFilterProps = {
   topics: string[];
-  allPosts: Post[];
+  allPosts: PostSummary[];
 };
 
+function ignoreInterruption() {}
+
+function slideToNewPlaces(changePosts: () => void) {
+  const { matches: isReducedMotionPreferred } = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
+  if (isReducedMotionPreferred || !("startViewTransition" in document)) {
+    changePosts();
+    return;
+  }
+  document
+    .startViewTransition(() => flushSync(changePosts))
+    .ready.catch(ignoreInterruption);
+}
+
+function toggleTopic(
+  topic: string,
+  selectedTopics: string[],
+  topics: string[]
+) {
+  const isOnlyOneSelected =
+    selectedTopics.length === 1 && selectedTopics[0] === topic;
+  if (isOnlyOneSelected) {
+    return topics;
+  }
+  return selectedTopics.includes(topic)
+    ? selectedTopics.filter((selected) => selected !== topic)
+    : [...selectedTopics, topic];
+}
+
 export function TopicFilter({ topics, allPosts }: TopicFilterProps) {
-  const [selectedTopics, setSelectedTopics] = useState<string[]>([...topics]);
-  const [filteredPosts, setFilteredPosts] = useState<Post[]>(allPosts);
+  const [selectedTopics, setSelectedTopics] = useState<string[]>(topics);
+  const [shownTopics, setShownTopics] = useState<string[]>(topics);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -34,35 +65,17 @@ export function TopicFilter({ topics, allPosts }: TopicFilterProps) {
   }, [topics]);
 
   const handleTopicToggle = (topic: string) => {
-    let newSelectedTopics;
-
-    if (selectedTopics.includes(topic)) {
-      if (selectedTopics.length === 1 && selectedTopics[0] === topic) {
-        newSelectedTopics = [...topics];
-      } else {
-        newSelectedTopics = selectedTopics.filter((t) => t !== topic);
-      }
-    } else {
-      newSelectedTopics = [...selectedTopics, topic];
-    }
-
-    setSelectedTopics(newSelectedTopics);
-
-    if (
-      newSelectedTopics.length === 0 ||
-      newSelectedTopics.length === topics.length
-    ) {
-      setFilteredPosts(allPosts);
-    } else {
-      const filtered = allPosts.filter((post) =>
-        newSelectedTopics.includes(post.topic)
-      );
-      setFilteredPosts(filtered);
-    }
+    const toggle = (current: string[]) => toggleTopic(topic, current, topics);
+    setSelectedTopics(toggle);
+    slideToNewPlaces(() => setShownTopics(toggle));
   };
 
-  const heroPost = filteredPosts[0];
-  const morePosts = filteredPosts.slice(1);
+  const shownPosts =
+    shownTopics.length === topics.length
+      ? allPosts
+      : allPosts.filter((post) => shownTopics.includes(post.topic));
+  const heroPost = shownPosts[0];
+  const morePosts = shownPosts.slice(1);
 
   return (
     <>
@@ -78,6 +91,7 @@ export function TopicFilter({ topics, allPosts }: TopicFilterProps) {
             <button
               key={topic}
               onClick={() => handleTopicToggle(topic)}
+              aria-pressed={selectedTopics.includes(topic)}
               className={`
                 border transition-colors duration-200 font-bold py-2 px-5 capitalize rounded-md flex items-center gap-2
                 ${styles.topicButton}
@@ -126,17 +140,7 @@ export function TopicFilter({ topics, allPosts }: TopicFilterProps) {
         </div>
       </div>
 
-      {heroPost && (
-        <HeroPost
-          title={heroPost.title}
-          coverImage={heroPost.coverImage}
-          date={heroPost.date}
-          author={heroPost.author}
-          slug={heroPost.slug}
-          excerpt={heroPost.excerpt}
-          topic={heroPost.topic}
-        />
-      )}
+      {heroPost && <HeroPost post={heroPost} />}
 
       {morePosts.length > 0 ? (
         <MorePosts posts={morePosts} />

@@ -1,28 +1,20 @@
-import { type Author } from "@/interfaces/author";
+import { PostSummary } from "@/interfaces/post";
 import CoverImageWithTitle from "./cover-image-with-title";
 import DateFormatter from "./date-formatter";
 
 type Props = {
-  title: string;
-  coverImage: string;
-  date: string;
-  excerpt: string;
-  author: Author;
-  slug: string;
-  topic: string;
+  post: PostSummary;
+  canSlide: boolean;
 };
 
-export function PostPreview({
-  title,
-  coverImage,
-  date,
-  excerpt,
-  author: _author,
-  slug,
-  topic,
-}: Props) {
+export function PostPreview({ post, canSlide }: Props) {
+  const { slug, title, topic, date, minutes, excerpt, cover } = post;
+
   return (
-    <div className="flex flex-col h-full">
+    <div
+      className="flex flex-col h-full"
+      style={{ viewTransitionName: canSlide ? `post-${slug}` : undefined }}
+    >
       <div className="text-left flex items-center gap-1">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -42,11 +34,16 @@ export function PostPreview({
           {topic}
         </span>
       </div>
-      <div className="text-accent-3 dark:text-accent-1 text-sm mb-2 text-left">
-        <DateFormatter dateString={date} />
+      <div className="flex gap-3 text-accent-3 dark:text-accent-1 text-sm mb-2 text-left">
+        <DateFormatter dateString={date} /> <span>{minutes} min read</span>
       </div>
       <div className="mb-2">
-        <CoverImageWithTitle slug={slug} title={title} src={coverImage} />
+        <CoverImageWithTitle
+          slug={slug}
+          title={title}
+          topic={topic}
+          cover={cover}
+        />
       </div>
       <div className="flex-grow">
         <p className="text-lg leading-relaxed mb-4">{excerpt}</p>

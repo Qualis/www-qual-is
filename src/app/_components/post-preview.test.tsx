@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { PostPreview } from "./post-preview";
+import { PostSummary } from "@/interfaces/post";
 
 vi.mock("./date-formatter", () => ({
   default: ({ dateString }: { dateString: string }) => (
@@ -9,55 +10,93 @@ vi.mock("./date-formatter", () => ({
 }));
 
 vi.mock("./cover-image-with-title", () => ({
-  default: ({ title }: { title: string }) => <div>{title}</div>,
+  default: ({
+    slug,
+    title,
+    topic,
+  }: {
+    slug: string;
+    title: string;
+    topic: string;
+  }) => (
+    <a href={slug} data-topic={topic}>
+      {title}
+    </a>
+  ),
 }));
 
 describe("PostPreview", () => {
-  const defaultProps = {
+  const post: PostSummary = {
     title: "Preview Post Title",
-    coverImage: "/preview-image.jpg",
     date: "2024-02-01",
     excerpt: "This is a preview excerpt",
-    author: { name: "Jane Doe", picture: "/jane.jpg" },
     slug: "preview-post",
     topic: "science",
+    minutes: 7,
+    cover: { dots: [], backgroundDots: [] },
   };
 
   it("should render the post title", () => {
-    render(<PostPreview {...defaultProps} />);
+    render(<PostPreview post={post} canSlide />);
     expect(screen.getByText("Preview Post Title")).toBeInTheDocument();
   });
 
   it("should render the excerpt", () => {
-    render(<PostPreview {...defaultProps} />);
+    render(<PostPreview post={post} canSlide />);
     expect(screen.getByText("This is a preview excerpt")).toBeInTheDocument();
   });
 
   it("should render the date", () => {
-    render(<PostPreview {...defaultProps} />);
+    render(<PostPreview post={post} canSlide />);
     expect(screen.getByText("2024-02-01")).toBeInTheDocument();
   });
 
   it("should render the topic", () => {
-    render(<PostPreview {...defaultProps} />);
+    render(<PostPreview post={post} canSlide />);
     expect(screen.getByText("science")).toBeInTheDocument();
   });
 
   it("should have flex column layout", () => {
-    const { container } = render(<PostPreview {...defaultProps} />);
+    const { container } = render(<PostPreview post={post} canSlide />);
     const wrapper = container.firstChild;
     expect(wrapper).toHaveClass("flex", "flex-col", "h-full");
   });
 
   it("should style topic badge correctly", () => {
-    render(<PostPreview {...defaultProps} />);
+    render(<PostPreview post={post} canSlide />);
     const topic = screen.getByText("science");
     expect(topic).toHaveClass("capitalize", "font-bold");
   });
 
   it("should have flex-grow on content area", () => {
-    const { container } = render(<PostPreview {...defaultProps} />);
+    const { container } = render(<PostPreview post={post} canSlide />);
     const contentArea = container.querySelector(".flex-grow");
     expect(contentArea).toBeInTheDocument();
+  });
+
+  it("should say how long the post takes to read", () => {
+    render(<PostPreview post={post} canSlide />);
+    expect(screen.getByText("7 min read")).toBeInTheDocument();
+  });
+
+  it("should have a name of its own when it can slide to a new place", () => {
+    const { container } = render(<PostPreview post={post} canSlide />);
+    expect(container.firstChild).toHaveStyle({
+      viewTransitionName: "post-preview-post",
+    });
+  });
+
+  it("should have no name when it stays out of the animation", () => {
+    const { container } = render(<PostPreview post={post} canSlide={false} />);
+    expect(container.firstChild).not.toHaveStyle({
+      viewTransitionName: "post-preview-post",
+    });
+  });
+
+  it("should give the cover the link and topic of the post", () => {
+    render(<PostPreview post={post} canSlide />);
+    const cover = screen.getByRole("link", { name: "Preview Post Title" });
+    expect(cover).toHaveAttribute("href", "preview-post");
+    expect(cover).toHaveAttribute("data-topic", "science");
   });
 });
