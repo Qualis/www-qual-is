@@ -23,8 +23,14 @@ describe("AuthorBox", () => {
     render(<AuthorBox author={siteAuthor} />);
 
     expect(
-      screen.getByRole("link", { name: "More about Sean Van Osselaer" })
+      screen.getByRole("link", { name: "Sean Van Osselaer" })
     ).toHaveAttribute("href", "/about");
+  });
+
+  it("should name the site author only once", () => {
+    render(<AuthorBox author={siteAuthor} />);
+
+    expect(screen.getAllByText(/Sean Van Osselaer/)).toHaveLength(1);
   });
 
   it("should hide the photo from screen readers when the name is beside it", () => {
