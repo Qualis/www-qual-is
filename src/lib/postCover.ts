@@ -4,7 +4,7 @@ export const COVER_SIZE = { width: 300, height: 124 };
 
 const DOT_AREA = { left: 20, top: 18, width: 260, height: 92 };
 const WORDS_PER_DOT = 300;
-const MINIMUM_DOTS = 2;
+const SHORTEST_POST_DOTS = 3;
 const BACKGROUND_DOTS = 14;
 const PLACES_TRIED_PER_DOT = 14;
 
@@ -117,7 +117,7 @@ function untangle(dots: readonly CoverDot[]): readonly CoverDot[] {
 
 export function getPostCover(slug: string, words: number): PostCover {
   const random = createRepeatableRandom(slug);
-  const dotCount = Math.max(MINIMUM_DOTS, Math.round(words / WORDS_PER_DOT));
+  const dotCount = SHORTEST_POST_DOTS + Math.round(words / WORDS_PER_DOT);
   return {
     dots: untangle(connectNearestFirst(placeDotsApart(dotCount, random))),
     backgroundDots: Array.from({ length: BACKGROUND_DOTS }, () => [
