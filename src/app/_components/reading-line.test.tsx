@@ -120,7 +120,7 @@ describe("ReadingLine", () => {
 
     expect(
       screen.getAllByRole("link").map((link) => link.getAttribute("href"))
-    ).toEqual(["#post-start", "#problem", "#fix"]);
+    ).toEqual(["#post-start", "#problem", "#fix", "#post-end"]);
   });
 
   it("should give the start link a target", () => {
@@ -136,7 +136,7 @@ describe("ReadingLine", () => {
 
     expect(
       screen.getAllByRole("listitem").map((item) => item.style.flexGrow)
-    ).toEqual(["230", "460", "230"]);
+    ).toEqual(["230", "460", "230", "0"]);
   });
 
   it("should mark the start as current before the reader scrolls", () => {
@@ -166,7 +166,7 @@ describe("ReadingLine", () => {
 
     scrollPostTo(1900);
 
-    expect(getFills()).toEqual([1, 0.5, 0]);
+    expect(getFills()).toEqual([1, 0.5, 0, 0]);
   });
 
   it("should fill the line when the end of the post is on screen", () => {
@@ -174,7 +174,7 @@ describe("ReadingLine", () => {
 
     scrollPostTo(END_OF_POST);
 
-    expect(getFills()).toEqual([1, 1, 1]);
+    expect(getFills()).toEqual([1, 1, 1, 0]);
   });
 
   it("should follow the reader when the post opens part way down", () => {
@@ -182,7 +182,7 @@ describe("ReadingLine", () => {
 
     renderReadingLine();
 
-    expect(getFills()).toEqual([1, 0.5, 0]);
+    expect(getFills()).toEqual([1, 0.5, 0, 0]);
   });
 
   it("should follow the reader when the window changes size", () => {
@@ -191,7 +191,7 @@ describe("ReadingLine", () => {
     screenHeight = POST_HEIGHT;
     fireEvent(window, new Event("resize"));
 
-    expect(getFills()).toEqual([1, 1, 1]);
+    expect(getFills()).toEqual([1, 1, 1, 0]);
   });
 
   it("should stop following the reader when the post closes", () => {
@@ -219,6 +219,32 @@ describe("ReadingLine", () => {
     scrollPostTo(3050);
 
     expect(screen.getByText("1 min left")).toBeInTheDocument();
+  });
+
+  it("should say only that the post is finished at the end", () => {
+    renderReadingLine();
+
+    scrollPostTo(END_OF_POST);
+
+    expect(screen.getByRole("paragraph")).toHaveTextContent(/^Finished$/);
+  });
+
+  it("should not draw a line after the end", () => {
+    renderReadingLine();
+
+    expect(
+      screen
+        .getAllByRole("listitem")
+        .map((item) => item.querySelectorAll(".origin-left").length)
+    ).toEqual([1, 1, 1, 0]);
+  });
+
+  it("should put the target of the end link after the post", () => {
+    const { container } = renderReadingLine();
+
+    expect(container.querySelector("#post-end")).toBe(
+      container.querySelector("#post-start")?.lastElementChild
+    );
   });
 
   it("should name the current section beside the minutes left", () => {
@@ -268,12 +294,12 @@ describe("ReadingLine", () => {
     expect(screen.getByText("Finished")).toBeInTheDocument();
   });
 
-  it("should mark the last section as current when the post is finished", () => {
+  it("should mark the end as current when the post is finished", () => {
     renderReadingLine();
 
     scrollPostTo(END_OF_POST);
 
-    expect(getCurrentSections()).toEqual(["Fix"]);
+    expect(getCurrentSections()).toEqual(["End"]);
   });
 
   describe("when the reader picks a section", () => {
@@ -362,12 +388,12 @@ describe("ReadingLine", () => {
       expect(getCurrentSections()).toEqual(["Problem"]);
     });
 
-    it("should mark the last section when the whole post fits on screen", () => {
+    it("should mark the end when the whole post fits on screen", () => {
       screenHeight = POST_HEIGHT;
 
       renderReadingLine();
 
-      expect(getCurrentSections()).toEqual(["Fix"]);
+      expect(getCurrentSections()).toEqual(["End"]);
     });
 
     it("should mark the section the reader picked", () => {
@@ -437,7 +463,7 @@ describe("ReadingLine", () => {
       scrollPostTo(1000);
       scrollPostTo(END_OF_POST);
 
-      expect(getCurrentSections()).toEqual(["Fix"]);
+      expect(getCurrentSections()).toEqual(["End"]);
     });
   });
 
@@ -447,6 +473,6 @@ describe("ReadingLine", () => {
     fireEvent.click(getSectionLink("Problem"));
     scrollPostTo(END_OF_POST);
 
-    expect(getCurrentSections()).toEqual(["Fix"]);
+    expect(getCurrentSections()).toEqual(["End"]);
   });
 });

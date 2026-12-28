@@ -62,6 +62,7 @@ test.describe("Individual Post Page", () => {
 test.describe("Reading a post", () => {
   const POST_WITH_SECTIONS = "/posts/leadership-and-management";
   const POST_WITH_WIDE_IMAGES = "/posts/industrial-revolution-of-software";
+  const POST_WITH_BREAKS = "/posts/the-knowledge-that-disappears";
   const POST_WITH_SHORT_LAST_SECTIONS = "/posts/my-macos-setup";
 
   function getSectionLinks(page: Page) {
@@ -163,12 +164,12 @@ test.describe("Reading a post", () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(POST_WITH_SHORT_LAST_SECTIONS);
-    const secondLastLink = getSectionLinks(page).nth(-2);
+    const lateLink = getSectionLinks(page).nth(-3);
 
-    await secondLastLink.click();
+    await lateLink.click();
     await expect(page.getByText("Finished", { exact: true })).toBeVisible();
 
-    await expect(secondLastLink).toHaveAttribute("aria-current", "location");
+    await expect(lateLink).toHaveAttribute("aria-current", "location");
   });
 
   test("should keep the time left on screen while scrolling", async ({
@@ -189,6 +190,30 @@ test.describe("Reading a post", () => {
         })
       )
       .toBe(true);
+  });
+
+  test("should finish the post when the end dot is picked", async ({
+    page,
+  }) => {
+    await page.goto(POST_WITH_SECTIONS);
+    const endLink = getSectionLinks(page).last();
+
+    await endLink.click();
+
+    await expect(page.getByText("Finished", { exact: true })).toBeVisible();
+    await expect(endLink).toHaveAttribute("aria-current", "location");
+  });
+
+  test("should go to the part after a break in a post without headings", async ({
+    page,
+  }) => {
+    await page.goto(POST_WITH_BREAKS);
+    const link = getSectionLinks(page).filter({ hasText: "The Greeks had" });
+
+    await link.click();
+
+    await expect(page).toHaveURL(/#part-8$/);
+    await expect(link).toHaveAttribute("aria-current", "location");
   });
 
   test("should return to the reader's place in a post when they go back", async ({

@@ -74,6 +74,86 @@ describe("getPostSections", () => {
   });
 });
 
+describe("getPostSections for a post divided by breaks", () => {
+  async function getPartTitles(...parts: string[]) {
+    const html = await markdownToHtml(["Intro", ...parts].join("\n\n---\n\n"));
+    return getPostSections(html)
+      .slice(1)
+      .map(({ title }) => title);
+  }
+
+  it("should list the part after each break", async () => {
+    const html = await markdownToHtml("One two\n\n---\n\nThree\n\n---\n\nFour");
+
+    expect(getPostSections(html)).toEqual([
+      { id: "post-start", title: "Start", words: 2 },
+      { id: "part-2", title: "Three", words: 1 },
+      { id: "part-3", title: "Four", words: 1 },
+    ]);
+  });
+
+  it("should name a part after its opening clause", async () => {
+    expect(
+      await getPartTitles(
+        "Heidegger would recognize this immediately, though not by name"
+      )
+    ).toEqual(["Heidegger would recognize this immediately…"]);
+  });
+
+  it("should not end a name after fewer than three words", async () => {
+    expect(
+      await getPartTitles("However, nobody expected this, least of all us")
+    ).toEqual(["However, nobody expected this…"]);
+  });
+
+  it("should name a part after six words when its opening clause is long", async () => {
+    expect(
+      await getPartTitles(
+        "There's a useful way to think about tools and attention"
+      )
+    ).toEqual(["There's a useful way to think…"]);
+  });
+
+  it("should not end a shortened name on a short word", async () => {
+    expect(
+      await getPartTitles("The Greeks had a word for this kind of knowledge")
+    ).toEqual(["The Greeks had a word…"]);
+  });
+
+  it("should keep every word of a name made only of short words", async () => {
+    expect(await getPartTitles("It is not up to us any more")).toEqual([
+      "It is not up to us…",
+    ]);
+  });
+
+  it("should name a part after its smaller heading", async () => {
+    expect(await getPartTitles("### Key Components\n\nBody")).toEqual([
+      "Key Components",
+    ]);
+  });
+
+  it("should name a part that opens with a picture after its first words", async () => {
+    expect(await getPartTitles("![](/chart.png)\n\nGrowth")).toEqual([
+      "Growth",
+    ]);
+  });
+
+  it("should leave out a part without words", async () => {
+    expect(await getPartTitles("![](/chart.png)")).toEqual([]);
+  });
+
+  it("should list only the headings when the post has both", async () => {
+    const html = await markdownToHtml(
+      "Intro\n\n---\n\n## Fix\n\nOne\n\n---\n\nTwo"
+    );
+
+    expect(getPostSections(html).map(({ title }) => title)).toEqual([
+      "Start",
+      "Fix",
+    ]);
+  });
+});
+
 describe("getSectionStops", () => {
   it("should stop where each heading reaches the top", () => {
     expect(getSectionStops([0, 500, 900], 2000)).toEqual([0, 500, 900]);

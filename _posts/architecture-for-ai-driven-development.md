@@ -14,7 +14,7 @@ In this post, I'll introduce a robust, practical project structure designed spec
 
 ---
 
-### Key Components
+## Key Components
 
 **Domain Layer**
 
@@ -43,7 +43,7 @@ In this post, I'll introduce a robust, practical project structure designed spec
 
 ---
 
-### Quality Assurance Automation
+## Quality Assurance Automation
 
 I'm currently working on a [Python](https://www.python.org/) version of the Sprint Zero project structure, and the examples below reflect the specific tools and standards being implemented. This structure is designed to maximize quality outcomes while ensuring ease of maintainability and alignment with architectural principles.
 
@@ -61,7 +61,7 @@ You can follow along with the implementation progress on the [Python Sprint Zero
 
 ---
 
-### Future Activities: File System Migrations as Schema Management
+## Future Activities: File System Migrations as Schema Management
 
 A future enhancement I have been considering involves creating a migrations mechanism analogous to database schema management tools like [Liquibase](https://www.liquibase.com/) or [Flyway](https://www.red-gate.com/products/flyway/). By introducing **filesystem** versioning, Sprint Zero projects could serve as dynamic base templates from which users can fork, rename, and modify files confidently. This would enable ongoing alignment with evolving architectural guidelines, allowing updates from the foundational project to seamlessly integrate into customized implementations. Such a mechanism could further streamline generative AI interactions, providing clearer structural expectations and further reducing the risk of AI-generated inaccuracies.
 

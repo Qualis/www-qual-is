@@ -97,6 +97,22 @@ describe("markdownToHtml", () => {
     expect(result).toContain('<h2 id="section">品質</h2>');
   });
 
+  it("should give the text after each break an ID when there are no main headers", async () => {
+    const result = await markdownToHtml("One\n\n---\n\nTwo\n\n---\n\nThree");
+    expect(result).toContain('<p id="part-2">Two</p>');
+    expect(result).toContain('<p id="part-3">Three</p>');
+  });
+
+  it("should not give the text after a break an ID when there are main headers", async () => {
+    const result = await markdownToHtml("## Header\n\nOne\n\n---\n\nTwo");
+    expect(result).toContain("<p>Two</p>");
+  });
+
+  it("should keep the ID of a smaller header that follows a break", async () => {
+    const result = await markdownToHtml("One\n\n---\n\n### Details");
+    expect(result).toContain('<h3 id="details">Details</h3>');
+  });
+
   it("should handle markdown with multiple headers", async () => {
     const markdown = "# First Header\n\n## Second Header";
     const result = await markdownToHtml(markdown);
