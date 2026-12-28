@@ -62,6 +62,13 @@ describe("PostPreview", () => {
     expect(wrapper).toHaveClass("flex", "flex-col", "h-full");
   });
 
+  it("should add the class it is given to its own", () => {
+    const { container } = render(
+      <PostPreview post={post} canSlide className="row-span-4" />
+    );
+    expect(container.firstChild).toHaveClass("flex", "row-span-4");
+  });
+
   it("should style topic badge correctly", () => {
     render(<PostPreview post={post} canSlide />);
     const topic = screen.getByText("science");

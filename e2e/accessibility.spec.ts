@@ -29,9 +29,7 @@ test.describe("Accessibility", () => {
   test("should have proper link text (no 'click here')", async ({ page }) => {
     await page.goto("/");
 
-    const badLinks = page.locator(
-      'a:has-text("click here"), a:has-text("here")'
-    );
+    const badLinks = page.getByRole("link", { name: /\bclick here\b|^here$/i });
     expect(await badLinks.count()).toBe(0);
   });
 

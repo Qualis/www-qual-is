@@ -179,6 +179,21 @@ test.describe("Blog Page", () => {
     );
   });
 
+  test("should keep every title inside its cover on a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/blog");
+
+    const spilledHeights = await page
+      .locator("a[href^='/posts/']")
+      .evaluateAll((covers) =>
+        covers.map((cover) => cover.scrollHeight - cover.clientHeight)
+      );
+
+    expect(Math.max(...spilledHeights)).toBe(0);
+  });
+
   test("should not send the text of the posts with the list", async ({
     page,
   }) => {
