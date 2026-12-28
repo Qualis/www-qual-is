@@ -9,7 +9,7 @@ const posts = [
 
 describe("RelatedPosts", () => {
   it("should link to each related post by its title", () => {
-    render(<RelatedPosts posts={posts} />);
+    render(<RelatedPosts posts={posts} topic="uncategorized" />);
 
     const links = screen
       .getAllByRole("link")
@@ -22,16 +22,33 @@ describe("RelatedPosts", () => {
   });
 
   it("should name the list for screen readers", () => {
-    render(<RelatedPosts posts={posts} />);
+    render(<RelatedPosts posts={posts} topic="uncategorized" />);
 
     expect(
       screen.getByRole("navigation", { name: "Related posts" })
     ).toBeDefined();
   });
 
-  it("should show nothing when there are no related posts", () => {
-    const { container } = render(<RelatedPosts posts={[]} />);
+  it("should show nothing when there are no related posts and no topic page", () => {
+    const { container } = render(
+      <RelatedPosts posts={[]} topic="uncategorized" />
+    );
 
     expect(container.innerHTML).toBe("");
+  });
+
+  it("should end with a link to the topic of the post", () => {
+    render(<RelatedPosts posts={posts} topic="manage" />);
+
+    const lastLink = screen.getAllByRole("link").at(-1);
+
+    expect(lastLink).toHaveTextContent("All posts in Engineering Management");
+    expect(lastLink).toHaveAttribute("href", "/blog/manage");
+  });
+
+  it("should still link to the topic when there are no related posts", () => {
+    render(<RelatedPosts posts={[]} topic="manage" />);
+
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/blog/manage");
   });
 });

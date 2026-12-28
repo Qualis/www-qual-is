@@ -49,10 +49,10 @@ export default async function Post(props: Params) {
             <PostBody content={content} />
           </ReadingLine>
         </article>
-        <RelatedPosts posts={getRelatedPosts(params.slug)} />
+        <RelatedPosts posts={getRelatedPosts(params.slug)} topic={post.topic} />
         <AuthorBox author={post.author} />
         <div className="mb-6 mt-6">
-          <PostNavigationComponent navigation={navigation} />
+          <PostNavigationComponent navigation={navigation} showTitles />
         </div>
         <JsonLd data={buildBlogPosting(post)} />
       </Container>

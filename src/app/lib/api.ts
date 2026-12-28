@@ -25,6 +25,11 @@ export function getPostNavigation(slug: string): PostNavigation {
   return postService.getPostNavigation(slug);
 }
 
+export function getPostsByTopic(topic: string): Post[] {
+  const postService = container.getPostService();
+  return postService.getPostsByTopic(topic);
+}
+
 export function getRelatedPosts(slug: string): PostNavigationLink[] {
   const postService = container.getPostService();
   return postService.getRelatedPosts(slug);

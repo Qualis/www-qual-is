@@ -8,6 +8,7 @@ import { GetPostBySlugUseCase } from "../use-cases/GetPostBySlug";
 import { GetAllPostsUseCase } from "../use-cases/GetAllPosts";
 import { GetAllTopicsUseCase } from "../use-cases/GetAllTopics";
 import { GetPostNavigationUseCase } from "../use-cases/GetPostNavigation";
+import { GetPostsByTopicUseCase } from "../use-cases/GetPostsByTopic";
 import { GetRelatedPostsUseCase } from "../use-cases/GetRelatedPosts";
 
 export class PostService {
@@ -15,6 +16,7 @@ export class PostService {
   private readonly getAllPostsUseCase: GetAllPostsUseCase;
   private readonly getAllTopicsUseCase: GetAllTopicsUseCase;
   private readonly getPostNavigationUseCase: GetPostNavigationUseCase;
+  private readonly getPostsByTopicUseCase: GetPostsByTopicUseCase;
   private readonly getRelatedPostsUseCase: GetRelatedPostsUseCase;
 
   constructor(postRepository: IPostRepository) {
@@ -24,6 +26,7 @@ export class PostService {
     this.getPostNavigationUseCase = new GetPostNavigationUseCase(
       postRepository
     );
+    this.getPostsByTopicUseCase = new GetPostsByTopicUseCase(postRepository);
     this.getRelatedPostsUseCase = new GetRelatedPostsUseCase(postRepository);
   }
 
@@ -41,6 +44,10 @@ export class PostService {
 
   getPostNavigation(slug: string): PostNavigation {
     return this.getPostNavigationUseCase.execute(slug);
+  }
+
+  getPostsByTopic(topic: string): Post[] {
+    return this.getPostsByTopicUseCase.execute(topic);
   }
 
   getRelatedPosts(slug: string): PostNavigationLink[] {

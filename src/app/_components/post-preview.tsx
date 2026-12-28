@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { PostSummary } from "@/interfaces/post";
+import { findTopic } from "@/lib/topics";
 import CoverImageWithTitle from "./cover-image-with-title";
 import DateFormatter from "./date-formatter";
 
@@ -9,6 +11,11 @@ type Props = {
 
 export function PostPreview({ post, canSlide }: Props) {
   const { slug, title, topic, date, minutes, excerpt, cover } = post;
+  const topicLabel = (
+    <span className="capitalize text-primary dark:text-primary-dark font-bold">
+      {topic}
+    </span>
+  );
 
   return (
     <div
@@ -30,9 +37,16 @@ export function PostPreview({ post, canSlide }: Props) {
             d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
           />
         </svg>
-        <span className="capitalize text-primary dark:text-primary-dark font-bold">
-          {topic}
-        </span>
+        {findTopic(topic) ? (
+          <Link
+            href={`/blog/${topic}`}
+            className="text-primary underline-offset-4 hover:underline dark:text-primary-dark"
+          >
+            {topicLabel}
+          </Link>
+        ) : (
+          topicLabel
+        )}
       </div>
       <div className="flex gap-3 text-accent-3 dark:text-accent-1 text-sm mb-2 text-left">
         <DateFormatter dateString={date} /> <span>{minutes} min read</span>

@@ -4,6 +4,7 @@ const PAGES_OPENED_BY_CLICKING = [
   "/",
   "/about",
   "/blog",
+  "/blog/engineer",
   "/posts/leadership-and-management",
 ];
 
