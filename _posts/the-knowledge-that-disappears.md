@@ -21,7 +21,7 @@ Two serious research programs, both studying intelligence, arriving at structura
 
 This isn't a contradiction anyone needs to resolve. It's a tension worth sitting with.
 
----
+## Taking Intelligence Apart
 
 There's a move in Western thought, very old and deeply habitual, that Heidegger spent decades trying to make visible. He called it the theoretical attitude: the tendency to encounter something in the world and immediately try to understand it by breaking it apart, cataloging its properties, measuring its components. He described this as a shift from _Zuhandenheit_ to _Vorhandenheit_, from the ready-to-hand to the present-at-hand.
 
@@ -33,7 +33,7 @@ DeepMind's taxonomy is rigorous and useful. But it is also, structurally, an act
 
 You can measure the ten abilities. You might even build systems that score well on all ten. But if intelligence is what happens in the coordination between abilities, in the dynamic reorganization of how they interact, then the scorecard, no matter how comprehensive, will always be looking at the broken hammer.
 
----
+## What Happens When AI Gets Too Good
 
 There's a second tension here, and it cuts deeper.
 
@@ -47,7 +47,7 @@ The paper's central result is striking: welfare is non-monotone in agentic accur
 
 Read that again. The failure mode isn't that AI gets things wrong. The failure mode is that AI gets things right, so right that humans stop participating in the process that generates the shared knowledge AI itself depends on.
 
----
+## Why the Struggle Matters
 
 Heidegger would recognize this immediately, though he'd reach for different vocabulary. What Acemoglu calls "general knowledge" maps closely to what Heidegger calls _Welt_, or world. Not the physical planet, but the web of meaning and practice within which things show up as intelligible at all. World isn't a collection of facts. It's the background understanding that makes facts possible, the shared orientation that lets a community recognize what counts as relevant, what counts as a problem, what counts as a good solution.
 
@@ -59,7 +59,7 @@ This is exactly the process that agentic AI short-circuits. When the AI handles 
 
 Those tensions are real, and they're not just about philosophy. They're about the relationship between effort and meaning in every domain where shared understanding matters, which is every domain.
 
----
+## Three Developments, One Asymmetry
 
 So here's the structural picture. We have three concurrent developments:
 
@@ -71,7 +71,7 @@ Third, economic modeling showing that making AI too capable at substituting for 
 
 These aren't separate problems. They're facets of the same structural asymmetry. We are building tools to make intelligence legible, measurable, decomposable, optimizable, while the thing we're trying to make legible resists exactly that treatment. And the harder we push on legibility, the more we risk destroying the illegible substrate, the tacit, shared, practice-generated understanding, that makes intelligence possible in the first place.
 
----
+## Matchmaker, Not Messenger
 
 If there's a design implication here, it isn't "make AI less capable." Acemoglu's own model points to something more interesting: greater aggregation capacity for general knowledge, more effective sharing and pooling of human-generated understanding, unambiguously raises welfare and increases resilience to knowledge collapse.
 
@@ -87,7 +87,7 @@ There's an even deeper possibility here. If the system tracks which connections 
 
 This is the opposite of the current trajectory, which optimizes for frictionless delivery of context-specific answers. That trajectory works beautifully in the short term and may be catastrophic in the long term, not because the answers are wrong, but because the process of arriving at them is where the knowledge lives.
 
----
+## Testing the Argument in Code
 
 After writing the above, I decided to test the argument against reality. If routing thinkers through knowledge rather than around it was a genuine design principle and not just a rhetorical move, it should survive implementation. So I started building [knowledge-matchmaker](https://github.com/svo/knowledge-matchmaker).
 
@@ -97,7 +97,7 @@ The hardest design constraint was also the most important: the system knows what
 
 It is early and incomplete. But even the scaffolding process was instructive. The moment you try to encode "route through knowledge, not around it" as a system constraint, you discover how many small decisions push toward the opposite. Every convenience, every shortcut, every "just show the abstract" optimises for delivery at the expense of encounter. The design discipline required is not technical. It is philosophical, which is exactly what the argument above would predict.
 
----
+## What Can't Be Benchmarked
 
 The Greeks had a word for this kind of knowledge, the kind that can only be acquired through practice and struggle, that cannot be transferred as information. They called it _phronesis_: practical wisdom. Aristotle distinguished it sharply from _episteme_ (theoretical knowledge) and _techne_ (technical skill). Phronesis is the capacity to perceive what a situation demands, not by applying rules, but by having been shaped through experience into the kind of person who can see what matters.
 

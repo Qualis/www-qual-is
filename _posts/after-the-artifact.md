@@ -24,7 +24,7 @@ They haven't said anything yet. They don't have a competing document. They don't
 
 This is what technical influence looks like now: not a pull request, not a brilliant technical design, but a question and a memory.
 
----
+## The Artifact Is Becoming Cheap
 
 For most of the history of software engineering, technical credibility and technical output were tightly coupled. The engineer who could produce better code, faster, in harder domains, earned the standing to say "no, not like that." Influence without formal authority ran on demonstrated mastery. The principal engineer's leverage was earned through the artifacts of expertise: the difficult problem solved, the codebase deeply understood, the architecture that held together under pressure.
 
@@ -34,7 +34,7 @@ The [2025 DORA State of AI-Assisted Software Development report](https://cloud.g
 
 Which raises an uncomfortable question: when the outputs that once underwrote technical credibility become widely accessible, what does influence without authority actually run on?
 
----
+## When the Tool Disappears
 
 There's a useful way to think about tools and attention: when tools work well, they disappear. You don't think about the hammer while you're hanging a picture; you think about where the nail should go. The hammer becomes absorbed into your intention, invisible in use. It only becomes an object of attention when it breaks or resists: the handle splits, the nail bends, the code generator produces something confidently wrong.
 
@@ -46,7 +46,7 @@ The principal engineer in the back of the meeting has that intuition. They built
 
 The breakdown moments (when the AI produces plausible nonsense, when the generated architecture is locally coherent but globally wrong) are the moments that reveal who actually understands the system. But you have to be watching for them, and someone has to have the standing to say "this is one of those moments."
 
----
+## Influence Is a Relational Act
 
 There's a second dimension to influence that AI doesn't touch, and it has nothing to do with technical depth.
 
@@ -60,7 +60,7 @@ Brainstorming tools and AI thinking partners can help you pressure-test your arg
 
 That encounter, meeting someone where they actually are, is not scalable, not automatable, not legible to a dashboard. It is also, increasingly, the thing that determines whether the right decision gets made.
 
----
+## The Work No Dashboard Shows
 
 There's a structural risk emerging in organizations that don't think carefully about this.
 
@@ -70,7 +70,7 @@ The principal engineer who redirects a disastrous architectural decision in a wh
 
 The risk is that as AI makes the producing side of engineering faster and more visible, organizations inadvertently devalue the reading side: [the accumulated understanding of why things are the way they are](/posts/the-knowledge-that-disappears), who made which decisions under what pressures, and which coupling looks innocuous on the diagram but may bite you in six months.
 
----
+## What Technical Credibility Looks Like Now
 
 So what does technical credibility actually look like when AI can generate code?
 
@@ -82,7 +82,7 @@ The principal engineer in the sprint planning meeting isn't valuable because the
 
 This creates a tension that the next generation of technical leaders may have to navigate consciously: how do you build judgment when the judgment-building friction has been engineered away? The answer isn't to reject the tools; the productivity gains are real, and the competitive pressure is not going away. The answer might be to treat deliberate friction as a professional development choice: the choice to sometimes write it yourself, not because the AI couldn't, but because you need to know what it feels like when it goes wrong.
 
----
+## Who Should Be Hired as a Technical Leader?
 
 It's worth sitting with a question that I don't think has a clean answer yet: does this shift change who should be hired as a technical leader?
 
