@@ -114,6 +114,16 @@ function getDistancesFromLineEnds(page: Page, dots: readonly string[]) {
   }, dots);
 }
 
+function getLatestPosts(page: Page) {
+  return page.getByRole("region", { name: "Latest Posts" });
+}
+
+function getLatestCovers(page: Page) {
+  return getLatestPosts(page)
+    .getByRole("link")
+    .filter({ has: page.getByRole("heading", { level: 3 }) });
+}
+
 test.describe("Homepage", () => {
   test("should load homepage with hero section", async ({ page }) => {
     await page.goto("/");
@@ -173,8 +183,50 @@ test.describe("Homepage", () => {
   test("should display services section", async ({ page }) => {
     await page.goto("/");
 
-    const servicesHeading = page.getByRole("heading", { name: "Services" });
+    const servicesHeading = page.getByRole("heading", {
+      name: "Fractional CTO Services",
+    });
     await expect(servicesHeading).toBeVisible();
+  });
+
+  test("should open the newest post from the latest posts", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const newestPost = getLatestPosts(page)
+      .getByRole("heading", { level: 3 })
+      .first();
+    const title = await newestPost.innerText();
+
+    await newestPost.click();
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  });
+
+  test("should give the covers of the latest posts one height when they are side by side", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto("/");
+
+    const coverHeights = await getLatestCovers(page).evaluateAll((covers) =>
+      covers.map((cover) => Math.round(cover.getBoundingClientRect().height))
+    );
+
+    expect(new Set(coverHeights).size).toBe(1);
+  });
+
+  test("should keep the titles of the latest posts inside their covers", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto("/");
+
+    const spilledHeights = await getLatestCovers(page).evaluateAll((covers) =>
+      covers.map((cover) => cover.scrollHeight - cover.clientHeight)
+    );
+
+    expect(spilledHeights).toEqual([0, 0, 0]);
   });
 
   test("should finish the hero intro within five seconds", async ({ page }) => {

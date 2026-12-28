@@ -1,3 +1,4 @@
+import cn from "classnames";
 import Link from "next/link";
 import { PostSummary } from "@/interfaces/post";
 import { findTopic } from "@/lib/topics";
@@ -7,9 +8,10 @@ import DateFormatter from "./date-formatter";
 type Props = {
   post: PostSummary;
   canSlide: boolean;
+  className?: string;
 };
 
-export function PostPreview({ post, canSlide }: Props) {
+export function PostPreview({ post, canSlide, className }: Props) {
   const { slug, title, topic, date, minutes, excerpt, cover } = post;
   const topicLabel = (
     <span className="capitalize text-primary dark:text-primary-dark font-bold">
@@ -19,7 +21,7 @@ export function PostPreview({ post, canSlide }: Props) {
 
   return (
     <div
-      className="flex flex-col h-full"
+      className={cn("flex flex-col h-full", className)}
       style={{ viewTransitionName: canSlide ? `post-${slug}` : undefined }}
     >
       <div className="text-left flex items-center gap-1">
@@ -51,7 +53,7 @@ export function PostPreview({ post, canSlide }: Props) {
       <div className="flex gap-3 text-accent-3 dark:text-accent-1 text-sm mb-2 text-left">
         <DateFormatter dateString={date} /> <span>{minutes} min read</span>
       </div>
-      <div className="mb-2">
+      <div className="flex mb-2">
         <CoverImageWithTitle
           slug={slug}
           title={title}

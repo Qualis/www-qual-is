@@ -25,7 +25,7 @@ const CoverImageWithTitle = ({ slug, title, topic, cover }: Props) => (
     href={`/posts/${slug}`}
     aria-label={title}
     className={cn(
-      "group relative flex aspect-[1300/630] flex-col rounded-lg text-accent-1 shadow-md transition-[transform,box-shadow] duration-300 [print-color-adjust:exact] hover:scale-[1.02] hover:shadow-xl",
+      "group relative flex aspect-[1300/630] w-full flex-col rounded-lg text-accent-1 shadow-md transition-[transform,box-shadow] duration-300 [print-color-adjust:exact] hover:scale-[1.02] hover:shadow-xl",
       TOPIC_COLORS.get(topic) ?? "bg-primary"
     )}
   >
