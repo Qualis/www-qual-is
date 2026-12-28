@@ -64,8 +64,12 @@
   z-index: 1;
 }
 
+html {
+  @apply scroll-pt-20;
+}
+
 html:has(.picks-bar) {
-  @apply scroll-pt-20 scroll-pb-24;
+  @apply scroll-pb-24;
 }
 
 html:has(.post-text) {
@@ -105,6 +109,46 @@ html:has(.post-text) {
   }
 }
 
+@property --along {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --drawn {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .milestones-waiting .milestones-lit {
+    display: none;
+  }
+
+  .milestones-mark,
+  .milestones-progress {
+    transition: --along 0.65s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .milestones-progress {
+    animation: milestones-progress var(--reached-at) linear;
+  }
+
+  .milestones-stop {
+    animation: milestones-stop 0.3s ease-out var(--reached-at) backwards;
+  }
+
+  .milestones-link {
+    animation: milestones-link 0.45s ease-out var(--reached-at) backwards;
+  }
+
+  .milestones-outline {
+    animation: milestones-outline 0.3s ease-out calc(var(--reached-at) + 0.4s)
+      backwards;
+  }
+}
+
 @keyframes hero-settle {
   from {
     translate: var(--settle-x) var(--settle-y);
@@ -122,5 +166,29 @@ html:has(.post-text) {
   35% {
     scale: 1.5;
     fill: theme("colors.highlight");
+  }
+}
+
+@keyframes milestones-progress {
+  from {
+    --drawn: 0;
+  }
+}
+
+@keyframes milestones-stop {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes milestones-link {
+  from {
+    clip-path: var(--undrawn);
+  }
+}
+
+@keyframes milestones-outline {
+  from {
+    opacity: 0;
   }
 }
