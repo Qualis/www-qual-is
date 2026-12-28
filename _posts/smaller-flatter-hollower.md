@@ -4,6 +4,10 @@ excerpt: "Organizations are shrinking teams, flattening hierarchies, and cutting
 searchTitle: "Smaller, Flatter, Hollower Engineering Teams"
 searchDescription: "Smaller teams, flatter hierarchies and less junior hiring each make sense alone. Together they create an organizational debt few leaders track."
 topic: "manage"
+related:
+  - the-apprenticeship-gap
+  - the-fork-in-the-org-chart
+  - organisation-template
 date: "2026-11-23"
 author:
   name: SVO

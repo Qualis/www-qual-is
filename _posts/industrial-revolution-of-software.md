@@ -4,6 +4,10 @@ excerpt: "Generative AI is transforming the role of software engineers, much lik
 searchTitle: "The Industrial Revolution of Software"
 searchDescription: "Generative AI is changing software engineering the way factories changed craft work. The parallels, the effect on jobs, and how to adapt."
 topic: "think"
+related:
+  - ai-accelerated-engineering
+  - after-the-artifact
+  - smaller-flatter-hollower
 date: "2025-05-06"
 author:
   name: SVO

@@ -300,4 +300,22 @@ test.describe("Reading a post", () => {
 
     await expect(page.getByText("Finished", { exact: true })).toBeVisible();
   });
+
+  test("should open a related post from the end of a post", async ({
+    page,
+  }) => {
+    await page.goto(POST_WITH_SECTIONS);
+    const relatedPost = page
+      .getByRole("navigation", { name: "Related posts" })
+      .getByRole("link")
+      .first();
+    const relatedTitle = await relatedPost.innerText();
+
+    await relatedPost.click();
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      relatedTitle,
+      { timeout: 15000 }
+    );
+  });
 });

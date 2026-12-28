@@ -1,16 +1,21 @@
 import { Post } from "@/interfaces/post";
 import { IPostRepository } from "@/domain/repositories/IPostRepository";
-import { PostNavigation } from "@/interfaces/postNavigation";
+import {
+  PostNavigation,
+  PostNavigationLink,
+} from "@/interfaces/postNavigation";
 import { GetPostBySlugUseCase } from "../use-cases/GetPostBySlug";
 import { GetAllPostsUseCase } from "../use-cases/GetAllPosts";
 import { GetAllTopicsUseCase } from "../use-cases/GetAllTopics";
 import { GetPostNavigationUseCase } from "../use-cases/GetPostNavigation";
+import { GetRelatedPostsUseCase } from "../use-cases/GetRelatedPosts";
 
 export class PostService {
   private readonly getPostBySlugUseCase: GetPostBySlugUseCase;
   private readonly getAllPostsUseCase: GetAllPostsUseCase;
   private readonly getAllTopicsUseCase: GetAllTopicsUseCase;
   private readonly getPostNavigationUseCase: GetPostNavigationUseCase;
+  private readonly getRelatedPostsUseCase: GetRelatedPostsUseCase;
 
   constructor(postRepository: IPostRepository) {
     this.getPostBySlugUseCase = new GetPostBySlugUseCase(postRepository);
@@ -19,6 +24,7 @@ export class PostService {
     this.getPostNavigationUseCase = new GetPostNavigationUseCase(
       postRepository
     );
+    this.getRelatedPostsUseCase = new GetRelatedPostsUseCase(postRepository);
   }
 
   getPostBySlug(slug: string): Post | null {
@@ -35,5 +41,9 @@ export class PostService {
 
   getPostNavigation(slug: string): PostNavigation {
     return this.getPostNavigationUseCase.execute(slug);
+  }
+
+  getRelatedPosts(slug: string): PostNavigationLink[] {
+    return this.getRelatedPostsUseCase.execute(slug);
   }
 }

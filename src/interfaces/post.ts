@@ -8,6 +8,7 @@ export type Post = {
   lastModified?: string;
   coverImage: string;
   topic: string;
+  related?: string[];
   author: Author;
   excerpt: string;
   searchDescription?: string;

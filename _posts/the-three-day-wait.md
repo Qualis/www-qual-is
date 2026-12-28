@@ -4,6 +4,10 @@ excerpt: "The supply chain attacks of 2026 came through trusted channels at mach
 searchTitle: "The Three-Day Wait: Why Dependency Cooldowns Work"
 searchDescription: "A three-day wait before installing new package versions would have stopped most of 2026's package attacks. Why delay works, and how to set it up."
 topic: "engineer"
+related:
+  - ai-accelerated-engineering
+  - security-testing
+  - architecture-for-ai-driven-development
 date: "2026-12-28"
 author:
   name: SVO

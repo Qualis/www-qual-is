@@ -4,6 +4,9 @@ excerpt: "Uncertain about a job offer? A Radar Chart can help you compare key fa
 searchTitle: "Is This Job Offer Right for You?"
 searchDescription: "Compare a job offer with your current role on a radar chart. Weight what matters to you, score both jobs and see which fits better."
 topic: "think"
+related:
+  - engineering-manager-first-90-day-okr
+  - leadership-and-management
 date: "2022-03-10"
 author:
   name: SVO

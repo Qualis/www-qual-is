@@ -4,6 +4,10 @@ excerpt: "Management focuses on coordination and control; leadership on vision a
 searchTitle: "Leadership vs Management: What's the Difference?"
 searchDescription: "Management is about coordination and control. Leadership is about vision and influence. How engineering managers can move between the two."
 topic: "think"
+related:
+  - the-fork-in-the-org-chart
+  - agree-and-adjust
+  - deflect-and-defer
 date: "2025-05-26"
 author:
   name: SVO

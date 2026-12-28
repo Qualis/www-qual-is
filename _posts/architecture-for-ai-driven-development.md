@@ -4,6 +4,10 @@ excerpt: "Prepare your software projects for the generative AI era by embedding 
 searchTitle: "Architecture for AI-Driven Development"
 searchDescription: "Structure a project so AI tools write better code: a Sprint Zero setup using Domain-Driven Design, Hexagonal Architecture and automated checks."
 topic: "engineer"
+related:
+  - ai-accelerated-engineering
+  - intent-versus-crud-restful-api
+  - the-three-day-wait
 date: "2025-03-30"
 author:
   name: SVO

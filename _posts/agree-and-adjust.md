@@ -4,6 +4,10 @@ excerpt: "Agree and Adjust is a leadership technique that fosters collaboration 
 searchTitle: "Agree and Adjust: A Way Through Disagreement"
 searchDescription: "When a discussion turns defensive, start with what you agree on, then adjust from there. When to use Agree and Adjust, and how to do it."
 topic: "lead"
+related:
+  - deflect-and-defer
+  - leadership-and-management
+  - making-better-decisions-with-adr
 date: "2022-03-11"
 author:
   name: SVO

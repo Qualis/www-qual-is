@@ -128,3 +128,37 @@ content`;
     });
   });
 });
+
+describe("Links between published posts", () => {
+  const repository = new FileSystemPostRepository();
+  const posts = repository
+    .getAllSlugs()
+    .map((slug) => repository.getRawPostData(slug)!);
+  const slugs = posts.map((post) => post.slug);
+
+  const findLinks = (content: string) =>
+    [...content.matchAll(/\]\(<?([^)\s>]+)/g)].map((match) => match[1]!);
+
+  it.each(posts)("should name only other posts as related in $slug", (post) => {
+    const otherSlugs = slugs.filter((slug) => slug !== post.slug);
+    const related: string[] = post.frontMatter.related ?? [];
+
+    expect(related.filter((slug) => !otherSlugs.includes(slug))).toEqual([]);
+  });
+
+  it.each(posts)("should link only to posts that exist in $slug", (post) => {
+    const linkedSlugs = findLinks(post.content)
+      .filter((link) => link.startsWith("/posts/"))
+      .map((link) => link.replace("/posts/", "").replace(/[#?].*$/, ""));
+
+    expect(linkedSlugs.filter((slug) => !slugs.includes(slug))).toEqual([]);
+  });
+
+  it.each(posts)("should use full link addresses in $slug", (post) => {
+    const relativeLinks = findLinks(post.content).filter(
+      (link) => !/^(https?:|mailto:|\/|#)/.test(link)
+    );
+
+    expect(relativeLinks).toEqual([]);
+  });
+});

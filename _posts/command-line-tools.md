@@ -4,6 +4,10 @@ excerpt: "New to the Linux command-line? This simple Vagrant setup provides a ha
 searchTitle: "Linux Command-Line Tools for Beginners"
 searchDescription: "New to the Linux command line? Try locate, tree, nmap, jq and more in a ready-made Vagrant setup built for absolute beginners."
 topic: "engineer"
+related:
+  - security-testing
+  - my-debian-setup
+  - my-macos-setup
 date: "2022-03-01"
 author:
   name: SVO
