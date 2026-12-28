@@ -4,6 +4,7 @@ import {
   getAllPosts,
   getAllTopics,
   getPostNavigation,
+  getPostsByTopic,
   getRelatedPosts,
 } from "./api";
 import { InMemoryPostRepository } from "@/infrastructure/repositories/InMemoryPostRepository";
@@ -508,5 +509,21 @@ describe("getRelatedPosts", () => {
     const result = getRelatedPosts("one");
 
     expect(result).toEqual([{ slug: "two", title: "Two" }]);
+  });
+});
+
+describe("getPostsByTopic", () => {
+  it("should return the posts of the topic", async () => {
+    const { setTestContainer } = (await import(
+      "@/infrastructure/di/container"
+    )) as MockedContainerModule;
+    const repository = new InMemoryPostRepository();
+    setTestContainer(createContainer({ postRepository: repository }));
+    repository.addPost("one", { title: "One", topic: "lead" }, "Content");
+    repository.addPost("two", { title: "Two", topic: "think" }, "Content");
+
+    const result = getPostsByTopic("lead");
+
+    expect(result.map((post) => post.slug)).toEqual(["one"]);
   });
 });

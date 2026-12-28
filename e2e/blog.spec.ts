@@ -219,4 +219,21 @@ test.describe("Blog Page", () => {
     const metaDescription = page.locator('meta[name="description"]');
     await expect(metaDescription).toHaveAttribute("content", /.+/);
   });
+
+  test("should open the page of a topic from the label on a post", async ({
+    page,
+  }) => {
+    await page.goto("/blog");
+
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: "engineer", exact: true })
+      .first()
+      .click();
+
+    await expect(page).toHaveURL("/blog/engineer");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Software Engineering"
+    );
+  });
 });

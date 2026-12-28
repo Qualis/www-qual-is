@@ -21,7 +21,10 @@ const { mockPost } = vi.hoisted(() => ({
 vi.mock("@/app/lib/api", () => ({
   getPostBySlug: vi.fn(() => mockPost),
   getAllPosts: vi.fn(() => [mockPost]),
-  getPostNavigation: vi.fn(() => ({ previous: null, next: null })),
+  getPostNavigation: vi.fn(() => ({
+    previous: { slug: "older-read", title: "Older Read" },
+    next: null,
+  })),
   getRelatedPosts: vi.fn(() => [{ slug: "next-read", title: "Next Read" }]),
 }));
 
@@ -52,6 +55,22 @@ describe("Post page related posts", () => {
 
     expect(aboveContent).not.toContain("/posts/next-read");
     expect(belowContent).toContain('href="/posts/next-read"');
+  });
+});
+
+describe("Post page navigation", () => {
+  it("should show the title of the previous post only below the post", async () => {
+    const html = renderToStaticMarkup(await Post({ params }));
+    const [aboveContent, belowContent] = html.split("Content here");
+
+    expect(aboveContent).not.toContain(">Older Read<");
+    expect(belowContent).toContain(">Older Read<");
+  });
+
+  it("should link to the topic of the post", async () => {
+    const html = renderToStaticMarkup(await Post({ params }));
+
+    expect(html).toContain('href="/blog/think"');
   });
 });
 

@@ -31,7 +31,7 @@ test.describe("Files requested by crawlers and browsers", () => {
   test("should name each main page as its own canonical URL", async ({
     request,
   }) => {
-    for (const path of ["", "/blog", "/about"]) {
+    for (const path of ["", "/blog", "/blog/engineer", "/about"]) {
       const html = await (await request.get(path || "/")).text();
       expect(html).toContain(
         `<link rel="canonical" href="https://www.qual.is${path}"/>`

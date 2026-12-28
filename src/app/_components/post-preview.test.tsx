@@ -99,4 +99,19 @@ describe("PostPreview", () => {
     expect(cover).toHaveAttribute("href", "preview-post");
     expect(cover).toHaveAttribute("data-topic", "science");
   });
+
+  it("should link the topic to its page when the topic is known", () => {
+    render(<PostPreview post={{ ...post, topic: "lead" }} canSlide />);
+
+    expect(screen.getByRole("link", { name: "lead" })).toHaveAttribute(
+      "href",
+      "/blog/lead"
+    );
+  });
+
+  it("should not link the topic when it has no page", () => {
+    render(<PostPreview post={post} canSlide />);
+
+    expect(screen.queryByRole("link", { name: "science" })).toBeNull();
+  });
 });

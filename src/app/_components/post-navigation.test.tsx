@@ -247,4 +247,27 @@ describe("PostNavigationComponent", () => {
     const rightColumn = container.querySelector(".flex-1.text-right");
     expect(rightColumn).toBeInTheDocument();
   });
+
+  it("should show the titles of the posts when asked to", () => {
+    const navigation: PostNavigation = {
+      previous: { slug: "previous-post", title: "Previous Post" },
+      next: { slug: "next-post", title: "Next Post" },
+    };
+
+    render(<PostNavigationComponent navigation={navigation} showTitles />);
+
+    expect(screen.getByText("Previous Post")).toBeInTheDocument();
+    expect(screen.getByText("Next Post")).toBeInTheDocument();
+  });
+
+  it("should show only arrows when not asked for titles", () => {
+    const navigation: PostNavigation = {
+      previous: { slug: "previous-post", title: "Previous Post" },
+      next: null,
+    };
+
+    render(<PostNavigationComponent navigation={navigation} />);
+
+    expect(screen.queryByText("Previous Post")).not.toBeInTheDocument();
+  });
 });

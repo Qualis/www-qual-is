@@ -2,6 +2,7 @@ import { Post, PostSummary } from "@/interfaces/post";
 import markdownToHtml from "./markdownToHtml";
 import { getPostCover } from "./postCover";
 import { getMinutesLeft, getPostSections } from "./readingProgress";
+import { TOPICS } from "./topics";
 
 function buildImageUrls(topic: string) {
   const categoryImageUrl = `/assets/blog/categories/${topic}.png`;
@@ -52,8 +53,7 @@ export function sortPostsByDate(posts: Post[]): Post[] {
 
 export function filterExistingTopics(posts: Post[]): string[] {
   const topicsSet = new Set(posts.map((post) => post.topic));
-  const topicOrder = ["engineer", "lead", "manage", "think"];
-  return topicOrder.filter((topic) => topicsSet.has(topic));
+  return TOPICS.map(({ slug }) => slug).filter((slug) => topicsSet.has(slug));
 }
 
 export async function summarizePost({

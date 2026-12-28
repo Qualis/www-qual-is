@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { PostNavigationLink } from "@/interfaces/postNavigation";
+import { findTopic } from "@/lib/topics";
 
 type Props = {
   posts: PostNavigationLink[];
+  topic: string;
 };
 
-export function RelatedPosts({ posts }: Props) {
-  if (posts.length === 0) {
+export function RelatedPosts({ posts, topic }: Props) {
+  const topicPage = findTopic(topic);
+
+  if (posts.length === 0 && !topicPage) {
     return null;
   }
 
@@ -29,6 +33,16 @@ export function RelatedPosts({ posts }: Props) {
             </Link>
           </li>
         ))}
+        {topicPage && (
+          <li>
+            <Link
+              href={`/blog/${topicPage.slug}`}
+              className="text-lg font-semibold leading-relaxed text-primary underline underline-offset-4 dark:text-primary-dark"
+            >
+              All posts in {topicPage.heading}
+            </Link>
+          </li>
+        )}
       </ul>
     </nav>
   );

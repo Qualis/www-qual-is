@@ -6,6 +6,8 @@ vi.mock("@/app/lib/api", () => ({
     { slug: "newest-post", date: "2026-01-15" },
     { slug: "older-post", date: "2026-01-10" },
   ]),
+  getAllTopics: vi.fn(() => ["lead"]),
+  getPostsByTopic: vi.fn(() => [{ slug: "older-post", date: "2026-01-10" }]),
 }));
 
 const findEntry = (url: string) => sitemap().find((entry) => entry.url === url);
@@ -34,5 +36,11 @@ describe("sitemap", () => {
       "https://www.qual.is/posts/newest-post",
       "https://www.qual.is/posts/older-post",
     ]);
+  });
+
+  it("should date each topic page by its own most recent post", () => {
+    expect(findEntry("https://www.qual.is/blog/lead")?.lastModified).toEqual(
+      new Date("2026-01-10")
+    );
   });
 });
