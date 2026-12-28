@@ -53,7 +53,7 @@ This template provides a structured approach to organisational design, combining
 ### Planning & Execution
 
 - **Task Management Frameworks**:
-  - **[RACI Model](https://racichart.org/the-raci-model/)** - A responsibility assignment matrix that clarifies who is Responsible, Accountable, Consulted, and Informed for each task or project.
+  - **[RACI Model](https://en.wikipedia.org/wiki/Responsibility_assignment_matrix)** - A responsibility assignment matrix that clarifies who is Responsible, Accountable, Consulted, and Informed for each task or project.
   - **Decision & Risk Mitigation Strategies** - Guidelines for handling decisions effectively, avoiding blind spots, and ensuring cross-functional alignment.
 - **Outdated Design Management**:
   - **Deliberate Outdated Design Register** - A structured approach to tracking intentional outdated design.
