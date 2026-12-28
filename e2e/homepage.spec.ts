@@ -71,6 +71,12 @@ function getControls(page: Page) {
   return page.locator("#services li :is(button, input):visible");
 }
 
+function getTabKey(browserName: string) {
+  const tabReachesOnlyTextFields =
+    browserName === "webkit" && process.platform === "darwin";
+  return tabReachesOnlyTextFields ? "Alt+Tab" : "Tab";
+}
+
 function getClosingReachOut(page: Page) {
   return page.locator("[data-umami-event-location='Services']");
 }
@@ -469,14 +475,15 @@ test.describe("Homepage", () => {
 
     test("should outline a card reached by keyboard on a phone", async ({
       page,
+      browserName,
     }) => {
       await page.setViewportSize(PHONE);
       await page.goto("/");
       const [firstProblem] = problems;
       await getProblem(page, firstProblem?.text as string).focus();
 
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(getTabKey(browserName));
+      await page.keyboard.press(getTabKey(browserName));
 
       await expect(
         page.locator("#services li input:focus-visible + div")
@@ -540,6 +547,7 @@ test.describe("Homepage", () => {
 
     test("should not hide a control reached by keyboard behind the bar", async ({
       page,
+      browserName,
     }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize(PHONE);
@@ -550,7 +558,7 @@ test.describe("Homepage", () => {
       await expect(bar).toBeVisible();
 
       for (const control of (await controls.all()).slice(1)) {
-        await page.keyboard.press("Tab");
+        await page.keyboard.press(getTabKey(browserName));
         await expect(control).toBeFocused();
         await expect
           .poll(async () => {
@@ -564,6 +572,7 @@ test.describe("Homepage", () => {
 
     test("should not hide a control reached backwards by keyboard behind the header", async ({
       page,
+      browserName,
     }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize(LAPTOP);
@@ -572,7 +581,7 @@ test.describe("Homepage", () => {
       await controls.last().focus();
 
       for (const control of (await controls.all()).slice(0, -1).reverse()) {
-        await page.keyboard.press("Shift+Tab");
+        await page.keyboard.press(`Shift+${getTabKey(browserName)}`);
         await expect(control).toBeFocused();
         await expect
           .poll(async () => {
@@ -624,6 +633,7 @@ test.describe("Homepage", () => {
 
     test("should keep the keyboard on the bar when the closing button comes into view", async ({
       page,
+      browserName,
     }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize(LAPTOP);
@@ -632,7 +642,7 @@ test.describe("Homepage", () => {
       const reachOut = getPicksBar(page).getByRole("button");
       await reachOut.scrollIntoViewIfNeeded();
 
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(getTabKey(browserName));
       await getClosingReachOut(page).scrollIntoViewIfNeeded();
       await expect(getClosingReachOut(page)).toBeInViewport();
       await page.waitForTimeout(200);
