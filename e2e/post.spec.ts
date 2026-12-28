@@ -63,6 +63,7 @@ test.describe("Reading a post", () => {
   const POST_WITH_SECTIONS = "/posts/leadership-and-management";
   const POST_WITH_WIDE_IMAGES = "/posts/industrial-revolution-of-software";
   const POST_WITH_BREAKS = "/posts/the-knowledge-that-disappears";
+  const POST_WITH_INLINE_CODE = "/posts/making-better-decisions-with-adr";
   const POST_WITH_SHORT_LAST_SECTIONS = "/posts/my-macos-setup";
 
   function getSectionLinks(page: Page) {
@@ -97,6 +98,21 @@ test.describe("Reading a post", () => {
     });
 
     expect(longestLine).toBeLessThanOrEqual(80);
+  });
+
+  test("should show inline code without backticks", async ({ page }) => {
+    await page.goto(POST_WITH_INLINE_CODE);
+
+    const surroundingContent = await getArticleText(page)
+      .locator(":not(pre) > code")
+      .first()
+      .evaluate((code) =>
+        ["::before", "::after"].map(
+          (pseudoElement) => getComputedStyle(code, pseudoElement).content
+        )
+      );
+
+    expect(surroundingContent.join("")).not.toContain("`");
   });
 
   test("should show pictures wider than the text on a large screen", async ({
