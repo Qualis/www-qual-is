@@ -15,8 +15,6 @@ author:
   picture: "/assets/blog/authors/svo.png"
 ---
 
-## Introduction
-
 Post-Incident Reviews (**PIR**) are essential to understanding the root causes of incidents, ensuring continuous improvement, and preventing recurrence. A well-structured **PIR** enables teams to align on expectations, identify gaps, and develop actionable solutions in a blameless and constructive manner.
 
 ---

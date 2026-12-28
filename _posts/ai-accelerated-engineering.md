@@ -86,7 +86,7 @@ The pattern supports progressive build-out: services start with in-memory reposi
 
 ---
 
-## And More...
+## Research, Productivity, DevOps, and Governance
 
 The repository also includes:
 
