@@ -1,6 +1,8 @@
 import { remark } from "remark";
 import html from "remark-html";
 
+const TEXT_AFTER_BREAK = /<hr>\s*<(\w+)>/g;
+
 function getUniqueId(id: string, usedIds: Set<string>) {
   let uniqueId = id;
   for (let copy = 2; usedIds.has(uniqueId); copy++) {
@@ -8,6 +10,14 @@ function getUniqueId(id: string, usedIds: Set<string>) {
   }
   usedIds.add(uniqueId);
   return uniqueId;
+}
+
+function addPartIds(htmlContent: string, usedIds: Set<string>) {
+  let part = 1;
+  return htmlContent.replace(TEXT_AFTER_BREAK, (_match, tag) => {
+    part += 1;
+    return `<hr>\n<${tag} id="${getUniqueId(`part-${part}`, usedIds)}">`;
+  });
 }
 
 export default async function markdownToHtml(markdown: string) {
@@ -32,6 +42,10 @@ export default async function markdownToHtml(markdown: string) {
       return `<h${level} id="${uniqueId}">${content}</h${level}>`;
     }
   );
+
+  if (!htmlContent.includes("<h2")) {
+    htmlContent = addPartIds(htmlContent, usedIds);
+  }
 
   htmlContent = htmlContent.replace(/<a href="([^"]+)">/g, (_match, href) => {
     if (href.startsWith("#")) {

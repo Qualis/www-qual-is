@@ -4,17 +4,26 @@ export interface PostSection {
   readonly words: number;
 }
 
-type SectionMatch = readonly [
+type HeadingMatch = readonly [
   html: string,
   id: string,
   title: string,
   body: string,
 ];
+type PartMatch = readonly [html: string, id: string, body: string];
 
 export const POST_START_ID = "post-start";
+export const POST_END_ID = "post-end";
 
-const SECTION = /<h2 id="([^"]*)">(.*?)<\/h2>([\s\S]*?)(?=<h2 id="|$)/g;
-const FIRST_HEADING_ONWARDS = /<h2 id="[\s\S]*$/;
+const SECTION_WITH_HEADING =
+  /<h2 id="([^"]*)">(.*?)<\/h2>([\s\S]*?)(?=<h2 id="|$)/g;
+const PART_AFTER_BREAK =
+  /<hr>\s*<\w+ id="([^"]*)">([\s\S]*?)(?=<hr>\s*<\w+ id="|$)/g;
+const END_OF_BLOCK = /<\/(?:p|h\d|li|pre)>/;
+const MINIMUM_NAME_WORDS = 3;
+const MAXIMUM_NAME_WORDS = 6;
+const CLAUSE_END = /[,.:;?!]$/;
+const SHORT_WORD_LETTERS = 3;
 const HTML_TAG = /<[^>]*>/g;
 const HTML_CHARACTER_CODE = /&#x([0-9a-f]+);/gi;
 const WORDS_PER_MINUTE = 230;
@@ -33,18 +42,54 @@ function getPlainText(html: string) {
     );
 }
 
-function parseSection(match: RegExpExecArray): PostSection {
-  const [, id, title, body] = match as unknown as SectionMatch;
+function getOpeningWords(text: string) {
+  const words = text.split(/\s+/);
+  if (words.length <= MAXIMUM_NAME_WORDS) {
+    return text;
+  }
+  const opening = words.slice(0, MAXIMUM_NAME_WORDS);
+  const clauseEnd = opening.findIndex(
+    (word, index) => index + 1 >= MINIMUM_NAME_WORDS && CLAUSE_END.test(word)
+  );
+  const lastLongWord = opening.findLastIndex(
+    ({ length }) => length > SHORT_WORD_LETTERS
+  );
+  const nameLength = clauseEnd + 1 || lastLongWord + 1 || opening.length;
+  const name = opening.slice(0, nameLength).join(" ").replace(CLAUSE_END, "");
+  return `${name}…`;
+}
+
+function parseSectionWithHeading(match: RegExpExecArray) {
+  const [, id, title, body] = match as unknown as HeadingMatch;
   return { id, title: getPlainText(title), words: countWords(body) };
 }
 
+function parsePartAfterBreak(match: RegExpExecArray) {
+  const [, id, body] = match as unknown as PartMatch;
+  const firstText = body
+    .split(END_OF_BLOCK)
+    .map((block) => getPlainText(block).trim())
+    .find(Boolean);
+  return {
+    id,
+    title: getOpeningWords(firstText ?? ""),
+    words: countWords(body),
+  };
+}
+
 export function getPostSections(html: string): PostSection[] {
-  const sections = Array.from(html.matchAll(SECTION), parseSection);
+  const headings = [...html.matchAll(SECTION_WITH_HEADING)];
+  const breaks = [...html.matchAll(PART_AFTER_BREAK)];
+  const [first] = headings.length > 0 ? headings : breaks;
   const start = {
     id: POST_START_ID,
     title: "Start",
-    words: countWords(html.replace(FIRST_HEADING_ONWARDS, "")),
+    words: countWords(html.slice(0, first?.index)),
   };
+  const sections =
+    headings.length > 0
+      ? headings.map(parseSectionWithHeading)
+      : breaks.map(parsePartAfterBreak).filter(({ words }) => words > 0);
   return start.words > 0 || sections.length === 0
     ? [start, ...sections]
     : sections;

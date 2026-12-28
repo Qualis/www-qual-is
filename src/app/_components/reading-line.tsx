@@ -8,6 +8,7 @@ import {
   getReadingPosition,
   getSectionFill,
   getSectionStops,
+  POST_END_ID,
   POST_START_ID,
   type PostSection,
 } from "@/lib/readingProgress";
@@ -26,13 +27,22 @@ interface Reading {
   readonly isTooLateToReachTop: readonly boolean[];
 }
 
-function measureReading(post: HTMLElement, sectionCount: number): Reading {
+const END: PostSection = { id: POST_END_ID, title: "End", words: 0 };
+
+function getSectionStart(id: string) {
+  return document.getElementById(id) as HTMLElement;
+}
+
+function measureReading(
+  post: HTMLElement,
+  sections: readonly PostSection[]
+): Reading {
   const topOffset =
     parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) ||
     0;
-  const distances = [post, ...post.querySelectorAll("h2[id]")]
-    .slice(-sectionCount)
-    .map((heading) => heading.getBoundingClientRect().top - topOffset);
+  const distances = sections.map(
+    ({ id }) => getSectionStart(id).getBoundingClientRect().top - topOffset
+  );
   const endDistance =
     post.getBoundingClientRect().bottom - document.documentElement.clientHeight;
   const stops = getSectionStops(distances, endDistance);
@@ -45,7 +55,7 @@ function measureReading(post: HTMLElement, sectionCount: number): Reading {
 }
 
 function goToSection(id: string) {
-  const target = document.getElementById(id) as HTMLElement;
+  const target = getSectionStart(id);
   const { matches: isReducedMotionPreferred } = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   );
@@ -76,7 +86,7 @@ export function ReadingLine({ sections, children }: Props) {
       let lastPosition = 0;
 
       function updateReading() {
-        const reading = measureReading(post, sections.length);
+        const reading = measureReading(post, sections);
         const previousPosition = lastPosition;
         lastPosition = reading.position;
         setReading(reading);
@@ -102,7 +112,7 @@ export function ReadingLine({ sections, children }: Props) {
   );
 
   const isFinished = position === sections.length;
-  const lastReachedIndex = Math.min(Math.floor(position), sections.length - 1);
+  const lastReachedIndex = Math.floor(position);
   const currentIndex =
     pickedIndex !== NOTHING_PICKED && isTooLateToReachTop.at(pickedIndex)
       ? Math.min(pickedIndex, lastReachedIndex)
@@ -115,7 +125,7 @@ export function ReadingLine({ sections, children }: Props) {
         className="not-prose sticky top-16 z-40 -mx-5 flex flex-col gap-1 border-b border-primary/10 bg-accent-1/95 px-5 py-2 text-sm backdrop-blur-sm dark:bg-accent-3/95 max-lg:[@media(max-height:480px)]:static lg:top-24 lg:-mx-2 lg:h-[min(36rem,calc(100vh-8rem))] lg:gap-4 lg:self-start lg:overflow-y-auto lg:border-0 lg:px-2 lg:py-0 lg:backdrop-blur-none print:hidden"
       >
         <p className="flex gap-2 lg:pl-1">
-          <span className="truncate font-medium text-primary dark:text-primary-dark lg:hidden">
+          <span className="truncate font-medium text-primary dark:text-primary-dark empty:hidden lg:hidden">
             {sections.at(currentIndex)?.title}
           </span>
           <span className="shrink-0">
@@ -124,8 +134,8 @@ export function ReadingLine({ sections, children }: Props) {
               : `${getMinutesLeft(sections, position)} min left`}
           </span>
         </p>
-        <ol className="flex pr-3 lg:flex-1 lg:flex-col lg:pb-3 lg:pr-0">
-          {sections.map(({ id, title, words }, index) => (
+        <ol className="-mx-[5px] flex lg:mx-0 lg:flex-1 lg:flex-col">
+          {[...sections, END].map(({ id, title, words }, index) => (
             <li
               key={id}
               ref={index === currentIndex ? keepInViewOfList : undefined}
@@ -137,9 +147,11 @@ export function ReadingLine({ sections, children }: Props) {
                 } as SectionStyle
               }
             >
-              <span className="absolute left-3 right-[-0.75rem] top-[0.6875rem] h-0.5 bg-primary/20 dark:bg-primary-dark/30 lg:bottom-[-0.75rem] lg:left-[0.6875rem] lg:right-auto lg:top-3 lg:h-auto lg:w-0.5">
-                <span className="block h-full w-full origin-left scale-x-[var(--fill)] bg-primary dark:bg-primary-dark lg:origin-top lg:scale-x-100 lg:scale-y-[var(--fill)] forced-colors:bg-[color:CanvasText]" />
-              </span>
+              {id !== END.id && (
+                <span className="absolute left-3 right-[-0.75rem] top-[0.6875rem] h-0.5 bg-primary/20 dark:bg-primary-dark/30 lg:bottom-[-0.75rem] lg:left-[0.6875rem] lg:right-auto lg:top-3 lg:h-auto lg:w-0.5">
+                  <span className="block h-full w-full origin-left scale-x-[var(--fill)] bg-primary dark:bg-primary-dark lg:origin-top lg:scale-x-100 lg:scale-y-[var(--fill)] forced-colors:bg-[color:CanvasText]" />
+                </span>
+              )}
               <Link
                 href={`#${id}`}
                 prefetch={false}
@@ -186,6 +198,7 @@ export function ReadingLine({ sections, children }: Props) {
         className="post-text mx-auto w-full min-w-0 max-w-[60rem] focus:outline-none"
       >
         {children}
+        <div id={POST_END_ID} className="focus:outline-none" />
       </div>
     </div>
   );
