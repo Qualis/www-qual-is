@@ -130,6 +130,17 @@ function getLatestCovers(page: Page) {
     .filter({ has: page.getByRole("heading", { level: 3 }) });
 }
 
+function getWidthAddedByLongWord(page: Page) {
+  return getLatestCovers(page)
+    .first()
+    .evaluate((cover) => {
+      const { width } = cover.getBoundingClientRect();
+      const title = cover.querySelector("h3") as HTMLElement;
+      title.textContent = "Geschwindigkeitsbegrenzungsverordnung";
+      return cover.getBoundingClientRect().width - width;
+    });
+}
+
 test.describe("Homepage", () => {
   test("should load homepage with hero section", async ({ page }) => {
     await page.goto("/");
@@ -233,6 +244,42 @@ test.describe("Homepage", () => {
     );
 
     expect(spilledHeights).toEqual([0, 0, 0]);
+  });
+
+  test("should keep the latest posts apart when they are side by side", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto("/");
+
+    const overlaps = await getLatestCovers(page).evaluateAll((covers) => {
+      const boxes = covers.map((cover) => cover.getBoundingClientRect());
+      return boxes
+        .slice(1)
+        .map(({ left }, index) =>
+          Math.max(0, (boxes.at(index) as DOMRect).right - left)
+        );
+    });
+
+    expect(overlaps).toEqual([0, 0]);
+  });
+
+  test("should not let a long word widen the latest posts when they are side by side", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto("/");
+
+    expect(await getWidthAddedByLongWord(page)).toBe(0);
+  });
+
+  test("should not let a long word widen the latest posts on a small phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize(SMALL_PHONE);
+    await page.goto("/");
+
+    expect(await getWidthAddedByLongWord(page)).toBe(0);
   });
 
   test("should finish the hero intro within five seconds", async ({ page }) => {
