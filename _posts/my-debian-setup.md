@@ -58,7 +58,7 @@ Here's what these roles do:
 
 **NOTE:** This is not best practice as roles should be singularly purposed. I have gone this route to limit the number of roles and make it easier to maintain the setup.
 
-## Customizing Your Setup
+## Customizing and Testing Your Setup
 
 1. **Fork the Repository** - Clone your own version and modify as needed.
 2. **Modify playbook.yml** - Add or remove roles to fit your setup.
@@ -69,9 +69,7 @@ Here's what these roles do:
    ./prepare.sh && ./build.sh
    ```
 
-## Testing Your Setup
-
-- Utilize [GitHub Workflow](https://github.com/svo/my-debian-setup/blob/main/.github/workflows/main.yml)
+5. **Test Your Setup** - Utilize [GitHub Workflow](https://github.com/svo/my-debian-setup/blob/main/.github/workflows/main.yml)
 
 ## Conclusion
 

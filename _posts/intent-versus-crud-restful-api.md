@@ -29,29 +29,29 @@ While it may not always be logical to support all **HTTP** methods for an intent
 
 ---
 
-# Example API Structure
+## Example API Structure
 
-## Resource
+### Resource
 
 ```
 /split-bill
 ```
 
-## Method
+### Method
 
 ```
 POST
 ```
 
-## Request
+### Request
 
-### Headers
+#### Headers
 
 ```
 Content-Type: application/json
 ```
 
-### Body
+#### Body
 
 ```json
 {
@@ -61,15 +61,15 @@ Content-Type: application/json
 }
 ```
 
-## Response
+### Response
 
-### Status Code
+#### Status Code
 
 ```
 201 Created
 ```
 
-### Headers
+#### Headers
 
 ```
 Location: /split-bill/E26CC223-E96C-4B24-9AC4-727AE0FE1C94
