@@ -2,7 +2,7 @@
 title: "Fractional or Full-Time CTO: What Each Costs and When It Fits"
 excerpt: "A fractional CTO usually costs less per month than a full-time one, but more per day. That difference tells you when to choose each."
 searchTitle: "Fractional vs Full-Time CTO: Cost and Fit"
-searchDescription: "What a fractional CTO costs next to a full-time CTO in Australia and the US, when each one fits, and the questions to ask before you sign."
+searchDescription: "What a fractional CTO does, what one costs next to a full-time CTO in Australia and the US, when each fits, and what to ask before you sign."
 inBrief: "In Australia, a fractional CTO typically costs A$6,000 to A$25,000 a month, against roughly A$21,500 to A$27,100 for a full-time CTO's salary and super. In the US the ranges are US$9,000 to US$22,000 and about US$20,400 to US$22,100. Fractional fits when you need senior judgment for a few days a week. Once you are paying near the top of the fractional range, it is time to hire."
 topic: "lead"
 related:
@@ -10,12 +10,24 @@ related:
   - the-fork-in-the-org-chart
   - making-better-decisions-with-adr
 date: "2026-12-28"
+lastModified: "2026-12-29"
 author:
   name: SVO
   picture: "/assets/blog/authors/svo.png"
 ---
 
-If you run a growing company, at some point you will need someone senior to own technology. The question is how much of that person you need. I work as a fractional CTO, so I have an interest in the answer. That is why this post shows its working, and includes the cases where you shouldn't hire someone like me.
+If you run a growing company, at some point you will need someone senior to own technology. The question is how much of that person you need. This post compares a fractional CTO with a full-time one on cost and fit, shows where the numbers come from, and covers the cases where you need neither.
+
+## What a Fractional CTO Does
+
+A fractional CTO is a Chief Technology Officer who works part-time, usually for several companies at once. The responsibilities are much the same as in the full-time role:
+
+- **Direction.** Deciding what to build, what to buy, and which problems to fix first.
+- **Trade-offs.** Weighing cost, speed, and risk, and owning the decision.
+- **People.** Setting the standard for hiring, and supporting the engineers who lead the work.
+- **Communication.** Explaining technology to the leadership team, the board, and investors in terms they can act on.
+
+The difference is time. With one to three days a week, a fractional CTO concentrates on the decisions that matter most, and a lead within the team usually handles the day-to-day work.
 
 ## What Each One Costs
 
@@ -77,7 +89,7 @@ So the saving doesn't come from a cheaper person. It comes from buying fewer day
 - **You have a big decision ahead.** A rebuild, a platform choice, a funding round, or an acquisition needs experienced judgment for months, not years.
 - **You know you need a full-time CTO but can't describe the job yet.** A fractional CTO can keep things moving, work out what the role needs, and help you hire for it.
 
-I see the most value in companies of roughly 10 to 100 people.
+The role tends to suit companies of roughly 10 to 100 people.
 
 ## When to Hire Full-Time
 
@@ -92,7 +104,7 @@ Sometimes the gap isn't a CTO. If you have a clear plan and need it built, hire 
 
 ## Questions to Ask Before You Sign
 
-Ask any fractional CTO these, including me:
+Ask any fractional CTO these questions:
 
 1. How many clients do you have, and which days are mine?
 2. What happens when something breaks on a day you aren't working for us?
@@ -101,7 +113,7 @@ Ask any fractional CTO these, including me:
 5. What will be left behind when you go? [Written decisions](/posts/making-better-decisions-with-adr), [incident reviews](/posts/running-a-successful-pir), and a team that runs without them are good answers.
 6. How do we end this, and how much notice does each side give?
 
-The third question matters most. Someone who can't describe the first month is selling time rather than an outcome. I have written up [what the first 90 days should look like](/posts/fractional-cto-first-90-days).
+The third question matters most. Someone who can't describe the first month is selling time rather than an outcome. For what a good answer covers, see [what a fractional CTO's first 90 days should look like](/posts/fractional-cto-first-90-days).
 
 ## How to Decide
 

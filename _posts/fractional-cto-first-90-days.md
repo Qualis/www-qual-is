@@ -15,11 +15,11 @@ author:
   picture: "/assets/blog/authors/svo.png"
 ---
 
-Ninety days sounds like plenty of time. If your new CTO works two days a week, it is about 26 working days. A full-time CTO gets about 65.
+A fractional CTO [does a CTO's job part-time](/posts/fractional-or-full-time-cto#what-a-fractional-cto-does), usually for several companies at once. That limits what the first 90 days can hold. At two days a week, 90 days is about 26 working days. A full-time CTO gets about 65.
 
 The usual 90-day plan was written for someone who is there every day. This one is for 26 days. It covers what you should have at each stage, and what you need to do to get it.
 
-It also answers a question from [my post on fractional and full-time CTOs](/posts/fractional-or-full-time-cto). There I suggested asking any fractional CTO, including me, what you will be able to see after the first 30 days.
+It also answers one of the [questions to ask before you sign](/posts/fractional-or-full-time-cto#questions-to-ask-before-you-sign): what will you be able to see after the first 30 days?
 
 ## The Plan in 26 Days
 
