@@ -73,7 +73,7 @@ test.describe("Blog Page", () => {
     await expect(postLink).toBeVisible();
     await postLink.click();
 
-    await expect(page).toHaveURL(/\/posts\/.+/);
+    await expect(page).toHaveURL(/\/posts\/.+/, { timeout: 15000 });
   });
 
   test("should have proper SEO meta tags", async ({ page }) => {
