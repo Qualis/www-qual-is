@@ -9,14 +9,14 @@ const DESCRIPTION =
   "Insights on technical architecture, leadership strategies, process improvement, and hands-on software engineering practices. Complete with working code and real-world examples from scaling engineering teams.";
 
 export const metadata: Metadata = {
-  title: "Engineering Blog | Sean Van Osselaer",
+  title: "Engineering Blog | Sean Van Osselaer (SVO)",
   description: DESCRIPTION,
   keywords:
     "Engineering blog, technical architecture, leadership strategies, software engineering, team scaling, process improvement, Sean Van Osselaer, SVO",
   openGraph: {
     ...SITE_OPEN_GRAPH,
     images: [HOME_OG_IMAGE_URL],
-    title: "Engineering Blog | Sean Van Osselaer",
+    title: "Engineering Blog | Sean Van Osselaer (SVO)",
     description: DESCRIPTION,
     url: "https://www.qual.is/blog",
     type: "website",

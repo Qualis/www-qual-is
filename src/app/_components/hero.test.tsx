@@ -46,7 +46,7 @@ describe("Hero", () => {
     render(<Hero />);
 
     expect(
-      screen.getByText(/^I'm Sean Van Osselaer, a fractional CTO\./)
+      screen.getByText(/^I'm Sean Van Osselaer \(SVO\), a fractional CTO\./)
     ).toBeInTheDocument();
   });
 

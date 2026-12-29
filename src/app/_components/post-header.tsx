@@ -21,7 +21,7 @@ function Byline({ authorName }: { authorName: string }) {
       By{" "}
       {siteAuthor ? (
         <Link href="/about" rel="author">
-          {siteAuthor.name}
+          {siteAuthor.nameWithInitials}
         </Link>
       ) : (
         authorName

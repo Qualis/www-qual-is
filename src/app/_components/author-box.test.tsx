@@ -10,7 +10,7 @@ describe("AuthorBox", () => {
 
     expect(
       screen.getByRole("complementary", { name: "About the author" })
-    ).toHaveTextContent(/^Sean Van Osselaer/);
+    ).toHaveTextContent(/^Sean Van Osselaer \(SVO\)/);
   });
 
   it("should say what the site author does", () => {
@@ -23,7 +23,7 @@ describe("AuthorBox", () => {
     render(<AuthorBox author={siteAuthor} />);
 
     expect(
-      screen.getByRole("link", { name: "Sean Van Osselaer" })
+      screen.getByRole("link", { name: "Sean Van Osselaer (SVO)" })
     ).toHaveAttribute("href", "/about");
   });
 

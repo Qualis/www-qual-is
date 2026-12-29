@@ -1,6 +1,7 @@
 export const SITE_AUTHOR = {
   name: "Sean Van Osselaer",
   initials: "SVO",
+  nameWithInitials: "Sean Van Osselaer (SVO)",
   url: "https://www.qual.is/about",
   bio: "Fractional CTO specializing in AI-driven development, scalable architecture, and building high-performing engineering teams.",
 };

@@ -2,10 +2,10 @@ import Image from "next/image";
 
 const LINES = [
   "Sean Van Osselaer",
-  "is a fractional CTO",
-  "connecting the dots",
-  "between code, people",
-  "and strategy",
+  "(SVO) is a fractional",
+  "CTO connecting the",
+  "dots between code,",
+  "people and strategy",
 ];
 
 export function Statement() {
