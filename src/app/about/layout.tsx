@@ -7,13 +7,13 @@ import { faqs } from "./faqs";
 export const metadata: Metadata = {
   title: "About Sean Van Osselaer (SVO) | Fractional CTO",
   description:
-    "Fractional CTO specializing in AI-driven development, scalable architecture, and building high-performing engineering teams.",
+    "Fractional CTO based in Australia, specializing in AI-driven development, scalable architecture, and building high-performing engineering teams.",
   openGraph: {
     ...SITE_OPEN_GRAPH,
     images: [HOME_OG_IMAGE_URL],
     title: "About Sean Van Osselaer (SVO) | Fractional CTO | qual.is",
     description:
-      "Fractional CTO specializing in AI-driven development, scalable architecture, and building high-performing engineering teams.",
+      "Fractional CTO based in Australia, specializing in AI-driven development, scalable architecture, and building high-performing engineering teams.",
     url: "https://www.qual.is/about",
     type: "website",
   },

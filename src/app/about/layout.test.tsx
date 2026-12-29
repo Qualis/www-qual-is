@@ -30,7 +30,7 @@ describe("AboutLayout", () => {
 
   it("should export metadata with the correct description", () => {
     expect(metadata.description).toBe(
-      "Fractional CTO specializing in AI-driven development, scalable architecture, and building high-performing engineering teams."
+      "Fractional CTO based in Australia, specializing in AI-driven development, scalable architecture, and building high-performing engineering teams."
     );
   });
 

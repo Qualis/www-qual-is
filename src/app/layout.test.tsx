@@ -10,7 +10,12 @@ vi.mock("@/app/_components/modal/contact-modal", () => ({
   ContactModal: () => null,
 }));
 
-type StructuredDataNode = { "@type": string; name: string };
+type StructuredDataNode = {
+  "@type": string;
+  name: string;
+  description: string;
+  areaServed?: unknown;
+};
 
 const renderStructuredData = (): StructuredDataNode[] => {
   const html = renderToStaticMarkup(<RootLayout>Page content</RootLayout>);
@@ -31,7 +36,20 @@ describe("RootLayout metadata", () => {
 
   it("should keep the full title for the homepage", () => {
     expect(metadata.title).toMatchObject({
-      default: "Engineering Leadership & Fractional CTO | SVO | qual.is",
+      default: "Fractional CTO in Australia | SVO | qual.is",
+    });
+  });
+
+  it("should say in search results that companies in Australia come first", () => {
+    expect(metadata.description).toMatch(
+      /^Fractional CTO based in Australia\. .* companies here and overseas /
+    );
+  });
+
+  it("should share the homepage with the title and description of the search results", () => {
+    expect(metadata.openGraph).toMatchObject({
+      title: "Fractional CTO in Australia | SVO | qual.is",
+      description: metadata.description,
     });
   });
 
@@ -53,6 +71,19 @@ describe("RootLayout structured data", () => {
     const types = renderStructuredData().map((node) => node["@type"]);
 
     expect(types).toEqual(["WebSite", "Person", "ProfessionalService"]);
+  });
+});
+
+describe("RootLayout service area", () => {
+  it("should name Australia first and leave the rest of the world open", () => {
+    const service = renderStructuredData().find(
+      (node) => node["@type"] === "ProfessionalService"
+    );
+
+    expect(service?.areaServed).toEqual([
+      { "@type": "Country", name: "Australia" },
+      "Global",
+    ]);
   });
 });
 

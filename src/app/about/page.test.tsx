@@ -100,4 +100,14 @@ describe("AboutPage", () => {
       screen.getByRole("region", { name: "Technical Expertise" })
     ).not.toHaveTextContent("...");
   });
+
+  it("should say that the work is in Australia and overseas", () => {
+    render(<AboutPage />);
+
+    expect(
+      screen.getByText(
+        /fractional CTO based in Australia, I provide companies here and overseas/
+      )
+    ).toBeInTheDocument();
+  });
 });

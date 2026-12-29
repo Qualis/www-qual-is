@@ -10,12 +10,16 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
 
+const HOME_TITLE = "Fractional CTO in Australia | SVO | qual.is";
+const HOME_DESCRIPTION =
+  "Fractional CTO based in Australia. I help growing companies here and overseas scale their engineering, deliver faster and build high-performing teams.";
+
 export const metadata: Metadata = {
   title: {
-    default: "Engineering Leadership & Fractional CTO | SVO | qual.is",
+    default: HOME_TITLE,
     template: "%s | qual.is",
   },
-  description: `Fractional CTO and engineering leadership specialist. AI-driven development, scalable architecture for growing companies.`,
+  description: HOME_DESCRIPTION,
   metadataBase: new URL("https://www.qual.is"),
   keywords: `Sean Van Osselaer, SVO, fractional CTO, engineering leadership, technical strategy, fractional CTO Australia`,
   authors: [{ name: "Sean Van Osselaer", url: "https://www.qual.is" }],
@@ -23,9 +27,8 @@ export const metadata: Metadata = {
   publisher: "Sean Van Osselaer",
   openGraph: {
     ...SITE_OPEN_GRAPH,
-    title: "Engineering Leadership & Fractional CTO | SVO | qual.is",
-    description:
-      "Fractional CTO and engineering leadership specialist. AI-driven development, scalable architecture for growing companies.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     url: "https://www.qual.is",
     images: [HOME_OG_IMAGE_URL],
     type: "website",
@@ -102,8 +105,7 @@ export default function RootLayout({
                 "@id": "https://www.qual.is/#website",
                 name: "qual.is",
                 url: "https://www.qual.is",
-                description:
-                  "Fractional CTO and engineering leadership specialist. AI-driven development, scalable architecture for growing companies.",
+                description: HOME_DESCRIPTION,
                 author: { "@id": "https://www.qual.is/about" },
               },
               {
@@ -130,7 +132,10 @@ export default function RootLayout({
                 serviceType: "Fractional CTO Services",
                 description:
                   "Engineering leadership, AI-driven development strategy, software architecture, team scaling, and technical strategy consulting.",
-                areaServed: "Global",
+                areaServed: [
+                  { "@type": "Country", name: "Australia" },
+                  "Global",
+                ],
                 url: "https://www.qual.is/about",
               },
             ],
