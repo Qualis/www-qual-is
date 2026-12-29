@@ -44,6 +44,14 @@ function getSkyColor(page: Page, point: { x: number; y: number }) {
     }, point);
 }
 
+function getHoverColors(button: Locator) {
+  return button.evaluate((element) => {
+    const { backgroundColor, borderTopColor, color } =
+      getComputedStyle(element);
+    return { backgroundColor, borderTopColor, color };
+  });
+}
+
 function getCentre(locator: Locator) {
   return locator.evaluate(
     (element) => {
@@ -350,6 +358,34 @@ test.describe("Homepage", () => {
         .toBe("yellow");
     }).toPass({ timeout: 8000 });
   });
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`should turn every kind of button yellow on hover in ${colorScheme} mode`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto("/");
+      const buttons = [
+        page.locator("[data-umami-event-location='Hero']"),
+        page.getByRole("link", { name: "Services on offer" }),
+        getClosingReachOut(page),
+        page.locator("#services").getByRole("link", { name: "About" }),
+        page.getByRole("link", { name: "All posts" }),
+      ];
+
+      for (const button of buttons) {
+        await button.hover();
+
+        await expect
+          .poll(() => getHoverColors(button))
+          .toEqual({
+            backgroundColor: "rgb(255, 204, 26)",
+            borderTopColor: "rgb(255, 204, 26)",
+            color: "rgb(29, 63, 196)",
+          });
+      }
+    });
+  }
 
   test.describe("on a touch screen", () => {
     test.use({ hasTouch: true });

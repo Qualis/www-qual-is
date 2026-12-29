@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PostSummary } from "@/interfaces/post";
+import { OUTLINED_BUTTON } from "./button-styles";
 import { PostPreview } from "./post-preview";
 
 type Props = {
@@ -27,10 +28,7 @@ export function LatestPosts({ posts }: Props) {
           ))}
         </div>
         <div className="flex flex-col sm:flex-row justify-center">
-          <Link
-            href="/blog"
-            className="border-2 border-primary text-primary dark:text-primary-dark hover:bg-primary hover:text-white font-bold py-4 px-8 text-lg rounded-full transition-all duration-300 text-center"
-          >
+          <Link href="/blog" className={`${OUTLINED_BUTTON} px-8 py-4 text-lg`}>
             All posts
           </Link>
         </div>

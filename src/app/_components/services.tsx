@@ -3,6 +3,7 @@
 import Link from "next/link";
 import React from "react";
 import { challenges } from "./challenges";
+import { FILLED_BUTTON, OUTLINED_BUTTON } from "./button-styles";
 import { ContactModal } from "./modal/contact-modal";
 import { ServicePicker } from "./service-picker";
 
@@ -99,13 +100,13 @@ export function Services() {
                 onClick={openContactModal}
                 data-umami-event="Reach out"
                 data-umami-event-location="Services"
-                className="bg-primary hover:bg-highlight dark:hover:bg-highlight-dark hover:text-accent-3 border-2 border-primary text-white font-bold py-4 px-8 text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 text-center"
+                className={`${FILLED_BUTTON} px-8 py-4 text-lg`}
               >
-                Reach out →
+                Reach out
               </button>
               <Link
                 href="/about"
-                className="border-2 border-primary text-primary dark:text-primary-dark hover:bg-primary hover:text-white font-bold py-4 px-8 text-lg rounded-full transition-all duration-300 text-center"
+                className={`${OUTLINED_BUTTON} px-8 py-4 text-lg`}
               >
                 About
               </Link>
