@@ -720,30 +720,6 @@ test.describe("Homepage", () => {
     ) as (typeof challenges)[number];
     const PROBLEM = serviceProblems[0]?.text as string;
 
-    test("should draw a line to each service that helps", async ({ page }) => {
-      await page.goto("/");
-
-      await getProblem(page, PROBLEM_WITH_TWO_SERVICES).click();
-
-      await expect(getServiceLines(page)).toHaveCount(2);
-    });
-
-    test("should keep the line attached when the window changes size", async ({
-      page,
-    }) => {
-      await page.setViewportSize(LAPTOP);
-      await page.goto("/");
-      await getProblem(page, PROBLEM).click();
-      await page.mouse.move(0, 0);
-      await expect(getServiceLines(page)).toHaveCount(1);
-
-      await page.setViewportSize(PHONE);
-
-      await expect
-        .poll(() => getDistancesFromLineEnds(page, [PROBLEM, SERVICE]))
-        .toEqual([0, 0]);
-    });
-
     for (const [name, size, side, edge] of [
       ["below its problems on a phone", PHONE, "top", "bottom"],
       ["beside its problems on a laptop", LAPTOP, "left", "right"],
@@ -1242,6 +1218,32 @@ test.describe("Homepage", () => {
 
     test.describe("with a mouse", () => {
       test.use({ hasTouch: false, isMobile: false });
+
+      test("should draw a line to each service that helps", async ({
+        page,
+      }) => {
+        await page.goto("/");
+
+        await getProblem(page, PROBLEM_WITH_TWO_SERVICES).click();
+
+        await expect(getServiceLines(page)).toHaveCount(2);
+      });
+
+      test("should keep the line attached when the window changes size", async ({
+        page,
+      }) => {
+        await page.setViewportSize(LAPTOP);
+        await page.goto("/");
+        await getProblem(page, PROBLEM).click();
+        await page.mouse.move(0, 0);
+        await expect(getServiceLines(page)).toHaveCount(1);
+
+        await page.setViewportSize(PHONE);
+
+        await expect
+          .poll(() => getDistancesFromLineEnds(page, [PROBLEM, SERVICE]))
+          .toEqual([0, 0]);
+      });
 
       test("should keep the line attached when a card above it is opened", async ({
         page,
