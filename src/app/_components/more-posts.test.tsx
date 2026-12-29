@@ -25,7 +25,7 @@ describe("MorePosts", () => {
       date: "2024-01-01",
       excerpt: "First excerpt",
       minutes: 3,
-      cover: { dots: [], backgroundDots: [] },
+      cover: [],
       topic: "tech",
     },
     {
@@ -34,7 +34,7 @@ describe("MorePosts", () => {
       date: "2024-01-02",
       excerpt: "Second excerpt",
       minutes: 3,
-      cover: { dots: [], backgroundDots: [] },
+      cover: [],
       topic: "science",
     },
   ];

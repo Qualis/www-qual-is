@@ -10,13 +10,7 @@ describe("LatestPosts", () => {
     date: "2026-01-15",
     excerpt: `About ${title}`,
     minutes: 5,
-    cover: {
-      dots: [
-        [10, 10],
-        [20, 20],
-      ],
-      backgroundDots: [],
-    },
+    cover: [],
     topic: "lead",
   });
   const posts = [
@@ -74,7 +68,8 @@ describe("LatestPosts", () => {
     render(<LatestPosts posts={posts} />);
 
     expect(screen.getByRole("region", { name: "Latest Posts" })).toHaveClass(
-      "[&_.bg-topic-manage]:bg-accent-1"
+      "[&_.bg-topic-manage]:bg-accent-1",
+      "[&_.fill-topic-manage]:fill-accent-1"
     );
   });
 });

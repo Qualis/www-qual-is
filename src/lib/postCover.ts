@@ -1,6 +1,16 @@
-import { CoverDot, PostCover } from "@/interfaces/post";
+import { PostCover } from "@/interfaces/post";
+import { circles, COVER_SIZE } from "./coverShapes";
+import { POST_DRAWINGS } from "./postDrawings";
 
-export const COVER_SIZE = { width: 300, height: 124 };
+export type CoverDot = readonly [x: number, y: number];
+
+interface CoverDots {
+  readonly dots: readonly CoverDot[];
+  readonly backgroundDots: readonly CoverDot[];
+}
+
+const DOT_RADIUS = 4.5;
+const BACKGROUND_DOT_RADIUS = 1.5;
 
 const DOT_AREA = { left: 20, top: 18, width: 260, height: 92 };
 const WORDS_PER_DOT = 300;
@@ -115,7 +125,7 @@ function untangle(dots: readonly CoverDot[]): readonly CoverDot[] {
   return dots;
 }
 
-export function getPostCover(slug: string, words: number): PostCover {
+export function placeDots(slug: string, words: number): CoverDots {
   const random = createRepeatableRandom(slug);
   const dotCount = SHORTEST_POST_DOTS + Math.round(words / WORDS_PER_DOT);
   return {
@@ -125,4 +135,21 @@ export function getPostCover(slug: string, words: number): PostCover {
       roundToTenth(random() * COVER_SIZE.height),
     ]),
   };
+}
+
+function drawDots(dots: readonly CoverDot[], radius: number) {
+  return circles(...dots.map(([x, y]) => [x, y, radius] as const));
+}
+
+export function connectDots({ dots, backgroundDots }: CoverDots): PostCover {
+  return [
+    ["faint", drawDots(backgroundDots, BACKGROUND_DOT_RADIUS)],
+    ["line", `M${dots.map(([x, y]) => `${x} ${y}`).join("L")}`],
+    ["solid", drawDots(dots.slice(0, -1), DOT_RADIUS)],
+    ["accent", drawDots(dots.slice(-1), DOT_RADIUS)],
+  ];
+}
+
+export function getPostCover(slug: string, words: number): PostCover {
+  return POST_DRAWINGS.get(slug) ?? connectDots(placeDots(slug, words));
 }

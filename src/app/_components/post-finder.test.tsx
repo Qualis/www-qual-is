@@ -24,7 +24,7 @@ function createPost(slug: string, details: Partial<PostSummary> = {}) {
     topic: "engineer",
     excerpt: "Summary",
     minutes: 5,
-    cover: { dots: [], backgroundDots: [] },
+    cover: [],
     ...details,
   };
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, act } from "@testing-library/react";
+import { CoverPartKind } from "@/interfaces/post";
 import CoverImageWithTitle from "./cover-image-with-title";
 
 vi.mock("next/link", () => ({
@@ -46,18 +47,23 @@ describe("CoverImageWithTitle", () => {
     slug: "test-post",
     title: "Test Post Title",
     topic: "engineer",
-    cover: {
-      dots: [
-        [20, 30],
-        [80, 60],
-        [140.5, 20],
-      ],
-      backgroundDots: [
-        [5, 6],
-        [7, 8],
-      ],
-    } as const,
-  };
+    cover: [
+      ["shape", "M1 1Z"],
+      ["line", "M20 30L80 60"],
+      ["accent", "M140 20Z"],
+    ],
+  } satisfies React.ComponentProps<typeof CoverImageWithTitle>;
+
+  function renderPart(kind: CoverPartKind, topic = "engineer") {
+    const { container } = render(
+      <CoverImageWithTitle
+        {...defaultProps}
+        topic={topic}
+        cover={[[kind, "M1 2L3 4"]]}
+      />
+    );
+    return container.querySelector("path");
+  }
 
   it("should link to the post", () => {
     render(<CoverImageWithTitle {...defaultProps} />);
@@ -75,37 +81,14 @@ describe("CoverImageWithTitle", () => {
     ).toBeInTheDocument();
   });
 
-  it("should connect the dots in order", () => {
+  it("should draw every part of the cover from back to front", () => {
     const { container } = render(<CoverImageWithTitle {...defaultProps} />);
 
     expect(
-      container.querySelector("path[pathLength='1']")?.getAttribute("d")
-    ).toBe("M20 30L80 60L140.5 20");
-  });
-
-  it("should highlight the last dot", () => {
-    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
-
-    expect(container.querySelector(".stroke-highlight")).toHaveAttribute(
-      "d",
-      "M140.5 20h0"
-    );
-  });
-
-  it("should draw every dot along the line", () => {
-    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
-
-    expect(
-      container.querySelector("path[d='M20 30h0M80 60h0M140.5 20h0']")
-    ).toBeInTheDocument();
-  });
-
-  it("should draw the background dots", () => {
-    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
-
-    expect(
-      container.querySelector("path[d='M5 6h0M7 8h0']")
-    ).toBeInTheDocument();
+      Array.from(container.querySelectorAll("path"), (path) =>
+        path.getAttribute("d")
+      )
+    ).toEqual(["M1 1Z", "M20 30L80 60", "M140 20Z"]);
   });
 
   it("should hide the drawing from screen readers", () => {
@@ -141,20 +124,34 @@ describe("CoverImageWithTitle", () => {
   );
 
   it.each([
-    ["engineer", "stroke-highlight"],
-    ["lead", "stroke-accent-1"],
-    ["manage", "stroke-emphasis"],
-    ["think", "stroke-accent-1"],
+    ["engineer", "highlight"],
+    ["lead", "accent-1"],
+    ["manage", "emphasis"],
+    ["think", "accent-1"],
   ])(
-    "should give the last dot a colour that stands out on the cover for %s",
-    (topic, lastDotColor) => {
-      const { container } = render(
-        <CoverImageWithTitle {...defaultProps} topic={topic} />
-      );
+    "should give the accent a colour that stands out on the cover for %s",
+    (topic, color) => {
+      expect(renderPart("accent", topic)).toHaveClass(`fill-${color}`);
+      expect(renderPart("accentLine", topic)).toHaveClass(`stroke-${color}`);
+    }
+  );
 
-      expect(container.querySelector("path[d='M140.5 20h0']")).toHaveClass(
-        lastDotColor
-      );
+  it.each([
+    ["engineer", "stroke-accent-3"],
+    ["lead", "stroke-accent-3"],
+    ["manage", "stroke-accent-1"],
+    ["think", "stroke-accent-3"],
+  ])(
+    "should give a tick a colour that shows on the accent for %s",
+    (topic, color) => {
+      expect(renderPart("tick", topic)).toHaveClass(color);
+    }
+  );
+
+  it.each(["engineer", "lead", "manage", "think"])(
+    "should fill a shape with the colour of the cover for %s",
+    (topic) => {
+      expect(renderPart("shape", topic)).toHaveClass(`fill-topic-${topic}`);
     }
   );
 
@@ -164,15 +161,14 @@ describe("CoverImageWithTitle", () => {
     expect(screen.getByRole("link")).toHaveClass("bg-primary");
   });
 
-  it("should give the dots round ends so that they show", () => {
-    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
-
-    expect(
-      Array.from(container.querySelectorAll("path[d$='h0']"), (dots) =>
-        dots.getAttribute("stroke-linecap")
-      )
-    ).toEqual(["round", "round", "round"]);
-  });
+  it.each<CoverPartKind>(["shape", "solid", "accent", "dash"])(
+    "should keep still what is not a line: %s",
+    (kind) => {
+      expect(renderPart(kind)).not.toHaveClass(
+        "motion-safe:group-hover:animate-connect-dots"
+      );
+    }
+  );
 
   it.each(["group-hover", "group-focus-visible"])(
     "should redraw the line on %s unless reduced motion is preferred",

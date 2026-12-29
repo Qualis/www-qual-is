@@ -334,11 +334,11 @@ test.describe("Blog Page", () => {
   test("should give every post a cover of its own", async ({ page }) => {
     await page.goto("/blog");
 
-    const lines = await page
-      .locator("a[href^='/posts/'] path[pathLength]")
-      .evaluateAll((paths) => paths.map((path) => path.getAttribute("d")));
+    const drawings = await page
+      .locator("a[href^='/posts/'] svg")
+      .evaluateAll((covers) => covers.map((cover) => cover.innerHTML));
 
-    expect(new Set(lines).size).toBe(
+    expect(new Set(drawings).size).toBe(
       await page.locator("a[href^='/posts/']").count()
     );
   });

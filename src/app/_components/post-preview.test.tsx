@@ -33,7 +33,7 @@ describe("PostPreview", () => {
     slug: "preview-post",
     topic: "science",
     minutes: 7,
-    cover: { dots: [], backgroundDots: [] },
+    cover: [],
   };
 
   it("should render the post title", () => {
