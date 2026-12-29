@@ -694,26 +694,6 @@ test.describe("Homepage", () => {
         .toEqual([0, 0]);
     });
 
-    test("should keep the line attached when a card above it is opened", async ({
-      page,
-    }) => {
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.setViewportSize(PHONE);
-      await page.goto("/");
-      await getProblem(page, PROBLEM).click();
-      await expect(getServiceLines(page)).toHaveCount(1);
-
-      await openCard(page, cardAbove?.title as string);
-      await page.mouse.move(0, 0);
-
-      await expect(
-        page.getByText(cardAbove?.description as string)
-      ).toBeVisible();
-      await expect
-        .poll(() => getDistancesFromLineEnds(page, [PROBLEM, SERVICE]))
-        .toEqual([0, 0]);
-    });
-
     for (const [name, size, side, edge] of [
       ["below its problems on a phone", PHONE, "top", "bottom"],
       ["beside its problems on a laptop", LAPTOP, "left", "right"],
@@ -740,24 +720,6 @@ test.describe("Homepage", () => {
         expect(gaps.filter((gap) => gap > 0)).toHaveLength(challenges.length);
       });
     }
-
-    test("should show the path and the answer only while the mouse is on a problem", async ({
-      page,
-    }) => {
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.setViewportSize(LAPTOP);
-      await page.goto("/");
-      const answer = page.getByText(serviceAnswer);
-      await expect(answer).toHaveCSS("opacity", "0");
-
-      await getProblem(page, PROBLEM).hover();
-      await expect(getServiceLines(page)).toHaveCount(1);
-      await expect(answer).toHaveCSS("opacity", "1");
-
-      await page.getByRole("heading", { name: "sounds familiar" }).hover();
-      await expect(getServiceLines(page)).toHaveCount(0);
-      await expect(answer).toHaveCSS("opacity", "0");
-    });
 
     test("should show the path and the answer of a problem reached by keyboard", async ({
       page,
@@ -1226,6 +1188,74 @@ test.describe("Homepage", () => {
             (services) => services.getAnimations({ subtree: true }).length
           )
       ).toBe(0);
+    });
+
+    test.describe("with a mouse", () => {
+      test.use({ hasTouch: false, isMobile: false });
+
+      test("should keep the line attached when a card above it is opened", async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.setViewportSize(PHONE);
+        await page.goto("/");
+        await getProblem(page, PROBLEM).click();
+        await expect(getServiceLines(page)).toHaveCount(1);
+
+        await openCard(page, cardAbove?.title as string);
+        await page.mouse.move(0, 0);
+
+        await expect(
+          page.getByText(cardAbove?.description as string)
+        ).toBeVisible();
+        await expect
+          .poll(() => getDistancesFromLineEnds(page, [PROBLEM, SERVICE]))
+          .toEqual([0, 0]);
+      });
+
+      test("should show the path and the answer only while the mouse is on a problem", async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.setViewportSize(LAPTOP);
+        await page.goto("/");
+        const answer = page.getByText(serviceAnswer);
+        await expect(answer).toHaveCSS("opacity", "0");
+
+        await getProblem(page, PROBLEM).hover();
+        await expect(getServiceLines(page)).toHaveCount(1);
+        await expect(answer).toHaveCSS("opacity", "1");
+
+        await page.getByRole("heading", { name: "sounds familiar" }).hover();
+        await expect(getServiceLines(page)).toHaveCount(0);
+        await expect(answer).toHaveCSS("opacity", "0");
+      });
+    });
+
+    test.describe("on a touch screen", () => {
+      test.use({ hasTouch: true });
+
+      test("should highlight the problem in the middle of a phone while the visitor scrolls", async ({
+        page,
+      }) => {
+        await page.setViewportSize(PHONE);
+        await page.goto("/");
+        const problem = getProblem(page, PROBLEM);
+
+        await problem.evaluate((button) =>
+          window.scrollBy({
+            top:
+              button.getBoundingClientRect().top - window.innerHeight / 2 + 10,
+            behavior: "instant",
+          })
+        );
+
+        await expect(problem).toHaveCSS(
+          "background-color",
+          "rgb(255, 204, 26)"
+        );
+        await expect(problem).toHaveAttribute("aria-pressed", "false");
+      });
     });
 
     test("should fit a small phone without scrolling sideways", async ({

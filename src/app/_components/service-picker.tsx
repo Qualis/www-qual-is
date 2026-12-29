@@ -27,6 +27,7 @@ const EXAMPLE = challenges
   .flatMap(({ problems }) => problems.map(({ text }) => text))
   .slice(0, 1);
 const EXAMPLE_MILLISECONDS = 2800;
+const TOUCH_SCREEN = "(hover: none), (pointer: coarse)";
 const COLUMNS =
   "roomy:grid roomy:grid-cols-[minmax(0,5fr)_minmax(5rem,2.4fr)_minmax(0,8fr)]";
 const TINT =
@@ -80,6 +81,15 @@ function centreRestingTitles(picker: HTMLElement) {
         `${answer.offsetHeight / 2}px`
       )
     );
+}
+
+function findProblemInMiddle(list: HTMLElement) {
+  const middle = window.innerHeight / 2;
+  const isPassed = list.getBoundingClientRect().bottom < middle;
+  const reached = Array.from(
+    list.querySelectorAll<HTMLElement>("[aria-pressed]")
+  ).filter((problem) => problem.getBoundingClientRect().top <= middle);
+  return isPassed ? null : (reached.at(-1)?.textContent ?? null);
 }
 
 export function getMessageCount(count: number) {
@@ -140,7 +150,7 @@ function Lines({ connections, dots }: LinesProps) {
 interface ProblemButtonProps {
   readonly text: string;
   readonly isPicked: boolean;
-  readonly isLookedAt: boolean;
+  readonly isHighlighted: boolean;
   readonly isDimmed: boolean;
   readonly onLook: (problems: readonly string[]) => void;
   readonly onPick: (button: HTMLButtonElement) => void;
@@ -149,7 +159,7 @@ interface ProblemButtonProps {
 function ProblemButton({
   text,
   isPicked,
-  isLookedAt,
+  isHighlighted,
   isDimmed,
   onLook,
   onPick,
@@ -171,8 +181,10 @@ function ProblemButton({
         "relative flex min-h-12 w-full items-center justify-between gap-3 rounded-3xl border-2 border-transparent px-4 py-2 text-left font-medium leading-snug outline-offset-2 outline-primary focus-visible:outline focus-visible:outline-2 motion-safe:transition dark:outline-primary-dark",
         isDimmed && "roomy:opacity-50",
         isPicked && "bg-primary text-accent-1 forced-colors:!bg-[Highlight]",
-        !isPicked && isLookedAt && "bg-highlight text-primary",
-        !isPicked && !isLookedAt && `${TINT} text-accent-3 dark:text-accent-1`
+        !isPicked && isHighlighted && "bg-highlight text-primary",
+        !isPicked &&
+          !isHighlighted &&
+          `${TINT} text-accent-3 dark:text-accent-1`
       )}
     >
       <span
@@ -211,6 +223,7 @@ interface ServiceRowProps {
   readonly challenge: Challenge;
   readonly picks: readonly string[];
   readonly lookedAt: readonly string[];
+  readonly highlighted: readonly string[];
   readonly connection: ConnectionKind | undefined;
   readonly isLaidOut: boolean;
   readonly onLook: (problems: readonly string[]) => void;
@@ -221,6 +234,7 @@ function ServiceRow({
   challenge: { id, iconPath, title, description, problems },
   picks,
   lookedAt,
+  highlighted,
   connection,
   isLaidOut,
   onLook,
@@ -245,7 +259,7 @@ function ServiceRow({
             key={problem.text}
             text={problem.text}
             isPicked={picks.includes(problem.text)}
-            isLookedAt={lookedAt.includes(problem.text)}
+            isHighlighted={highlighted.includes(problem.text)}
             isDimmed={
               isDimming && !isRowLookedAt && !picks.includes(problem.text)
             }
@@ -363,10 +377,12 @@ export function ServicePicker({
 }: ServicePickerProps) {
   const [dots, setDots] = React.useState<DotPositions>(new Map());
   const [lookedAt, setLookedAt] = React.useState(NOTHING);
+  const [scrolledTo, setScrolledTo] = React.useState<string | null>(null);
   const [announcement, setAnnouncement] = React.useState("");
   const hasTakenPart = React.useRef(picks.length > 0);
   const list = React.useRef<HTMLUListElement>(null);
-  const connections = getConnections([...picks, ...lookedAt]);
+  const highlighted = scrolledTo ? [...lookedAt, scrolledTo] : lookedAt;
+  const connections = getConnections([...picks, ...highlighted]);
 
   const keepLinesAttached = React.useCallback((picker: HTMLDivElement) => {
     let isFirstMeasurement = true;
@@ -416,6 +432,16 @@ export function ServicePicker({
     };
   }, []);
 
+  React.useEffect(() => {
+    if (!window.matchMedia(TOUCH_SCREEN).matches) {
+      return undefined;
+    }
+    const problems = list.current as HTMLElement;
+    const followScroll = () => setScrolledTo(findProblemInMiddle(problems));
+    window.addEventListener("scroll", followScroll, { passive: true });
+    return () => window.removeEventListener("scroll", followScroll);
+  }, []);
+
   function look(problems: readonly string[]) {
     hasTakenPart.current = true;
     setLookedAt(problems);
@@ -463,6 +489,7 @@ export function ServicePicker({
               challenge={challenge}
               picks={picks}
               lookedAt={lookedAt}
+              highlighted={highlighted}
               connection={getConnectionKind(connections, challenge.id)}
               isLaidOut={dots.size > 0}
               onLook={look}

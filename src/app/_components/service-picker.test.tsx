@@ -50,6 +50,7 @@ class ControllableResizeObserver {
 
 const onReachOut = vi.fn();
 let canHoverAndMove = false;
+let isTouchScreen = false;
 
 function PickerOnPage({
   isReachOutInView = false,
@@ -129,6 +130,17 @@ function placeDots(positions: Record<string, { left: number; top: number }>) {
   );
 }
 
+function scrollTo(tops: Record<string, number>, listBottom = 2000) {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+    function (this: HTMLElement) {
+      return this.tagName === "UL"
+        ? new DOMRect(0, 0, 300, listBottom)
+        : new DOMRect(0, tops[this.textContent ?? ""] ?? 5000, 300, 48);
+    }
+  );
+  fireEvent.scroll(window);
+}
+
 function finishLayout() {
   act(() => ControllableResizeObserver.latest.notify());
 }
@@ -139,11 +151,14 @@ function getLines(container: HTMLElement) {
 
 beforeEach(() => {
   canHoverAndMove = false;
+  isTouchScreen = false;
   ControllableIntersectionObserver.latest = undefined;
   vi.stubGlobal("ResizeObserver", ControllableResizeObserver);
   vi.stubGlobal("IntersectionObserver", ControllableIntersectionObserver);
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("hover") && canHoverAndMove,
+    matches: query.includes("coarse")
+      ? isTouchScreen
+      : query.includes("hover") && canHoverAndMove,
   }));
 });
 
@@ -490,6 +505,103 @@ describe("ServicePicker", () => {
 
       expect(getLines(container)).toEqual([]);
     });
+  });
+
+  describe("scrolling on a touch screen", () => {
+    beforeEach(() => {
+      isTouchScreen = true;
+      vi.stubGlobal("innerHeight", 600);
+    });
+
+    it("should highlight the problem that reaches the middle of the screen", () => {
+      render(<PickerOnPage />);
+
+      scrollTo({ [SLOW_FEATURES]: 100, [SLOW_CHANGES]: 290 });
+
+      expect(getProblem(SLOW_CHANGES)).toHaveClass("bg-highlight");
+    });
+
+    it("should stop highlighting a problem once the next one is reached", () => {
+      render(<PickerOnPage />);
+      scrollTo({ [SLOW_FEATURES]: 290 });
+
+      scrollTo({ [SLOW_FEATURES]: 100, [SLOW_CHANGES]: 290 });
+
+      expect(getProblem(SLOW_FEATURES)).not.toHaveClass("bg-highlight");
+    });
+
+    it("should colour the icon of the service that helps", () => {
+      render(<PickerOnPage />);
+
+      scrollTo({ [SLOW_CHANGES]: 290 });
+
+      expect(getIcon("technical-debt")).toHaveClass("bg-emphasis");
+    });
+
+    it("should not pick the problem", () => {
+      render(<PickerOnPage />);
+
+      scrollTo({ [SLOW_CHANGES]: 290 });
+
+      expect(getProblem(SLOW_CHANGES)).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("should not dim the other problems", () => {
+      render(<PickerOnPage />);
+
+      scrollTo({ [SLOW_CHANGES]: 290 });
+
+      expect(getProblem(CAREFUL_RELEASES)).not.toHaveClass("roomy:opacity-50");
+    });
+
+    it("should highlight nothing before the first problem is reached", () => {
+      render(<PickerOnPage />);
+
+      scrollTo({ [SLOW_FEATURES]: 310 });
+
+      expect(getProblem(SLOW_FEATURES)).not.toHaveClass("bg-highlight");
+    });
+
+    it("should highlight nothing once the problems are scrolled past", () => {
+      render(<PickerOnPage />);
+
+      scrollTo({ [SLOW_FEATURES]: -900 }, 290);
+
+      expect(getProblem(SLOW_FEATURES)).not.toHaveClass("bg-highlight");
+    });
+
+    it("should not fail when the page still scrolls while the visitor leaves it", () => {
+      const addListener = vi.spyOn(window, "addEventListener");
+      const { unmount } = render(<PickerOnPage />);
+      const followScroll = addListener.mock.calls.find(
+        ([type]) => type === "scroll"
+      )?.[1] as EventListener;
+
+      unmount();
+
+      expect(() => followScroll(new Event("scroll"))).not.toThrow();
+    });
+
+    it("should stop following the scroll when the visitor leaves the page", () => {
+      const removeListener = vi.spyOn(window, "removeEventListener");
+      const { unmount } = render(<PickerOnPage />);
+
+      unmount();
+
+      expect(removeListener).toHaveBeenCalledWith(
+        "scroll",
+        expect.any(Function)
+      );
+    });
+  });
+
+  it("should not highlight a problem on scroll when there is a mouse", () => {
+    render(<PickerOnPage />);
+    vi.stubGlobal("innerHeight", 600);
+
+    scrollTo({ [SLOW_CHANGES]: 290 });
+
+    expect(getProblem(SLOW_CHANGES)).not.toHaveClass("bg-highlight");
   });
 
   describe("example", () => {
