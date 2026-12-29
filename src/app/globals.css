@@ -50,6 +50,13 @@
   text-underline-offset: -1em;
 }
 
+@media (forced-colors: active) {
+  .topic-heading,
+  .topic-headings :is(h2, h3) {
+    text-decoration-line: none;
+  }
+}
+
 .modal-dialog {
   position: relative;
   width: 100%;

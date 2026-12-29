@@ -398,6 +398,21 @@ test.describe("Reading a post", () => {
     expect(lineColor).not.toBe(await getBackground(page.locator("body")));
   });
 
+  test("should not paint over the headings in a high-contrast theme", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === "webkit", "WebKit has no high-contrast themes");
+    await page.emulateMedia({ forcedColors: "active" });
+
+    await page.goto(POST_WITH_SECTIONS);
+
+    await expect(page.locator(".topic-headings h2").first()).toHaveCSS(
+      "text-decoration-line",
+      "none"
+    );
+  });
+
   test("should return to the post when the reader goes back after picking a section", async ({
     page,
   }) => {
