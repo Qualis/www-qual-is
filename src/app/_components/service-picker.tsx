@@ -27,6 +27,8 @@ const EXAMPLE = challenges
   .flatMap(({ problems }) => problems.map(({ text }) => text))
   .slice(0, 1);
 const EXAMPLE_MILLISECONDS = 2800;
+const COLUMNS =
+  "roomy:grid roomy:grid-cols-[minmax(0,5fr)_minmax(5rem,2.4fr)_minmax(0,8fr)]";
 const TINT =
   "bg-accent-2 dark:bg-accent-3 dark:bg-gradient-to-r dark:from-primary-dark/25 dark:to-primary-dark/25";
 
@@ -232,7 +234,7 @@ function ServiceRow({
   const isRowLookedAt = texts.some((text) => lookedAt.includes(text));
 
   return (
-    <li className="roomy:grid roomy:grid-cols-[minmax(0,5fr)_minmax(5rem,2.4fr)_minmax(0,8fr)] roomy:items-center unscripted:block">
+    <li className={`${COLUMNS} roomy:items-center unscripted:block`}>
       <div
         role="group"
         aria-labelledby={titleId}
@@ -473,15 +475,17 @@ export function ServicePicker({
       <p role="status" className="sr-only">
         {announcement}
       </p>
-      <div className="picks-bar pointer-events-none z-10 my-4 flex min-h-14 justify-center [@media(min-height:30rem)]:sticky [@media(min-height:30rem)]:bottom-3">
+      <div
+        className={`${COLUMNS} picks-bar pointer-events-none relative z-10 my-4 flex min-h-14 roomy:h-14 roomy:content-end [@media(min-height:30rem)]:sticky [@media(min-height:30rem)]:bottom-3`}
+      >
         {picks.length > 0 && (
           <div
             className={cn(
-              "pointer-events-auto flex flex-1 flex-wrap items-center justify-between gap-x-3 rounded-[1.75rem] border-2 border-primary bg-accent-1 py-1 pl-4 pr-1 text-accent-3 shadow-md roomy:flex-none print:hidden dark:border-primary-dark dark:bg-accent-3 dark:text-accent-1",
+              "pointer-events-auto flex flex-1 flex-wrap items-center justify-between gap-x-3 rounded-[1.75rem] border-2 border-primary bg-accent-1 py-1 pl-4 pr-1 text-accent-3 shadow-md roomy:col-start-2 roomy:w-full roomy:max-w-32 roomy:flex-col roomy:gap-2 roomy:justify-self-center roomy:p-1 roomy:pt-2.5 print:hidden dark:border-primary-dark dark:bg-accent-3 dark:text-accent-1",
               isReachOutInView && "invisible has-[:focus-visible]:visible"
             )}
           >
-            <span className="flex-1 basis-28 leading-tight roomy:basis-auto">
+            <span className="flex-1 basis-28 leading-tight roomy:basis-auto roomy:text-balance roomy:text-center roomy:text-sm roomy:leading-tight">
               {getMessageCount(picks.length)}
             </span>
             <button
@@ -489,7 +493,7 @@ export function ServicePicker({
               onClick={onReachOut}
               data-umami-event="Reach out"
               data-umami-event-location="Services picker"
-              className={`${FILLED_BUTTON} min-h-11 whitespace-nowrap px-4`}
+              className={`${FILLED_BUTTON} min-h-11 whitespace-nowrap px-4 roomy:w-full roomy:px-0`}
             >
               Reach out
             </button>
