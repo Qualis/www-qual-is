@@ -13,6 +13,7 @@ const SKY: NightSky = {
   dust: [],
   stars: [],
   constellations: [],
+  path: [],
   letters: [],
 };
 

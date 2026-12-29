@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { TOUCH_SCREEN } from "@/lib/constants";
 import { createNightSky, type NightSky as Sky } from "@/lib/nightSky";
 import {
   FINISHED_INTRO_SECONDS,
@@ -31,6 +32,7 @@ const LONGEST_FRAME_SECONDS = 0.1;
 const LARGEST_PIXEL_RATIO = 2;
 const TOUCH_LINGER_SECONDS = 2;
 const WORD_SEEN_RATIO = 0.3;
+const PATH_ON_SCREEN = { from: 1.05, to: 0.75 };
 
 type Measurements = ReturnType<typeof measureStage>;
 
@@ -56,10 +58,12 @@ function hasArea({ size }: Measurements) {
 function prepareShow(
   stage: Stage,
   context: CanvasRenderingContext2D,
-  measurements: Measurements
+  measurements: Measurements,
+  hasPath: boolean
 ): Show {
   const { size, slot, pixelRatio } = measurements;
-  const sky = createNightSky(size, slot);
+  const chart = createNightSky(size, slot);
+  const sky = hasPath ? chart : { ...chart, path: [] };
   stage.canvas.width = size.width * pixelRatio;
   stage.canvas.height = size.height * pixelRatio;
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -77,12 +81,14 @@ function startShow(stage: Stage, context: CanvasRenderingContext2D) {
   const { matches: isStill } = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   );
+  const { matches: isTouchScreen } = window.matchMedia(TOUCH_SCREEN);
   const { section } = stage;
   let show: Show | null = null;
   let pointer: Pointer | null = null;
   let now = 0;
   let introAge = isStill ? FINISHED_INTRO_SECONDS : 0;
   let isWordSeen = false;
+  let scrolledShare = 0;
   let lastFrameAt = 0;
   let frameRequest = 0;
 
@@ -94,7 +100,7 @@ function startShow(stage: Stage, context: CanvasRenderingContext2D) {
         context,
         show.backdrop,
         show.sky,
-        show.motion.advance(now, elapsed, pointer, introAge)
+        show.motion.advance(now, elapsed, pointer, introAge, scrolledShare)
       );
     }
   }
@@ -105,7 +111,7 @@ function startShow(stage: Stage, context: CanvasRenderingContext2D) {
       hasArea(measurements) &&
       JSON.stringify(measurements) !== show?.layout
     ) {
-      show = prepareShow(stage, context, measurements);
+      show = prepareShow(stage, context, measurements, isTouchScreen);
       paint(0);
     }
   }
@@ -137,6 +143,18 @@ function startShow(stage: Stage, context: CanvasRenderingContext2D) {
     };
   }
 
+  function followScroll() {
+    const slot = stage.wordSlot.getBoundingClientRect();
+    const skyLag =
+      stage.canvas.getBoundingClientRect().top -
+      section.getBoundingClientRect().top;
+    const wordPlace =
+      (slot.top + slot.height / 2 + skyLag) / window.innerHeight;
+    scrolledShare =
+      (PATH_ON_SCREEN.from - wordPlace) /
+      (PATH_ON_SCREEN.from - PATH_ON_SCREEN.to);
+  }
+
   function releasePointer() {
     if (pointer?.isHovering) {
       pointer = { ...pointer, isHovering: false, shownUntil: now };
@@ -166,6 +184,9 @@ function startShow(stage: Stage, context: CanvasRenderingContext2D) {
     section.addEventListener("pointermove", followPointer);
     section.addEventListener("pointerdown", followPointer);
     section.addEventListener("pointerleave", releasePointer);
+    if (isTouchScreen) {
+      window.addEventListener("scroll", followScroll, { passive: true });
+    }
   }
 
   return () => {
@@ -176,6 +197,7 @@ function startShow(stage: Stage, context: CanvasRenderingContext2D) {
     section.removeEventListener("pointermove", followPointer);
     section.removeEventListener("pointerdown", followPointer);
     section.removeEventListener("pointerleave", releasePointer);
+    window.removeEventListener("scroll", followScroll);
   };
 }
 

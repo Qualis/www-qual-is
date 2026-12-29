@@ -5,3 +5,5 @@ export const SITE_OPEN_GRAPH = {
   siteName: "qual.is",
   locale: "en_US",
 };
+
+export const TOUCH_SCREEN = "(hover: none), (pointer: coarse)";

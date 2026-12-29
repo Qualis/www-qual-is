@@ -270,6 +270,38 @@ describe("createNightSky", () => {
     );
   });
 
+  it.each(screens)(
+    "should bring every star of the path closer to the S on a $screen",
+    ({ sky }) => {
+      const start = getLetterStars(sky).at(0) as LetterStar;
+      const distances = getHomes(sky.path).map((home) =>
+        getDistance(home, start.home)
+      );
+
+      expect(distances).toEqual([...distances].sort((a, b) => b - a));
+    }
+  );
+
+  it.each(screens)(
+    "should keep the path between the text and the word on a $screen",
+    ({ sky, slot }) => {
+      const word = getBounds(getHomes(getLetterStars(sky)));
+      const path = getBounds(getHomes(sky.path));
+
+      expect(path.top).toBeGreaterThan(slot.top - 48);
+      expect(path.top + path.height).toBeLessThan(word.top);
+    }
+  );
+
+  it("should use a star that already shines beside the path", () => {
+    const sky = createNightSky(
+      { width: 390, height: 826 },
+      { left: 16, top: 580, width: 358, height: 150 }
+    );
+
+    expect(sky.path.filter((star) => sky.stars.includes(star))).not.toEqual([]);
+  });
+
   it("should limit the dust on a very large screen", () => {
     const { dust } = createNightSky({ width: 3840, height: 2000 }, LAPTOP_SLOT);
 

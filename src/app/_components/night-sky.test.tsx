@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FINISHED_INTRO_SECONDS, NightSkyMotion } from "@/lib/nightSkyMotion";
+import { TOUCH_SCREEN } from "@/lib/constants";
 import { NightSky } from "./night-sky";
 import { paintBackdrop, paintScene } from "./night-sky-painter";
 
@@ -37,6 +38,18 @@ function preferReducedMotion(isPreferred: boolean) {
     "matchMedia",
     vi.fn(() => ({ matches: isPreferred }))
   );
+}
+
+function useTouchScreen() {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({ matches: query === TOUCH_SCREEN }))
+  );
+}
+
+function getScrolledShare(advance: ReturnType<typeof renderSky>["advance"]) {
+  playFrameAt(1020);
+  return advance.mock.lastCall?.at(4);
 }
 
 function reportInView(...views: boolean[]) {
@@ -209,7 +222,7 @@ describe("NightSky", () => {
 
       playFrameAt(1020);
 
-      expect(advance).toHaveBeenLastCalledWith(0.02, 0.02, null, 0);
+      expect(advance).toHaveBeenLastCalledWith(0.02, 0.02, null, 0, 0);
     });
 
     it("should ask for the next frame after each one", () => {
@@ -253,7 +266,7 @@ describe("NightSky", () => {
 
       playFrameAt(9000);
 
-      expect(advance).toHaveBeenLastCalledWith(0.1, 0.1, null, 0);
+      expect(advance).toHaveBeenLastCalledWith(0.1, 0.1, null, 0, 0);
     });
   });
 
@@ -437,6 +450,71 @@ describe("NightSky", () => {
     });
   });
 
+  describe("scrolling", () => {
+    beforeEach(() => {
+      useTouchScreen();
+      vi.stubGlobal("innerHeight", 400);
+    });
+
+    it("should follow how far the word has come into view on a touch screen", () => {
+      const { advance } = renderSky();
+      reportInView(true);
+
+      fireEvent.scroll(window);
+
+      expect(getScrolledShare(advance)).toBeCloseTo(0.625);
+    });
+
+    it("should follow the word on a sky that lags behind the page", () => {
+      const { container, advance } = renderSky();
+      reportInView(true);
+      getCanvas(container).getBoundingClientRect = () =>
+        new DOMRect(0, 95, 1200, 600);
+
+      fireEvent.scroll(window);
+
+      expect(getScrolledShare(advance)).toBeCloseTo(0.375);
+    });
+
+    it("should wait for the first scroll", () => {
+      const { advance } = renderSky();
+      reportInView(true);
+
+      expect(getScrolledShare(advance)).toBe(0);
+    });
+
+    it("should not follow the scroll with a mouse", () => {
+      preferReducedMotion(false);
+      const { advance } = renderSky();
+      reportInView(true);
+
+      fireEvent.scroll(window);
+
+      expect(getScrolledShare(advance)).toBe(0);
+    });
+
+    it("should add no stars to the sky with a mouse", () => {
+      preferReducedMotion(false);
+      renderSky();
+
+      expect(vi.mocked(paintScene).mock.lastCall?.at(2)).toMatchObject({
+        path: [],
+      });
+    });
+
+    it("should stop following the scroll when it is removed", () => {
+      const removeListener = vi.spyOn(window, "removeEventListener");
+      const { unmount } = renderSky();
+
+      unmount();
+
+      expect(removeListener).toHaveBeenCalledWith(
+        "scroll",
+        expect.any(Function)
+      );
+    });
+  });
+
   describe("reduced motion", () => {
     beforeEach(() => preferReducedMotion(true));
 
@@ -445,7 +523,13 @@ describe("NightSky", () => {
 
       render(<NightSky>Hello</NightSky>);
 
-      expect(advance).toHaveBeenCalledWith(0, 0, null, FINISHED_INTRO_SECONDS);
+      expect(advance).toHaveBeenCalledWith(
+        0,
+        0,
+        null,
+        FINISHED_INTRO_SECONDS,
+        0
+      );
     });
 
     it("should not play", () => {
