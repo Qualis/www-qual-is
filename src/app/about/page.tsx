@@ -1,25 +1,34 @@
 "use client";
 
 import React from "react";
-import { FILLED_BUTTON } from "../_components/button-styles";
-import Container from "../_components/container";
+import {
+  FILLED_BUTTON,
+  FILLED_BUTTON_ON_ORANGE,
+} from "../_components/button-styles";
+import { ClosingBand } from "../_components/closing-section";
 import { Milestones } from "../_components/milestones";
 import { ContactModal } from "../_components/modal/contact-modal";
-import { faqs } from "./faqs";
+import { Companies } from "./companies";
+import { Questions } from "./questions";
 import { Statement } from "./statement";
 
 interface ReachOutButtonProps {
   readonly location: string;
+  readonly look?: string;
   readonly onReachOut: () => void;
 }
 
-function ReachOutButton({ location, onReachOut }: ReachOutButtonProps) {
+function ReachOutButton({
+  location,
+  look = FILLED_BUTTON,
+  onReachOut,
+}: ReachOutButtonProps) {
   return (
     <button
       onClick={onReachOut}
       data-umami-event="Reach out"
       data-umami-event-location={location}
-      className={`${FILLED_BUTTON} px-8 py-4 text-lg`}
+      className={`${look} px-8 py-4 text-lg`}
     >
       Reach out
     </button>
@@ -40,10 +49,10 @@ export default function AboutPage() {
   return (
     <>
       <main className="[overflow-wrap:anywhere]">
-        <section className="pb-4 pt-8 md:pt-12">
-          <Container>
+        <section className="pt-8 md:pt-12">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Statement />
-            <div className="mt-10 grid gap-8 md:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
+            <div className="mt-12 grid gap-8 border-t border-primary/20 pt-10 dark:border-primary-dark/30 md:mt-16 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
               <p className="text-balance text-2xl font-bold leading-snug text-primary dark:text-primary-dark md:text-3xl md:leading-snug">
                 Technical Strategy & Team Scaling
               </p>
@@ -78,20 +87,22 @@ export default function AboutPage() {
                 />
               </div>
             </div>
-          </Container>
+          </div>
         </section>
+
+        <Companies />
 
         <Milestones />
 
-        <section className="py-12">
+        <section className="py-16 md:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
+            <div className="mb-10 text-center">
               <h2 className="text-4xl font-bold text-primary dark:text-primary-dark mb-6">
                 Technical Expertise
               </h2>
             </div>
 
-            <div className="bg-accent-2 dark:bg-accent-1/5 rounded-2xl p-8">
+            <div className="bg-quiet dark:bg-accent-1/5 rounded-2xl p-8">
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div>
                   <h3 className="text-lg font-semibold text-primary dark:text-primary-dark mb-3">
@@ -138,7 +149,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="py-12 bg-accent-1/30 dark:bg-accent-3/5">
+        <section className="pb-4">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto text-center">
               <h2 className="text-4xl font-bold text-primary dark:text-primary-dark mb-6">
@@ -181,72 +192,28 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="py-12">
+        <section className="py-16 md:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
+            <div className="mb-10 text-center">
               <h2 className="text-4xl font-bold text-primary dark:text-primary-dark mb-6">
                 Frequently Asked Questions
               </h2>
             </div>
 
-            <div className="max-w-4xl mx-auto space-y-3 md:space-y-8">
-              {faqs.map(({ question, answer }) => (
-                <div
-                  key={question}
-                  className="relative grid rounded-xl bg-white shadow-sm dark:bg-accent-3/10"
-                >
-                  <input
-                    type="checkbox"
-                    aria-label={`Show the answer: ${question}`}
-                    onKeyDown={({ key, currentTarget }) =>
-                      key === "Enter" && currentTarget.click()
-                    }
-                    className="peer absolute inset-0 z-[1] row-start-1 row-end-2 h-full w-full cursor-pointer opacity-0 md:hidden unscripted:hidden"
-                  />
-                  <h3 className="flex items-center justify-between gap-3 rounded-xl px-6 py-4 text-xl font-semibold text-primary outline-offset-2 outline-primary peer-checked:[&_svg]:rotate-180 peer-focus-visible:outline peer-focus-visible:outline-2 md:pb-3 md:pt-6 dark:text-primary-dark dark:outline-primary-dark">
-                    {question}
-                    <svg
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                      className="h-5 w-5 shrink-0 motion-safe:transition-transform md:hidden unscripted:hidden print:hidden"
-                    >
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </h3>
-                  <p className="hidden px-6 pb-6 leading-relaxed text-accent-3 peer-checked:block md:block unscripted:block print:block dark:text-accent-1">
-                    {answer}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <Questions />
           </div>
         </section>
 
-        <section className="py-12 bg-accent-1/30 dark:bg-accent-3/5">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center bg-accent-2 dark:bg-accent-1/5 rounded-2xl p-8 lg:p-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-primary dark:text-primary-dark mb-6">
-                Ready to transform your engineering organization?
-              </h2>
-              <p className="text-xl text-accent-3 dark:text-accent-1 mb-8 max-w-3xl mx-auto">
-                Let's discuss how I can help you build scalable systems,
-                implement smart technology solutions, and create high-performing
-                engineering teams.
-              </p>
-              <div className="flex justify-center">
-                <ReachOutButton
-                  location="About"
-                  onReachOut={openContactModal}
-                />
-              </div>
-            </div>
-          </div>
-        </section>
+        <ClosingBand
+          title="Ready to transform your engineering organization?"
+          text="Let's discuss how I can help you build scalable systems, implement smart technology solutions, and create high-performing engineering teams."
+        >
+          <ReachOutButton
+            location="About"
+            look={FILLED_BUTTON_ON_ORANGE}
+            onReachOut={openContactModal}
+          />
+        </ClosingBand>
       </main>
 
       <ContactModal isOpen={isContactModalOpen} onClose={closeContactModal} />

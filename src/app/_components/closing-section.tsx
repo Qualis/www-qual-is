@@ -22,6 +22,12 @@ interface Props {
   readonly reachOutRef: React.Ref<HTMLButtonElement>;
 }
 
+interface BandProps {
+  readonly title: string;
+  readonly text: string;
+  readonly children: React.ReactNode;
+}
+
 interface Line {
   readonly from: Point;
   readonly to: Point;
@@ -143,9 +149,8 @@ function StarTrail({
   );
 }
 
-export function ClosingSection({ pickCount, onReachOut, reachOutRef }: Props) {
+export function ClosingBand({ title, text, children }: BandProps) {
   const { trail, pointerLine, pointerHandlers } = useStarTrail();
-  const hasPicks = pickCount > 0;
 
   return (
     <section
@@ -161,47 +166,59 @@ export function ClosingSection({ pickCount, onReachOut, reachOutRef }: Props) {
           id="closing"
           className="mb-4 text-balance text-4xl font-bold md:text-5xl"
         >
-          Ready to scale your engineering team?
+          {title}
         </h2>
-        <p className="mx-auto mb-8 max-w-2xl text-xl leading-relaxed">
-          Let's discuss how to accelerate your growth and help you build the
-          high-performing engineering organization you need.
+        <p className="mx-auto mb-8 max-w-2xl text-balance text-xl leading-relaxed">
+          {text}
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <div
-            className={cn(
-              "flex items-center gap-3 rounded-full",
-              hasPicks && "bg-accent-1 p-1 pl-5 sm:gap-5 sm:pl-7"
-            )}
-          >
-            {hasPicks && (
-              <span className="leading-tight sm:text-lg">
-                {getMessageCount(pickCount)}
-              </span>
-            )}
-            <button
-              ref={reachOutRef}
-              type="button"
-              onClick={onReachOut}
-              data-umami-event="Reach out"
-              data-umami-event-location="Services"
-              className={cn(
-                FILLED_BUTTON_ON_ORANGE,
-                "whitespace-nowrap py-4 text-lg",
-                hasPicks ? "px-5 sm:px-8" : "px-8"
-              )}
-            >
-              Reach out
-            </button>
-          </div>
-          <Link
-            href="/about"
-            className={`${OUTLINED_BUTTON_ON_ORANGE} px-8 py-4 text-lg`}
-          >
-            About
-          </Link>
+          {children}
         </div>
       </div>
     </section>
+  );
+}
+
+export function ClosingSection({ pickCount, onReachOut, reachOutRef }: Props) {
+  const hasPicks = pickCount > 0;
+
+  return (
+    <ClosingBand
+      title="Ready to scale your engineering team?"
+      text="Let's discuss how to accelerate your growth and help you build the high-performing engineering organization you need."
+    >
+      <div
+        className={cn(
+          "flex items-center gap-3 rounded-full",
+          hasPicks && "bg-accent-1 p-1 pl-5 sm:gap-5 sm:pl-7"
+        )}
+      >
+        {hasPicks && (
+          <span className="leading-tight sm:text-lg">
+            {getMessageCount(pickCount)}
+          </span>
+        )}
+        <button
+          ref={reachOutRef}
+          type="button"
+          onClick={onReachOut}
+          data-umami-event="Reach out"
+          data-umami-event-location="Services"
+          className={cn(
+            FILLED_BUTTON_ON_ORANGE,
+            "whitespace-nowrap py-4 text-lg",
+            hasPicks ? "px-5 sm:px-8" : "px-8"
+          )}
+        >
+          Reach out
+        </button>
+      </div>
+      <Link
+        href="/about"
+        className={`${OUTLINED_BUTTON_ON_ORANGE} px-8 py-4 text-lg`}
+      >
+        About
+      </Link>
+    </ClosingBand>
   );
 }

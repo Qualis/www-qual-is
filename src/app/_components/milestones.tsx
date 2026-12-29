@@ -164,7 +164,7 @@ export function Milestones() {
   }
 
   return (
-    <section className="py-12">
+    <section className="bg-accent-2 py-16 dark:bg-accent-1/5 md:py-20">
       <div className="mx-auto max-w-7xl px-4 text-center text-accent-3 sm:px-6 lg:px-8 dark:text-accent-1">
         <h2 className="mb-6 text-balance text-3xl font-bold text-primary md:text-4xl dark:text-primary-dark">
           What you get, and when
