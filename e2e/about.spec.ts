@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { faqs } from "../src/app/about/faqs";
+import { getTabKey } from "./keyboard";
 
 const LAPTOP = { width: 1280, height: 800 };
 const PHONE = { width: 390, height: 664 };
@@ -61,12 +62,6 @@ function getLitWeeks(page: Page) {
       return isLit ? [week] : [];
     })
   );
-}
-
-function getTabKey(browserName: string) {
-  const tabReachesOnlyTextFields =
-    browserName === "webkit" && process.platform === "darwin";
-  return tabReachesOnlyTextFields ? "Alt+Tab" : "Tab";
 }
 
 function getAnswerSwitch(page: Page) {
