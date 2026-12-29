@@ -55,7 +55,7 @@ export function Questions() {
             }
             className="peer absolute inset-0 z-[1] row-start-1 row-end-2 h-full w-full cursor-pointer opacity-0 unscripted:hidden"
           />
-          <h3 className="flex items-center justify-between gap-3 rounded-xl px-6 py-4 text-xl font-semibold text-primary outline-offset-2 outline-primary group-data-[open]:[&_svg]:rotate-180 peer-checked:[&_svg]:rotate-180 peer-focus-visible:outline peer-focus-visible:outline-2 dark:text-primary-dark dark:outline-primary-dark">
+          <h3 className="flex items-center justify-between gap-3 rounded-xl px-6 py-4 text-xl font-semibold text-accent-3 outline-offset-2 outline-primary group-data-[open]:[&_svg]:rotate-180 peer-checked:[&_svg]:rotate-180 peer-focus-visible:outline peer-focus-visible:outline-2 dark:text-accent-1 dark:outline-primary-dark">
             {question}
             <svg
               fill="none"
@@ -65,7 +65,7 @@ export function Questions() {
               strokeWidth="2"
               viewBox="0 0 24 24"
               aria-hidden="true"
-              className="h-5 w-5 shrink-0 motion-safe:transition-transform unscripted:hidden print:hidden"
+              className="h-5 w-5 shrink-0 text-primary motion-safe:transition-transform dark:text-primary-dark unscripted:hidden print:hidden"
             >
               <path d="M6 9l6 6 6-6" />
             </svg>
