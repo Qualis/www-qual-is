@@ -2,30 +2,26 @@
 
 import cn from "classnames";
 import Link from "next/link";
-import { CoverPartKind, PostSummary } from "@/interfaces/post";
-import { COVER_SIZE } from "@/lib/coverShapes";
+import { PostSummary } from "@/interfaces/post";
+import { CoverDrawing, DrawingColors } from "./cover-drawing";
 import { useHoldUntilInView } from "./use-hold-until-in-view";
 
 type Props = Pick<PostSummary, "slug" | "title" | "topic" | "cover">;
 
-interface CoverColors {
+interface CoverColors extends DrawingColors {
   readonly cover: string;
-  readonly paper: string;
-  readonly accent: string;
-  readonly accentLine: string;
-  readonly tick: string;
 }
 
 const DEFAULT_COLORS: CoverColors = {
   cover: "bg-primary text-accent-1",
   paper: "fill-primary",
-  accent: "fill-highlight",
+  accent: "fill-highlight stroke-none",
   accentLine: "stroke-highlight",
   tick: "stroke-accent-3",
 };
 
 const WHITE_ACCENT = {
-  accent: "fill-accent-1",
+  accent: "fill-accent-1 stroke-none",
   accentLine: "stroke-accent-1",
   tick: "stroke-accent-3",
 };
@@ -52,7 +48,7 @@ const TOPIC_COLORS = new Map<string, CoverColors>([
     {
       cover: "bg-topic-manage text-accent-3",
       paper: "fill-topic-manage",
-      accent: "fill-emphasis",
+      accent: "fill-emphasis stroke-none",
       accentLine: "stroke-emphasis",
       tick: "stroke-accent-1",
     },
@@ -67,42 +63,9 @@ const TOPIC_COLORS = new Map<string, CoverColors>([
   ],
 ]);
 
-const REDRAWN_KINDS: readonly CoverPartKind[] = ["line", "accentLine"];
-
-function getPartStyles({
-  paper,
-  accent,
-  accentLine,
-  tick,
-}: CoverColors): Readonly<Record<CoverPartKind, string>> {
-  return {
-    line: "",
-    accentLine: `${accentLine} [stroke-width:2.5]`,
-    bold: "[stroke-linecap:round] [stroke-width:2.5]",
-    thick: "[stroke-linecap:round] [stroke-width:5]",
-    detail: "",
-    fine: "[stroke-width:0.8]",
-    dash: "[stroke-dasharray:3_3.5]",
-    tick: `${tick} [stroke-linecap:round] [stroke-width:2.4]`,
-    shape: paper,
-    paper: `${paper} stroke-none`,
-    solid: "fill-current stroke-none",
-    faint: "fill-current stroke-none opacity-30",
-    accent: `${accent} stroke-none`,
-    glass: `${accent} stroke-none opacity-45`,
-    ink: "fill-accent-3",
-    white: "fill-accent-1",
-    yellow: "fill-highlight",
-    lightBlue: "fill-accent-2",
-    blue: "fill-primary-dark",
-    mainBlue: "fill-primary",
-  };
-}
-
 const CoverImageWithTitle = ({ slug, title, topic, cover }: Props) => {
   const { isHeld, releaseOnceInView } = useHoldUntilInView();
   const colors = TOPIC_COLORS.get(topic) ?? DEFAULT_COLORS;
-  const partStyles = new Map(Object.entries(getPartStyles(colors)));
   const redrawing = cn(
     "motion-safe:group-hover:animate-connect-dots motion-safe:group-focus-visible:animate-connect-dots",
     isHeld
@@ -119,28 +82,13 @@ const CoverImageWithTitle = ({ slug, title, topic, cover }: Props) => {
         colors.cover
       )}
     >
-      <svg
+      <CoverDrawing
         ref={releaseOnceInView}
-        viewBox={`0 0 ${COVER_SIZE.width} ${COVER_SIZE.height}`}
+        cover={cover}
+        colors={colors}
         className="min-h-32 w-full flex-1 pb-3 pt-3.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        {cover.map(([kind, path], index) => {
-          const isRedrawn = REDRAWN_KINDS.includes(kind);
-          return (
-            <path
-              key={index}
-              d={path}
-              pathLength={isRedrawn ? 1 : undefined}
-              className={cn(partStyles.get(kind), isRedrawn && redrawing)}
-            />
-          );
-        })}
-      </svg>
+        lineClassName={redrawing}
+      />
       <h3 className="break-words px-5 pb-5 text-lg font-bold leading-snug md:text-xl lg:text-2xl">
         {title}
       </h3>

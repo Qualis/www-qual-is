@@ -8,6 +8,7 @@ import {
 } from "@/app/lib/api";
 import markdownToHtml from "@/lib/markdownToHtml";
 import { getPostSections } from "@/lib/readingProgress";
+import { summarizePost } from "@/lib/transformers";
 import { AuthorBox } from "@/app/_components/author-box";
 import Container from "@/app/_components/container";
 import { InBrief } from "@/app/_components/in-brief";
@@ -31,16 +32,20 @@ export default async function Post(props: Params) {
 
   const navigation = getPostNavigation(params.slug);
   const content = await markdownToHtml(post.content || "");
+  const { cover } = await summarizePost(post);
 
   return (
     <main>
       <Container>
-        <article className="prose dark:prose-invert lg:prose-xl max-w-none">
+        <article
+          data-topic={post.topic}
+          className="topic-colors prose dark:prose-invert lg:prose-xl max-w-none"
+        >
           <PostHeader
             title={post.title}
-            coverImage={post.coverImage}
-            date={post.date}
+            cover={cover}
             topic={post.topic}
+            date={post.date}
             authorName={post.author.name}
           />
           <div className="mt-6 pb-4 mb-4 border-b border-primary/10">

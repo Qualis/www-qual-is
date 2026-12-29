@@ -52,4 +52,10 @@ describe("PostBody", () => {
     const wrapper = container.firstChild;
     expect(wrapper).toHaveClass("w-full");
   });
+
+  it("should give its headings the colour of the topic", () => {
+    const { container } = render(<PostBody content="<h2>Part</h2>" />);
+
+    expect(container.firstChild).toHaveClass("topic-headings");
+  });
 });

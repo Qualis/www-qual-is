@@ -2,12 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
-.post-banner-image img {
-  margin: 0 !important;
+.topic-colors {
+  --topic: theme("colors.topic.engineer");
+  --on-topic: theme("colors.accent-1");
+  --topic-text: var(--topic);
+  --topic-highlight: transparent;
+  --topic-mark: var(--topic-text);
+  --topic-mark-edge: none;
 }
 
-.post-title-wrapper h1 {
-  margin: 0 !important;
+.dark .topic-colors {
+  --topic-text: theme("colors.primary-dark");
+}
+
+.topic-colors[data-topic="lead"] {
+  --topic: theme("colors.topic.lead");
+  --on-topic: theme("colors.accent-3");
+  --topic-text: var(--topic);
+}
+
+.topic-colors[data-topic="think"] {
+  --topic: theme("colors.topic.think");
+  --on-topic: theme("colors.accent-3");
+  --topic-text: var(--topic);
+}
+
+.topic-colors[data-topic="manage"] {
+  --topic: theme("colors.topic.manage");
+  --on-topic: theme("colors.accent-3");
+  --topic-text: theme("colors.accent-3");
+  --topic-highlight: var(--topic);
+  --topic-mark: var(--topic);
+  --topic-mark-edge: currentColor;
+}
+
+.dark .topic-colors[data-topic="manage"] {
+  --topic-text: var(--topic);
+  --topic-highlight: transparent;
+  --topic-mark-edge: none;
+}
+
+.topic-heading,
+.topic-headings :is(h2, h3) {
+  color: var(--topic-text);
+  text-decoration: underline 1.3em var(--topic-highlight);
+  text-decoration-skip-ink: none;
+  text-underline-offset: -1em;
 }
 
 .modal-dialog {

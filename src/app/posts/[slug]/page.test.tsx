@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import Post, { generateMetadata } from "./page";
 import { getPostBySlug } from "@/app/lib/api";
 import { buildBlogPosting } from "@/lib/structuredData";
+import { summarizePost } from "@/lib/transformers";
 
 const { mockPost } = vi.hoisted(() => ({
   mockPost: {
@@ -35,6 +36,23 @@ describe("Post page", () => {
     const html = renderToStaticMarkup(await Post({ params }));
 
     expect(html).toContain(JSON.stringify(buildBlogPosting(mockPost)));
+  });
+});
+
+describe("Post page banner", () => {
+  it("should show the same picture as the card of the post", async () => {
+    const html = renderToStaticMarkup(await Post({ params }));
+    const { cover } = await summarizePost(mockPost);
+
+    expect(cover.filter(([, path]) => !html.includes(`d="${path}"`))).toEqual(
+      []
+    );
+  });
+
+  it("should take the colours of the topic", async () => {
+    const html = renderToStaticMarkup(await Post({ params }));
+
+    expect(html).toContain('<article data-topic="think"');
   });
 });
 
