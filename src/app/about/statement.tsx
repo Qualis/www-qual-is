@@ -11,16 +11,16 @@ const LINES = [
 export function Statement() {
   return (
     <div className="[container-type:inline-size]">
-      <div className="relative isolate flex flex-col justify-center pt-[48cqw] text-accent-3 dark:text-accent-1 md:min-h-[44cqw] md:pt-0">
+      <div className="relative isolate flex flex-col justify-center pt-[54cqw] text-accent-3 dark:text-accent-1 md:min-h-[44cqw] md:pt-0">
         <div className="absolute right-0 top-0 -z-10 aspect-square w-[80cqw] rounded-full bg-accent-2 [print-color-adjust:exact] dark:bg-primary md:h-full md:w-auto">
           <Image
             src="/assets/blog/authors/svo.png"
             alt="Sean Van Osselaer (SVO)"
             width={800}
             height={800}
-            sizes="(min-width: 768px) 20rem, 40vw"
+            sizes="(min-width: 768px) 20rem, 46vw"
             priority
-            className="absolute right-[8.2%] top-[8.2%] h-[44%] w-[44%] rounded-full"
+            className="absolute right-[6.3%] top-[6.3%] h-[57.2%] w-[57.2%] rounded-full"
           />
         </div>
         <h1 className="text-[8.6cqw] font-bold leading-[1.1] tracking-tight md:text-[6.6cqw]">
