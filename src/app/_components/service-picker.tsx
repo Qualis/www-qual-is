@@ -278,7 +278,8 @@ function ServiceRow({
         <div
           className={cn(
             "col-start-2 row-start-1 flex items-center justify-between gap-3 rounded-lg outline-offset-2 outline-primary peer-checked:[&_svg]:rotate-180 peer-focus-visible:outline peer-focus-visible:outline-2 motion-safe:transition-transform motion-safe:duration-300 print:!transform-none dark:outline-primary-dark",
-            isResting && "roomy:translate-y-[--resting-title]"
+            isResting &&
+              "motion-safe:delay-200 roomy:translate-y-[--resting-title]"
           )}
         >
           <h3
@@ -337,7 +338,7 @@ function ServiceRow({
           className={cn(
             "col-start-2 max-w-xl pt-1 leading-relaxed text-accent-3 peer-checked:block motion-safe:transition-opacity motion-safe:duration-300 roomy:block unscripted:block print:block print:!opacity-100 dark:text-accent-1",
             !isPicked && "hidden",
-            isResting && "roomy:opacity-0"
+            isResting ? "roomy:opacity-0" : "motion-safe:delay-200"
           )}
         >
           {description}
