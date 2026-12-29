@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./switch.module.css";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, useSyncExternalStore } from "react";
 import { readSetting, saveSetting } from "@/lib/siteStorage";
 
 type ColorSchemePreference = "system" | "dark" | "light";
@@ -51,10 +51,19 @@ export const NoFOUCScript = (storageKey: string) => {
   media.addEventListener("change", () => window.updateDOM());
 };
 
+const neverChange = () => () => {};
+
 const Switch = () => {
   const [mode, setMode] = useState<ColorSchemePreference>(
     () => (readSetting(STORAGE_KEY) ?? "system") as ColorSchemePreference
   );
+  const isSavedModeKnown = useSyncExternalStore(
+    neverChange,
+    () => true,
+    () => false
+  );
+  const modesAfterCurrent = modes.slice(modes.indexOf(mode) + 1);
+  const [nextMode = "system"] = modesAfterCurrent;
 
   useEffect(() => {
     addEventListener("storage", (e: StorageEvent): void => {
@@ -68,8 +77,6 @@ const Switch = () => {
   }, [mode]);
 
   const handleModeSwitch = () => {
-    const modesAfterCurrent = modes.slice(modes.indexOf(mode) + 1);
-    const [nextMode = "system"] = modesAfterCurrent;
     setMode(nextMode);
   };
   return (
@@ -77,7 +84,11 @@ const Switch = () => {
       suppressHydrationWarning
       className={styles.switch}
       onClick={handleModeSwitch}
-      aria-label="Toggle theme"
+      aria-label={
+        isSavedModeKnown
+          ? `Theme: ${mode}. Switch to ${nextMode}`
+          : "Toggle theme"
+      }
     />
   );
 };

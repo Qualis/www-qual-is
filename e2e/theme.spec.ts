@@ -12,7 +12,7 @@ async function blockSiteStorage(page: Page) {
 
 async function chooseDark(page: Page) {
   await expect(async () => {
-    await page.getByRole("button", { name: "Toggle theme" }).click();
+    await page.getByRole("button", { name: /^Theme: / }).click();
     await expect(page.locator("html")).toHaveAttribute("data-mode", "dark", {
       timeout: 500,
     });

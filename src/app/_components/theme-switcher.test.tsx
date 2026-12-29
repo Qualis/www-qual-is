@@ -7,7 +7,14 @@ import {
   afterEach,
   type Mock,
 } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { ThemeSwitcher, NoFOUCScript } from "./theme-switcher";
 
 function blockStorage() {
@@ -85,7 +92,7 @@ describe("ThemeSwitcher", () => {
 
   it("should render theme switcher button", () => {
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
     expect(button).toBeInTheDocument();
   });
 
@@ -97,7 +104,7 @@ describe("ThemeSwitcher", () => {
 
   it("should cycle from system to dark mode", () => {
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
 
     fireEvent.click(button);
 
@@ -108,7 +115,7 @@ describe("ThemeSwitcher", () => {
     localStorageMock["qualis-theme"] = "dark";
 
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
 
     fireEvent.click(button);
 
@@ -119,7 +126,7 @@ describe("ThemeSwitcher", () => {
     localStorageMock["qualis-theme"] = "light";
 
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
 
     fireEvent.click(button);
 
@@ -128,7 +135,7 @@ describe("ThemeSwitcher", () => {
 
   it("should call updateDOM when mode changes", async () => {
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
 
     fireEvent.click(button);
 
@@ -146,10 +153,41 @@ describe("ThemeSwitcher", () => {
     window.updateDOM = originalUpdateDOM;
   });
 
-  it("should have aria-label for accessibility", () => {
+  it("should name the current theme and the next one on every click", () => {
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
-    expect(button).toHaveAttribute("aria-label", "Toggle theme");
+    const button = screen.getByRole("button");
+
+    const names = [0, 1, 2, 3].map(() => {
+      const name = button.getAttribute("aria-label");
+      fireEvent.click(button);
+      return name;
+    });
+
+    expect(names).toEqual([
+      "Theme: system. Switch to dark",
+      "Theme: dark. Switch to light",
+      "Theme: light. Switch to system",
+      "Theme: system. Switch to dark",
+    ]);
+  });
+
+  it("should not name a theme on the server, where the saved one is not known", () => {
+    expect(renderToString(<ThemeSwitcher />)).toContain(
+      'aria-label="Toggle theme"'
+    );
+  });
+
+  it("should name the saved theme once the page from the server is running", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    container.innerHTML = renderToString(<ThemeSwitcher />);
+    localStorageMock["qualis-theme"] = "dark";
+
+    render(<ThemeSwitcher />, { container, hydrate: true });
+
+    expect(within(container).getByRole("button")).toHaveAccessibleName(
+      "Theme: dark. Switch to light"
+    );
   });
 
   it("should render button element", () => {
@@ -220,7 +258,7 @@ describe("ThemeSwitcher", () => {
 
   it("should handle multiple mode switches", () => {
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
 
     fireEvent.click(button);
     expect(localStorage.setItem).toHaveBeenCalledWith("qualis-theme", "dark");
@@ -236,14 +274,14 @@ describe("ThemeSwitcher", () => {
     await renderWithBlockedStorage();
 
     expect(
-      screen.getByRole("button", { name: /toggle theme/i })
+      screen.getByRole("button", { name: /^theme: /i })
     ).toBeInTheDocument();
   });
 
   it("should apply the chosen mode when the visitor blocks site storage", async () => {
     await renderWithBlockedStorage();
 
-    fireEvent.click(screen.getByRole("button", { name: /toggle theme/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^theme: /i }));
 
     expect(window.updateDOM).toHaveBeenLastCalledWith("dark");
   });
