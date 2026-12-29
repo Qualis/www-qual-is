@@ -204,6 +204,73 @@ describe("Navigation", () => {
     expect(mobileMenu).not.toBeInTheDocument();
   });
 
+  it("should tell screen readers whether the menu is open", () => {
+    render(<Navigation />);
+    const menuButton = screen.getByLabelText("Toggle menu");
+
+    const states = [0, 1, 2].map(() => {
+      const isExpanded = menuButton.getAttribute("aria-expanded");
+      fireEvent.click(menuButton);
+      return isExpanded;
+    });
+
+    expect(states).toEqual(["false", "true", "false"]);
+  });
+
+  it("should point the toggle button to the menu that it opens", () => {
+    render(<Navigation />);
+    const menuButton = screen.getByLabelText("Toggle menu");
+
+    fireEvent.click(menuButton);
+
+    expect(
+      document.getElementById(
+        menuButton.getAttribute("aria-controls") as string
+      )
+    ).toContainElement(screen.getAllByText("About").at(-1) as HTMLElement);
+  });
+
+  it("should close the menu and return to its button when Escape is pressed", () => {
+    render(<Navigation />);
+    const menuButton = screen.getByLabelText("Toggle menu");
+    fireEvent.click(menuButton);
+    const mobileAboutLink = screen.getAllByText("About").at(-1) as HTMLElement;
+    mobileAboutLink.focus();
+
+    fireEvent.keyDown(mobileAboutLink, { key: "Escape" });
+
+    expect(mobileAboutLink).not.toBeInTheDocument();
+    expect(menuButton).toHaveFocus();
+  });
+
+  it("should not scroll the page when Escape returns to the button of the menu", () => {
+    render(<Navigation />);
+    const menuButton = screen.getByLabelText("Toggle menu");
+    fireEvent.click(menuButton);
+    const focus = vi.spyOn(menuButton, "focus");
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+  });
+
+  it("should keep the menu open when another key is pressed", () => {
+    render(<Navigation />);
+    fireEvent.click(screen.getByLabelText("Toggle menu"));
+
+    fireEvent.keyDown(document.body, { key: "ArrowDown" });
+
+    expect(screen.getAllByText("About")).toHaveLength(2);
+  });
+
+  it("should leave the focus alone when Escape is pressed while the menu is closed", () => {
+    render(<Navigation />);
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    expect(screen.getByLabelText("Toggle menu")).not.toHaveFocus();
+  });
+
   it("should apply sticky nav classes", () => {
     const { container } = render(<Navigation />);
 

@@ -5,10 +5,27 @@ import SocialLinks from "./social-links";
 import Link from "next/link";
 import { HowIHelpLink } from "./how-i-help-link";
 import { HouseIcon } from "./house-icon";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const MENU_ID = "site-menu";
 
 export function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return undefined;
+    }
+    function closeOnEscape({ key }: KeyboardEvent) {
+      if (key === "Escape") {
+        setIsMenuOpen(false);
+        menuButton.current?.focus({ preventScroll: true });
+      }
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isMenuOpen]);
 
   return (
     <nav className="sticky top-0 z-50 bg-accent-1/95 dark:bg-accent-3/95 backdrop-blur-sm border-b border-primary/10 [view-transition-name:site-header]">
@@ -48,9 +65,12 @@ export function Navigation() {
             <ThemeSwitcher />
 
             <button
+              ref={menuButton}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="md:hidden text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1"
               aria-label="Toggle menu"
+              aria-expanded={isMenuOpen}
+              aria-controls={MENU_ID}
             >
               <svg
                 className="h-6 w-6"
@@ -72,7 +92,10 @@ export function Navigation() {
         </div>
 
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-primary/10">
+          <div
+            id={MENU_ID}
+            className="md:hidden py-4 border-t border-primary/10"
+          >
             <div className="flex flex-col space-y-2">
               <HowIHelpLink
                 className="block w-full text-center py-3 px-4 text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 hover:bg-primary/5 rounded-lg transition-all"
