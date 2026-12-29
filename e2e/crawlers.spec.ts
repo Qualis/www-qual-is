@@ -28,6 +28,15 @@ test.describe("Files requested by crawlers and browsers", () => {
     expect(robots).not.toMatch(/anthropic-ai/i);
   });
 
+  test("should serve the key that search engines check from the site root", async ({
+    request,
+  }) => {
+    const key = "1162101b40c25cf7277f008bf9555b77";
+    const response = await request.get(`/${key}.txt`);
+
+    expect(await response.text()).toBe(key);
+  });
+
   test("should name each main page as its own canonical URL", async ({
     request,
   }) => {

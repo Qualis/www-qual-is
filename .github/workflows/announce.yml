@@ -1,0 +1,40 @@
+name: Announce Changed Pages
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: announce-changed-pages
+  cancel-in-progress: true
+
+jobs:
+  announce:
+    runs-on: [ubuntu-latest]
+    timeout-minutes: 30
+
+    steps:
+      - id: checkout
+        name: Checkout
+        uses: actions/checkout@v7
+
+      - id: node
+        name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - id: install
+        name: Install
+        run: |
+          npm ci --ignore-scripts
+
+      - id: announce
+        name: Announce
+        run: |
+          ./bin/announce-changed-pages
