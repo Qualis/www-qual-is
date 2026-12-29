@@ -1,6 +1,7 @@
+import { format } from "date-fns";
 import { Metadata } from "next";
 import { BlogIntro } from "../_components/blog-intro";
-import { TopicFilter } from "../_components/topic-filter";
+import { PostFinder } from "../_components/post-finder";
 import { getAllPosts, getAllTopics } from "@/app/lib/api";
 import { HOME_OG_IMAGE_URL, SITE_OPEN_GRAPH } from "@/lib/constants";
 import { summarizePost } from "@/lib/transformers";
@@ -53,9 +54,11 @@ export default async function BlogPage() {
 
       <section className="pb-20 bg-accent-1/30 dark:bg-accent-3/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {topics.length > 0 && (
-            <TopicFilter topics={topics} allPosts={allPosts} />
-          )}
+          <PostFinder
+            topics={topics}
+            posts={allPosts}
+            builtOn={format(new Date(), "yyyy-MM-dd")}
+          />
         </div>
       </section>
     </main>
