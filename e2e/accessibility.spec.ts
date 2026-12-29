@@ -121,7 +121,7 @@ test.describe("Accessibility", () => {
     const lang = await html.getAttribute("lang");
 
     expect(lang).toBeTruthy();
-    expect(lang).toMatch(/^[a-z]{2}(-[A-Z]{2})?$/);
+    expect(lang).toMatch(/^[a-z]{2}(-[A-Z][A-Z])?$/);
   });
 
   test("should have proper viewport meta tag", async ({ page }) => {

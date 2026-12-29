@@ -178,20 +178,21 @@ export default function AboutPage() {
                 <p>
                   Every engagement follows a data-driven methodology: establish
                   baseline metrics, implement targeted improvements, and measure
-                  results against clear success criteria. Whether it's reducing
-                  deployment risk through automated testing pipelines or scaling
-                  teams through improved onboarding processes, the focus is
-                  always on measurable outcomes that align with business
-                  objectives.
+                  results against clear success criteria. Whether it&apos;s
+                  reducing deployment risk through automated testing pipelines
+                  or scaling teams through improved onboarding processes, the
+                  focus is always on measurable outcomes that align with
+                  business objectives.
                 </p>
 
                 <p>
                   I translate complex technical challenges into strategic
                   solutions by bridging the gap between engineering capabilities
-                  and business needs. This means not just identifying what's
-                  broken, but understanding why it matters to growth, revenue,
-                  and competitive advantage - then building sustainable
-                  practices that deliver consistent results as companies scale.
+                  and business needs. This means not just identifying
+                  what&apos;s broken, but understanding why it matters to
+                  growth, revenue, and competitive advantage - then building
+                  sustainable practices that deliver consistent results as
+                  companies scale.
                 </p>
               </div>
             </div>

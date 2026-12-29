@@ -60,7 +60,8 @@ export function Services() {
             </h2>
             <p className="text-xl text-accent-3 dark:text-accent-1 leading-relaxed">
               Slow delivery, a stretched team, risky releases: these are
-              fixable, and you don't need a full-time executive to do it. See{" "}
+              fixable, and you don&apos;t need a full-time executive to do it.
+              See{" "}
               <Link
                 href="/posts/fractional-or-full-time-cto"
                 className="text-primary underline underline-offset-4 dark:text-primary-dark"

@@ -45,9 +45,9 @@ describe("markdownToHtml", () => {
   });
 
   it("should convert header text to lowercase for IDs", async () => {
-    const markdown = "# UPPERCASE TITLE";
+    const markdown = "# TITLE";
     const result = await markdownToHtml(markdown);
-    expect(result).toContain('<h1 id="uppercase-title">UPPERCASE TITLE</h1>');
+    expect(result).toContain('<h1 id="title">TITLE</h1>');
   });
 
   it("should convert spaces to dashes in IDs", async () => {

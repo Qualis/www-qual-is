@@ -18,25 +18,23 @@ function buildImageUrls(topic: string) {
   };
 }
 
-function extractTopicFromCoverImage(coverImage: string): string {
+function extractTopicFromCoverImage(coverImage = ""): string {
   const match = coverImage.match(/\/assets\/blog\/categories\/([^.]+)\.png/);
   return match?.[1] ?? "uncategorized";
 }
 
 export function parsePostData(
   slug: string,
-  frontMatter: Record<string, any>,
+  frontMatter: Record<string, unknown>,
   content: string
 ): Post {
   const realSlug = slug.replace(/\.md$/, "");
-  const topic =
-    frontMatter.topic || extractTopicFromCoverImage(frontMatter.coverImage);
+  const given = frontMatter as Partial<Post>;
+  let { coverImage, ogImage } = given;
+  const topic = given.topic || extractTopicFromCoverImage(coverImage);
 
-  let coverImage = frontMatter.coverImage;
-  let ogImage = frontMatter.ogImage;
-
-  if (frontMatter.topic && (!coverImage || !ogImage?.url)) {
-    const imageUrls = buildImageUrls(frontMatter.topic);
+  if (given.topic && (!coverImage || !ogImage?.url)) {
+    const imageUrls = buildImageUrls(given.topic);
     if (!coverImage) coverImage = imageUrls.coverImage;
     if (!ogImage?.url) ogImage = imageUrls.ogImage;
   }

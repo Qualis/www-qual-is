@@ -1,6 +1,6 @@
 export interface RawPostData {
   slug: string;
-  frontMatter: Record<string, any>;
+  frontMatter: Record<string, unknown>;
   content: string;
 }
 
