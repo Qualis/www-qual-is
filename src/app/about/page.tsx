@@ -61,9 +61,9 @@ export default function AboutPage() {
                   Growing companies face challenges when scaling their
                   engineering capabilities - from startups moving beyond their
                   founding team to established companies launching digital
-                  initiatives. As a fractional CTO, I provide the strategic
-                  technical leadership needed to navigate rapid growth
-                  successfully.
+                  initiatives. As a fractional CTO based in Australia, I provide
+                  companies here and overseas with the strategic technical
+                  leadership needed to navigate rapid growth successfully.
                 </p>
 
                 <p className="text-lg text-accent-3 dark:text-accent-1 leading-relaxed">

@@ -29,9 +29,10 @@ export function Hero() {
           People & Strategy
         </h1>
         <p className="mb-6 max-w-xl text-lg text-accent-2 md:text-[1.4rem] md:leading-[1.55]">
-          I&apos;m Sean Van Osselaer (SVO), a fractional CTO. I help growing
-          companies scale their engineering, deliver faster and build
-          high-performing teams, without the cost of a full-time executive.
+          I&apos;m Sean Van Osselaer (SVO), a fractional CTO based in Australia.
+          I help growing companies scale their engineering, deliver faster and
+          build high-performing teams, without the cost of a full-time
+          executive.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <button

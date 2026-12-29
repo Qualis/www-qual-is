@@ -42,11 +42,13 @@ describe("Hero", () => {
     expect(screen.getByText(/Decoding Complexity/i)).toBeInTheDocument();
   });
 
-  it("should introduce the author by name and role", () => {
+  it("should introduce the author by name, role and country", () => {
     render(<Hero />);
 
     expect(
-      screen.getByText(/^I'm Sean Van Osselaer \(SVO\), a fractional CTO\./)
+      screen.getByText(
+        /^I'm Sean Van Osselaer \(SVO\), a fractional CTO based in Australia\./
+      )
     ).toBeInTheDocument();
   });
 
