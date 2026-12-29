@@ -129,7 +129,7 @@ function LineNode({
     >
       {id !== END.id && (
         <span className="visible absolute left-3 right-[-0.75rem] top-[0.6875rem] h-0.5 bg-primary/20 dark:bg-primary-dark/30 lg:bottom-[-0.75rem] lg:left-[0.6875rem] lg:right-auto lg:top-3 lg:h-auto lg:w-0.5">
-          <span className="block h-full w-full origin-left scale-x-[var(--fill)] bg-primary dark:bg-primary-dark lg:origin-top lg:scale-x-100 lg:scale-y-[var(--fill)] forced-colors:!bg-[color:CanvasText]" />
+          <span className="block h-full w-full origin-left scale-x-[var(--fill)] bg-emphasis lg:origin-top lg:scale-x-100 lg:scale-y-[var(--fill)] forced-colors:!bg-[color:CanvasText]" />
         </span>
       )}
       <Link

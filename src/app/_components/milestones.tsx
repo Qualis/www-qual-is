@@ -124,7 +124,7 @@ function Mark({ milestone, order, week }: MarkProps) {
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
-        className="milestones-lit milestones-link absolute inset-0 h-full w-full overflow-visible text-primary forced-colors:!text-[CanvasText] [--undrawn:inset(-1rem_100%_-1rem_-1rem)] [clip-path:inset(-1rem)] wide:[--undrawn:inset(-1rem_-1rem_100%_-1rem)] dark:text-primary-dark"
+        className="milestones-lit milestones-link absolute inset-0 h-full w-full overflow-visible text-emphasis forced-colors:!text-[CanvasText] [--undrawn:inset(-1rem_100%_-1rem_-1rem)] [clip-path:inset(-1rem)] wide:[--undrawn:inset(-1rem_-1rem_100%_-1rem)]"
       >
         <g className="[transform:matrix(0,1,1,0,0,0)] wide:[transform:none]">
           <path
@@ -134,7 +134,7 @@ function Mark({ milestone, order, week }: MarkProps) {
           />
         </g>
       </svg>
-      <span className="milestones-lit milestones-stop absolute left-0 top-[calc(var(--along)*100%)] -m-2.5 h-5 w-5 rounded-full border-[3px] border-primary bg-highlight wide:left-[calc(var(--along)*100%)] wide:top-0 forced-colors:!bg-[Highlight] dark:border-primary-dark dark:bg-highlight-dark" />
+      <span className="milestones-lit milestones-stop absolute left-0 top-[calc(var(--along)*100%)] -m-2.5 h-5 w-5 rounded-full border-[3px] border-emphasis bg-highlight wide:left-[calc(var(--along)*100%)] wide:top-0 forced-colors:!bg-[Highlight] dark:bg-highlight-dark" />
     </div>
   );
 }
@@ -240,8 +240,8 @@ export function Milestones() {
                 }
               >
                 <WeekLine
-                  lineColor="bg-primary dark:bg-primary-dark forced-colors:!bg-[CanvasText]"
-                  dotColor="border-primary bg-primary dark:border-primary-dark dark:bg-primary-dark"
+                  lineColor="bg-emphasis forced-colors:!bg-[CanvasText]"
+                  dotColor="border-emphasis bg-emphasis"
                 />
               </div>
               {MILESTONES.map((milestone, order) => (
@@ -265,8 +265,8 @@ export function Milestones() {
                   }
                 >
                   <div className="relative flex h-full flex-col justify-center rounded-xl border-2 border-primary/20 bg-accent-1 px-3 py-2.5 text-[0.9375rem] leading-snug shadow-sm [overflow-wrap:anywhere] wide:justify-start wide:p-4 wide:text-base wide:leading-snug dark:border-primary-dark/30 dark:bg-accent-3">
-                    <span className="milestones-lit milestones-outline pointer-events-none absolute -inset-0.5 rounded-xl border-2 border-primary dark:border-primary-dark">
-                      <span className="absolute -left-px top-1/2 -m-1.5 h-3 w-3 rounded-full border-2 border-primary bg-primary wide:-top-px wide:left-1/2 dark:border-primary-dark dark:bg-primary-dark" />
+                    <span className="milestones-lit milestones-outline pointer-events-none absolute -inset-0.5 rounded-xl border-2 border-emphasis">
+                      <span className="absolute -left-px top-1/2 -m-1.5 h-3 w-3 rounded-full border-2 border-emphasis bg-emphasis wide:-top-px wide:left-1/2" />
                     </span>
                     <strong className="mb-1 text-lg text-primary dark:text-primary-dark">
                       {`By week ${getWeek(milestone, pace)}`}
