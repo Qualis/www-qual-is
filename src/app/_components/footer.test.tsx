@@ -94,10 +94,7 @@ describe("Footer", () => {
     render(<Footer />);
 
     const aboutLink = screen.getByText("About").closest("a");
-    expect(aboutLink).toHaveClass("text-primary");
-    expect(aboutLink).toHaveClass("dark:text-primary-dark");
-    expect(aboutLink).toHaveClass("hover:text-accent-3");
-    expect(aboutLink).toHaveClass("dark:hover:text-accent-1");
+    expect(aboutLink).toHaveClass("hover:text-accent-1");
     expect(aboutLink).toHaveClass("transition-colors");
   });
 
@@ -158,8 +155,6 @@ describe("Footer", () => {
     const brandText = screen.getByText("qual.is");
     expect(brandText).toHaveClass("text-xl");
     expect(brandText).toHaveClass("font-bold");
-    expect(brandText).toHaveClass("text-accent-3");
-    expect(brandText).toHaveClass("dark:text-white");
     expect(brandText).toHaveClass("relative");
   });
 
@@ -169,8 +164,6 @@ describe("Footer", () => {
     const homeIcon = container.querySelector("svg");
     expect(homeIcon).toHaveClass("h-[1.05rem]");
     expect(homeIcon).toHaveClass("w-[1.05rem]");
-    expect(homeIcon).toHaveClass("text-primary");
-    expect(homeIcon).toHaveClass("dark:text-primary-dark");
   });
 
   it("should render max-width container", () => {
@@ -191,6 +184,7 @@ describe("Footer", () => {
     expect(flexContainer).toBeInTheDocument();
     expect(flexContainer).toHaveClass("items-center");
     expect(flexContainer).toHaveClass("h-20");
+    expect(flexContainer).toHaveClass("text-primary-dark/85");
   });
 
   it("should record social link clicks as coming from the footer", () => {

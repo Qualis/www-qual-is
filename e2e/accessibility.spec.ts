@@ -51,6 +51,23 @@ test.describe("Accessibility", () => {
     });
   }
 
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`should show everything in the footer in one quiet blue in the ${colorScheme} theme`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+
+      const colors = await page
+        .locator("footer :is(a, a > span, svg)")
+        .evaluateAll((elements) =>
+          elements.map((element) => getComputedStyle(element).color)
+        );
+
+      expect([...new Set(colors)]).toEqual(["rgba(44, 148, 238, 0.85)"]);
+    });
+  }
+
   test("should make the links in the footer large enough to tap on a phone", async ({
     page,
   }) => {

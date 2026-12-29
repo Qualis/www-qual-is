@@ -82,15 +82,15 @@ describe("SocialLinks", () => {
     render(<SocialLinks location="Footer" />);
     const linkedInLink = screen.getByLabelText("LinkedIn Profile");
     const githubLink = screen.getByLabelText("GitHub Profile");
-    expect(linkedInLink).toHaveClass(
-      "text-primary",
-      "dark:text-primary-dark",
-      "transition-colors"
-    );
-    expect(githubLink).toHaveClass(
-      "text-primary",
-      "dark:text-primary-dark",
-      "transition-colors"
-    );
+    expect(linkedInLink).toHaveClass("transition-colors");
+    expect(githubLink).toHaveClass("transition-colors");
+  });
+
+  it("should take the colour of the place they are in", () => {
+    render(<SocialLinks location="Footer" />);
+
+    screen
+      .getAllByRole("link")
+      .forEach((link) => expect(link.className).not.toMatch(/text-/));
   });
 });

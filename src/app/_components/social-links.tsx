@@ -10,10 +10,7 @@ export default function SocialLinks({
   location,
   hasLargeTargets = false,
 }: SocialLinksProps) {
-  const linkClassName = cn(
-    "text-primary dark:text-primary-dark transition-colors",
-    hasLargeTargets && "p-3"
-  );
+  const linkClassName = cn("transition-colors", hasLargeTargets && "p-3");
 
   return (
     <div

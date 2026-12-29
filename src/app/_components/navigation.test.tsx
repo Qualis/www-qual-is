@@ -357,8 +357,8 @@ describe("Navigation", () => {
     const homeIcon = container.querySelector("svg");
     expect(homeIcon).toHaveClass("h-[1.05rem]");
     expect(homeIcon).toHaveClass("w-[1.05rem]");
-    expect(homeIcon).toHaveClass("text-primary");
-    expect(homeIcon).toHaveClass("dark:text-primary-dark");
+    expect(homeIcon?.closest("a")).toHaveClass("text-primary");
+    expect(homeIcon?.closest("a")).toHaveClass("dark:text-primary-dark");
   });
 
   it("should render mobile social links in menu", () => {
