@@ -155,12 +155,21 @@ describe("glideTo", () => {
     expect(frames).toHaveLength(1);
   });
 
-  it("should jump when reduced motion is preferred", () => {
+  it("should jump in the first frame when reduced motion is preferred", () => {
+    preferReducedMotion(true);
+    glideTo(section);
+
+    showFrame(0);
+
+    expect(place).toBe(END);
+  });
+
+  it("should not jump before the page is laid out when reduced motion is preferred", () => {
     preferReducedMotion(true);
 
     glideTo(section);
 
-    expect(place).toBe(END);
+    expect(place).toBe(START);
   });
 });
 
