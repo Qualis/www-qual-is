@@ -94,15 +94,21 @@ export default function AboutPage() {
 
         <Milestones />
 
-        <section className="py-16 md:py-20">
+        <section
+          aria-labelledby="expertise"
+          className="bg-quiet py-16 dark:bg-accent-1/10 md:py-20"
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-10 text-center">
-              <h2 className="text-4xl font-bold text-primary dark:text-primary-dark mb-6">
+              <h2
+                id="expertise"
+                className="text-4xl font-bold text-primary dark:text-primary-dark"
+              >
                 Technical Expertise
               </h2>
             </div>
 
-            <div className="bg-quiet dark:bg-accent-1/5 rounded-2xl p-8">
+            <div className="rounded-3xl bg-accent-1 p-8 dark:bg-accent-3">
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div>
                   <h3 className="text-lg font-semibold text-primary dark:text-primary-dark mb-3">
@@ -149,7 +155,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="pb-4">
+        <section className="pb-4 pt-16 md:pt-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto text-center">
               <h2 className="text-4xl font-bold text-primary dark:text-primary-dark mb-6">
