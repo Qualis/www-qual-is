@@ -219,6 +219,39 @@ test.describe("Homepage", () => {
     expect(steps).toBeGreaterThan(3);
   });
 
+  test("should keep the hero in place while the next section slides over it", async ({
+    page,
+  }) => {
+    await page.setViewportSize(LAPTOP);
+    await page.goto("/");
+    const hero = page.locator(".pinned-stage > section");
+    const top = (await hero.boundingBox())?.y;
+
+    await page.evaluate(() =>
+      window.scrollTo({ top: 300, behavior: "instant" })
+    );
+
+    await expect
+      .poll(async () => Math.round((await hero.boundingBox())?.y ?? 0))
+      .toBe(Math.round(top ?? 0));
+  });
+
+  test("should let the hero scroll away when reduced motion is requested", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize(LAPTOP);
+    await page.goto("/");
+    const hero = page.locator(".pinned-stage > section");
+    const top = (await hero.boundingBox())?.y ?? 0;
+
+    await page.evaluate(() => window.scrollTo(0, 300));
+
+    await expect
+      .poll(async () => Math.round((await hero.boundingBox())?.y ?? 0))
+      .toBe(Math.round(top - 300));
+  });
+
   test("should display navigation links", async ({ page }) => {
     await page.goto("/");
 
