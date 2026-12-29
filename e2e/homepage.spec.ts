@@ -1010,6 +1010,38 @@ test.describe("Homepage", () => {
       await expect(getPicksBar(page)).toBeVisible();
     });
 
+    for (const viewport of [
+      { width: 1024, height: 768 },
+      { width: 1440, height: 900 },
+    ]) {
+      test(`should keep the bar off the problems and the services in a window ${viewport.width} wide`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.setViewportSize(viewport);
+        await page.goto("/");
+        await getProblem(page, PROBLEM).click();
+        const bar = await getPicksBar(page).boundingBox();
+        const sides = await page
+          .locator("#services li")
+          .evaluateAll((rows) =>
+            rows.map((row) => [
+              row.querySelector("button")?.getBoundingClientRect().right ?? 0,
+              row.querySelector("h3")?.getBoundingClientRect().left ?? 0,
+            ])
+          );
+
+        const left = bar?.x ?? 0;
+        const right = left + (bar?.width ?? 0);
+        expect(
+          sides.every(
+            ([problemEnd = 0, serviceStart = 0]) =>
+              problemEnd <= left && right <= serviceStart
+          )
+        ).toBe(true);
+      });
+    }
+
     test("should hide the bar when the closing button is in view", async ({
       page,
     }) => {
