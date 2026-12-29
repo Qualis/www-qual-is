@@ -279,6 +279,7 @@ test.describe("Blog Page", () => {
       await page.goto("/blog");
 
       await expect(getLines(page).last()).toHaveCSS("visibility", "hidden");
+      await page.unrouteAll({ behavior: "ignoreErrors" });
     });
 
     test("should print the lines that are still held", async ({ page }) => {
