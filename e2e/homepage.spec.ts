@@ -194,6 +194,31 @@ test.describe("Homepage", () => {
     await expect(heroHeading).toBeVisible();
   });
 
+  test("should scroll smoothly from the menu to how I help", async ({
+    page,
+  }) => {
+    await page.setViewportSize(LAPTOP);
+    await page.goto("/");
+    await page.evaluate(() => {
+      const places: number[] = [];
+      Object.assign(window, { places });
+      window.addEventListener("scroll", () => places.push(window.scrollY));
+    });
+
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "How I help" })
+      .click();
+
+    await expect(
+      page.getByRole("heading", { name: "How I help as your fractional CTO" })
+    ).toBeInViewport();
+    const steps = await page.evaluate(
+      () => (window as unknown as { places: number[] }).places.length
+    );
+    expect(steps).toBeGreaterThan(3);
+  });
+
   test("should display navigation links", async ({ page }) => {
     await page.goto("/");
 
@@ -369,10 +394,7 @@ test.describe("Homepage", () => {
     await page.goto("/");
     await expect.poll(() => isSkyMoving(page)).toBe(true);
 
-    await page
-      .locator("#services")
-      .getByRole("link", { name: "About" })
-      .click();
+    await getClosingSection(page).getByRole("link", { name: "About" }).click();
     await expect(page).toHaveURL("/about");
     await expect(getHero(page)).toHaveCount(0);
     await waitForNextFrames(page);
@@ -384,10 +406,7 @@ test.describe("Homepage", () => {
     page,
   }) => {
     await page.goto("/");
-    await page
-      .locator("#services")
-      .getByRole("link", { name: "About" })
-      .click();
+    await getClosingSection(page).getByRole("link", { name: "About" }).click();
     await expect(page).toHaveURL("/about");
 
     await page.goBack();
@@ -718,8 +737,7 @@ test.describe("Homepage", () => {
     }) => {
       await page.goto("/");
       await getProblem(page, PROBLEM).click();
-      await page
-        .locator("#services")
+      await getClosingSection(page)
         .getByRole("link", { name: "About" })
         .click();
       await expect(page).toHaveURL(/\/about$/);
