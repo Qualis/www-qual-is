@@ -76,4 +76,12 @@ describe("AboutPage", () => {
       })
     ).toHaveClass("bg-emphasis");
   });
+
+  it("should set the technical expertise apart on light grey", () => {
+    render(<AboutPage />);
+
+    expect(
+      screen.getByRole("region", { name: "Technical Expertise" })
+    ).toHaveClass("bg-quiet");
+  });
 });
