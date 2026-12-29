@@ -218,6 +218,43 @@ test.describe("Homepage", () => {
       .toBeGreaterThan(10);
   });
 
+  for (const [name, viewport] of [
+    ["phone", { width: 375, height: 667 }],
+    ["laptop", { width: 1024, height: 768 }],
+  ] as const) {
+    test(`should show nothing of the hero below the header at how I help on a ${name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/");
+
+      await page
+        .locator("main")
+        .getByRole("link", { name: "How I help" })
+        .click();
+
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const [header, services, heading] = [
+              "nav",
+              "#services",
+              "#services h2",
+            ].map((part) =>
+              (
+                document.querySelector(part) as HTMLElement
+              ).getBoundingClientRect()
+            ) as [DOMRect, DOMRect, DOMRect];
+            return {
+              isHeroHidden: services.top <= header.bottom,
+              isHeadingShown: heading.top > header.bottom,
+            };
+          })
+        )
+        .toEqual({ isHeroHidden: true, isHeadingShown: true });
+    });
+  }
+
   test("should return to the top when the visitor goes back on the way to how I help", async ({
     page,
   }) => {
