@@ -43,12 +43,18 @@ const config: Config = {
       },
       animation: {
         "connect-dots": "connect-dots 0.9s ease-in-out",
+        "draw-trail": "connect-dots 0.25s ease-out",
+        "fade-trail": "fade-trail 3.2s linear forwards",
         "reach-dot": "reach-dot 0.25s ease-out 0.42s backwards",
       },
       keyframes: {
         "connect-dots": {
           from: { strokeDasharray: "1", strokeDashoffset: "1" },
           to: { strokeDasharray: "1", strokeDashoffset: "0" },
+        },
+        "fade-trail": {
+          "0%, 50%": { opacity: "0.85" },
+          "100%": { opacity: "0" },
         },
         "reach-dot": { from: { transform: "scale(0)" } },
       },

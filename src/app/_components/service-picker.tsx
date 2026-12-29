@@ -79,7 +79,7 @@ function centreRestingTitles(picker: HTMLElement) {
     );
 }
 
-function getMessageCount(count: number) {
+export function getMessageCount(count: number) {
   return `${count} ${count === 1 ? "pick" : "picks"} in your message`;
 }
 
