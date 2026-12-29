@@ -125,7 +125,7 @@ describe("CoverImageWithTitle", () => {
 
   it.each([
     ["engineer", "highlight"],
-    ["lead", "accent-1"],
+    ["lead", "primary"],
     ["manage", "emphasis"],
     ["think", "accent-1"],
   ])(
@@ -138,7 +138,7 @@ describe("CoverImageWithTitle", () => {
 
   it.each([
     ["engineer", "stroke-accent-3"],
-    ["lead", "stroke-accent-3"],
+    ["lead", "stroke-accent-1"],
     ["manage", "stroke-accent-1"],
     ["think", "stroke-accent-3"],
   ])(

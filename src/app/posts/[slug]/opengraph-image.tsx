@@ -14,7 +14,7 @@ const DEFAULT_COLORS: LabelColors = { background: "#1D3FC4", text: "#FFFFFF" };
 
 const TOPIC_COLORS: Record<string, LabelColors> = {
   engineer: DEFAULT_COLORS,
-  lead: { background: "#2C94EE", text: "#060D26" },
+  lead: { background: "#FFCC1A", text: "#060D26" },
   manage: { background: "#E0F0FF", text: "#060D26" },
   think: { background: "#F56A1D", text: "#060D26" },
 };

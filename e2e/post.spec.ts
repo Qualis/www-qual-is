@@ -22,11 +22,6 @@ test.describe("Individual Post Page", () => {
   [
     { topic: "engineer", slug: "the-three-day-wait", color: "29, 63, 196" },
     {
-      topic: "lead",
-      slug: "technical-due-diligence-checklist",
-      color: "44, 148, 238",
-    },
-    {
       topic: "think",
       slug: "the-knowledge-that-disappears",
       color: "245, 106, 29",
@@ -44,17 +39,27 @@ test.describe("Individual Post Page", () => {
     });
   });
 
-  test("should highlight the headings of a post about managing, as light blue text would be too faint", async ({
-    page,
-  }) => {
-    await page.goto("/posts/the-apprenticeship-gap");
-    const heading = page.locator(".topic-headings h2").first();
+  [
+    {
+      topic: "manage",
+      slug: "the-apprenticeship-gap",
+      color: "224, 240, 255",
+    },
+    {
+      topic: "lead",
+      slug: "technical-due-diligence-checklist",
+      color: "255, 204, 26",
+    },
+  ].forEach(({ topic, slug, color }) => {
+    test(`should highlight the headings of a post in ${topic}, as text in its colour would be too faint`, async ({
+      page,
+    }) => {
+      await page.goto(`/posts/${slug}`);
+      const heading = page.locator(".topic-headings h2").first();
 
-    await expect(heading).toHaveCSS("color", "rgb(6, 13, 38)");
-    await expect(heading).toHaveCSS(
-      "text-decoration-color",
-      "rgb(224, 240, 255)"
-    );
+      await expect(heading).toHaveCSS("color", "rgb(6, 13, 38)");
+      await expect(heading).toHaveCSS("text-decoration-color", `rgb(${color})`);
+    });
   });
 
   test("should display post content", async ({ page }) => {

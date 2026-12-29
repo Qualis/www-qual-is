@@ -17,8 +17,6 @@
 
 .topic-colors[data-topic="lead"] {
   --topic: theme("colors.topic.lead");
-  --on-topic: theme("colors.accent-3");
-  --topic-text: var(--topic);
 }
 
 .topic-colors[data-topic="think"] {
@@ -29,6 +27,9 @@
 
 .topic-colors[data-topic="manage"] {
   --topic: theme("colors.topic.manage");
+}
+
+.topic-colors:is([data-topic="lead"], [data-topic="manage"]) {
   --on-topic: theme("colors.accent-3");
   --topic-text: theme("colors.accent-3");
   --topic-highlight: var(--topic);
@@ -36,7 +37,7 @@
   --topic-mark-edge: currentColor;
 }
 
-.dark .topic-colors[data-topic="manage"] {
+.dark .topic-colors:is([data-topic="lead"], [data-topic="manage"]) {
   --topic-text: var(--topic);
   --topic-highlight: transparent;
   --topic-mark-edge: none;

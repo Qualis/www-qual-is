@@ -38,9 +38,11 @@ const TOPIC_COLORS = new Map<string, CoverColors>([
   [
     "lead",
     {
-      ...WHITE_ACCENT,
       cover: "bg-topic-lead text-accent-3",
       paper: "fill-topic-lead",
+      accent: "fill-primary stroke-none",
+      accentLine: "stroke-primary",
+      tick: "stroke-accent-1",
     },
   ],
   [
