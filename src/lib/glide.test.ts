@@ -115,6 +115,17 @@ describe("glideTo", () => {
     }
   );
 
+  it("should stop when something else moves the page", () => {
+    glideTo(section);
+    showFrame(0);
+    showFrame(250);
+
+    place = START;
+    showFrame(400);
+
+    expect(place).toBe(START);
+  });
+
   it("should not start when the visitor goes back before the first frame", () => {
     glideTo(section);
 

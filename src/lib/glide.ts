@@ -1,4 +1,5 @@
 const GLIDE_TIME = 500;
+const LARGEST_ROUNDING = 2;
 const TAKEOVERS = ["popstate", "pointerdown", "wheel", "keydown"] as const;
 
 type Block = "start" | "nearest";
@@ -34,9 +35,12 @@ function startGlide(target: Element, block: Block) {
     }
     const start = window.scrollY;
     const distance = measureEnd(target, block) - start;
+    let place = start;
 
     function move(time: number) {
-      if (!target.isConnected) {
+      const isMovedByOthers =
+        Math.abs(window.scrollY - place) > LARGEST_ROUNDING;
+      if (!target.isConnected || isMovedByOthers) {
         stop();
       }
       if (glide.signal.aborted) {
@@ -47,6 +51,7 @@ function startGlide(target: Element, block: Block) {
         top: start + distance * slowDown(part),
         behavior: "instant",
       });
+      place = window.scrollY;
       if (part === 1) {
         stop();
       } else {
