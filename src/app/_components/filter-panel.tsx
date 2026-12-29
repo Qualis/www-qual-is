@@ -27,6 +27,8 @@ type Props = {
   onChange: (change: Partial<PostQuery>) => void;
   onSearch: (search: string) => void;
   onDone: () => void;
+  isHidden: boolean;
+  onHide: (isHidden: boolean) => void;
 };
 
 const TOPIC_DOTS = new Map([
@@ -38,7 +40,7 @@ const TOPIC_DOTS = new Map([
 
 function getOptionColors(isChosen: boolean, isFilter: boolean) {
   if (!isChosen) {
-    return "hover:bg-accent-1 dark:hover:bg-accent-1/10";
+    return "hover:bg-accent-2 dark:hover:bg-accent-1/10";
   }
   return isFilter
     ? "bg-primary text-accent-1"
@@ -119,12 +121,16 @@ export function FilterPanel({
   onChange,
   onSearch,
   onDone,
+  isHidden,
+  onHide,
 }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const optionsId = useId();
   const activeFilters = [query.topic, query.age].filter(
     (value) => value !== ANY
   ).length;
+  const filtersLabel =
+    activeFilters > 0 ? `Filters (${activeFilters})` : "Filters";
   const found = countPosts({});
 
   const topicOptions = [
@@ -146,68 +152,121 @@ export function FilterPanel({
     <div
       role="search"
       aria-label="Posts"
-      className="text-accent-3 dark:text-accent-1 unscripted:hidden lg:sticky lg:top-[5.5rem] lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:rounded-2xl lg:bg-accent-2 lg:p-5 lg:dark:bg-accent-1/5"
+      className="px-4 text-accent-3 dark:text-accent-1 sm:px-6 unscripted:hidden lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:border-r lg:border-primary/10 lg:bg-quiet lg:px-0 lg:dark:border-accent-1/10 lg:dark:bg-accent-1/5"
     >
-      <label className="relative block">
-        <span className="sr-only">Search posts</span>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          aria-hidden="true"
-          className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary dark:text-primary-dark"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="M16.5 16.5L21 21" />
-        </svg>
-        <input
-          type="search"
-          value={query.search}
-          onChange={({ target }) => onSearch(target.value)}
-          placeholder="Search posts"
-          autoComplete="off"
-          className="w-full rounded-full border border-primary/70 bg-accent-1 py-2.5 pl-11 pr-4 text-base outline-offset-2 outline-primary placeholder:text-accent-3/75 focus-visible:outline focus-visible:outline-[3px] dark:border-primary-dark dark:bg-accent-3 dark:outline-primary-dark dark:placeholder:text-accent-1/75"
-        />
-      </label>
-      <button
-        type="button"
-        aria-expanded={isOpen}
-        aria-controls={optionsId}
-        onClick={() => setIsOpen(!isOpen)}
-        className={`${OUTLINED_BUTTON} mt-3 w-full px-4 py-2 lg:hidden`}
-      >
-        {activeFilters > 0 ? `Filters (${activeFilters})` : "Filters"}
-      </button>
       <div
-        id={optionsId}
         className={cn(
-          "mt-3 rounded-2xl bg-accent-2 px-4 pb-4 pt-px dark:bg-accent-1/5 lg:mt-0 lg:block lg:bg-transparent lg:p-0 lg:dark:bg-transparent",
-          !isOpen && "hidden"
+          "lg:sticky lg:top-[calc(4rem+1px)] lg:max-h-[calc(100vh-4rem-1px)] lg:overflow-y-auto lg:py-6",
+          isHidden
+            ? "lg:w-20 lg:px-2"
+            : "lg:w-[calc(var(--page-edge)+18.5rem)] lg:pl-[var(--page-edge)] lg:pr-6"
         )}
       >
-        <Choices
-          legend="Topic"
-          options={topicOptions}
-          chosen={query.topic}
-          countPosts={(topic) => countPosts({ topic })}
-          onChoose={(topic) => onChange({ topic })}
-        />
-        <Choices
-          legend="Published"
-          options={AGES}
-          chosen={query.age}
-          countPosts={(age) => countPosts({ age })}
-          onChoose={(age) => onChange({ age })}
-        />
-        <button
-          type="button"
-          onClick={close}
-          className={`${FILLED_BUTTON} mt-5 w-full px-4 py-2.5 lg:hidden`}
-        >
-          Show {found} {found === 1 ? "post" : "posts"}
-        </button>
+        <div className="hidden items-center justify-between lg:flex">
+          {!isHidden && <h2 className="text-lg font-bold">Filters</h2>}
+          <button
+            type="button"
+            onClick={() => onHide(!isHidden)}
+            className={cn(
+              "flex items-center rounded-xl text-sm font-semibold text-primary outline-offset-2 outline-primary transition-colors hover:bg-accent-2 focus-visible:outline focus-visible:outline-[3px] dark:text-primary-dark dark:outline-primary-dark dark:hover:bg-accent-1/10",
+              isHidden
+                ? "w-full flex-col gap-1 py-2"
+                : "-mr-2 min-h-11 gap-1.5 px-3"
+            )}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="h-5 w-5"
+            >
+              <path
+                d={
+                  isHidden
+                    ? "M6 6l6 6-6 6M13 6l6 6-6 6"
+                    : "M18 6l-6 6 6 6M11 6l-6 6 6 6"
+                }
+              />
+            </svg>
+            {isHidden ? (
+              <span>
+                <span className="sr-only">Show </span>
+                {filtersLabel}
+              </span>
+            ) : (
+              <span>
+                Hide<span className="sr-only"> filters</span>
+              </span>
+            )}
+          </button>
+        </div>
+        <div className={cn("lg:mt-3", isHidden && "lg:hidden")}>
+          <label className="relative block">
+            <span className="sr-only">Search posts</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              aria-hidden="true"
+              className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary dark:text-primary-dark"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M16.5 16.5L21 21" />
+            </svg>
+            <input
+              type="search"
+              value={query.search}
+              onChange={({ target }) => onSearch(target.value)}
+              placeholder="Search posts"
+              autoComplete="off"
+              className="w-full rounded-full border border-primary/70 bg-accent-1 py-2.5 pl-11 pr-4 text-base outline-offset-2 outline-primary placeholder:text-accent-3/75 focus-visible:outline focus-visible:outline-[3px] dark:border-primary-dark dark:bg-accent-3 dark:outline-primary-dark dark:placeholder:text-accent-1/75"
+            />
+          </label>
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls={optionsId}
+            onClick={() => setIsOpen(!isOpen)}
+            className={`${OUTLINED_BUTTON} mt-3 w-full px-4 py-2 lg:hidden`}
+          >
+            {filtersLabel}
+          </button>
+          <div
+            id={optionsId}
+            className={cn(
+              "mt-3 rounded-2xl border border-primary/10 bg-quiet px-4 pb-4 pt-px dark:border-accent-1/10 dark:bg-accent-1/5 lg:mt-0 lg:block lg:border-0 lg:bg-transparent lg:p-0 lg:dark:bg-transparent",
+              !isOpen && "hidden"
+            )}
+          >
+            <Choices
+              legend="Topic"
+              options={topicOptions}
+              chosen={query.topic}
+              countPosts={(topic) => countPosts({ topic })}
+              onChoose={(topic) => onChange({ topic })}
+            />
+            <Choices
+              legend="Published"
+              options={AGES}
+              chosen={query.age}
+              countPosts={(age) => countPosts({ age })}
+              onChoose={(age) => onChange({ age })}
+            />
+            <button
+              type="button"
+              onClick={close}
+              className={`${FILLED_BUTTON} mt-5 w-full px-4 py-2.5 lg:hidden`}
+            >
+              Show {found} {found === 1 ? "post" : "posts"}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
