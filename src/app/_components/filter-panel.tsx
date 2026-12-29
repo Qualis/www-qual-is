@@ -26,6 +26,7 @@ type Props = {
   countPosts: (change: Partial<PostQuery>) => number;
   onChange: (change: Partial<PostQuery>) => void;
   onSearch: (search: string) => void;
+  onSearchEnd: () => void;
   onDone: () => void;
   isHidden: boolean;
   onHide: (isHidden: boolean) => void;
@@ -120,6 +121,7 @@ export function FilterPanel({
   countPosts,
   onChange,
   onSearch,
+  onSearchEnd,
   onDone,
   isHidden,
   onHide,
@@ -223,6 +225,7 @@ export function FilterPanel({
               type="search"
               value={query.search}
               onChange={({ target }) => onSearch(target.value)}
+              onBlur={onSearchEnd}
               placeholder="Search posts"
               autoComplete="off"
               className="w-full rounded-full border border-primary/70 bg-accent-1 py-2.5 pl-11 pr-4 text-base outline-offset-2 outline-primary placeholder:text-accent-3/75 focus-visible:outline focus-visible:outline-[3px] dark:border-primary-dark dark:bg-accent-3 dark:outline-primary-dark dark:placeholder:text-accent-1/75"

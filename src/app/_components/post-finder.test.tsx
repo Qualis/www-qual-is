@@ -357,6 +357,78 @@ describe("PostFinder", () => {
 
       expect(getTitles()).toHaveLength(4);
     });
+
+    describe("while typing fast", () => {
+      beforeEach(() => {
+        vi.useFakeTimers({ now: new Date("2026-12-29T12:00:00") });
+      });
+
+      it("should write the address once a second at most", () => {
+        renderFinder();
+        const write = vi.spyOn(window.history, "replaceState");
+
+        Array.from({ length: 45 }, (_, count) => "a".repeat(count + 1)).forEach(
+          (text) => {
+            typeSearch(text);
+            vi.advanceTimersByTime(100);
+          }
+        );
+
+        expect(write).toHaveBeenCalledTimes(5);
+      });
+
+      it("should write the whole search after a pause", () => {
+        renderFinder();
+        ["m", "me", "mee", "meet"].forEach(typeSearch);
+
+        vi.runAllTimers();
+
+        expect(window.location.search).toBe("?search=meet");
+      });
+
+      it("should write the whole search when the search box is left", () => {
+        renderFinder();
+        ["m", "me", "mee", "meet"].forEach(typeSearch);
+
+        fireEvent.blur(screen.getByRole("searchbox"));
+
+        expect(window.location.search).toBe("?search=meet");
+      });
+
+      it("should write a chosen filter at once", () => {
+        renderFinder();
+        ["m", "me"].forEach(typeSearch);
+
+        choose(/^manage/i);
+
+        expect(window.location.search).toBe("?search=me&topic=manage");
+      });
+
+      it("should leave the address of the next page alone", () => {
+        const { unmount } = renderFinder();
+        ["m", "me"].forEach(typeSearch);
+        unmount();
+        openAddress("/about");
+
+        vi.runAllTimers();
+
+        expect(window.location.search).toBe("");
+      });
+
+      it("should keep the letters typed while the address catches up", () => {
+        const { rerender } = renderFinder();
+        ["m", "me"].forEach(typeSearch);
+
+        navigation.params = new URLSearchParams(window.location.search);
+        rerender(
+          <PostFinder topics={TOPICS} posts={POSTS} builtOn="2026-12-29">
+            <h1>Musings</h1>
+          </PostFinder>
+        );
+
+        expect(screen.getByRole("searchbox")).toHaveValue("me");
+      });
+    });
   });
 
   describe("scrolling", () => {

@@ -104,6 +104,25 @@ test.describe("Blog Page", () => {
     expect(errors).toEqual([]);
   });
 
+  test("should not report errors when a search is typed and deleted fast", async ({
+    page,
+  }) => {
+    const errors: Error[] = [];
+    page.on("pageerror", (error) => errors.push(error));
+    await page.goto("/blog");
+    const search = page.getByRole("searchbox");
+
+    for (const letter of "technical debt and incident reviews") {
+      await search.press(letter === " " ? "Space" : letter);
+    }
+    for (let left = await search.inputValue(); left; left = left.slice(1)) {
+      await search.press("Backspace");
+    }
+
+    await expect(search).toHaveValue("");
+    expect(errors).toEqual([]);
+  });
+
   test("should return to the same posts after reading one", async ({
     page,
   }) => {
