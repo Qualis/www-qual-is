@@ -207,13 +207,13 @@ export function NightSky({ children }: Props) {
         className="night-sky-backdrop absolute inset-0 -z-20 h-full w-full forced-colors:hidden"
       />
       <div className="night-sky-shade night-sky-backdrop absolute inset-0 -z-10 forced-colors:hidden" />
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-2 px-4 pb-3 pt-6 sm:gap-10 sm:px-6 sm:pb-12 sm:pt-16 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-20">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 pb-24 pt-9 sm:gap-10 sm:px-6 sm:pb-12 sm:pt-16 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-20">
         <div ref={text} className="night-sky-text">
           {children}
         </div>
         <div
           ref={wordSlot}
-          className="h-[120px] sm:h-[220px] lg:h-[360px] unscripted:hidden"
+          className="h-[150px] sm:h-[220px] lg:h-[360px] unscripted:hidden"
         />
       </div>
     </section>
