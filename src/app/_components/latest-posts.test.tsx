@@ -61,4 +61,20 @@ describe("LatestPosts", () => {
       "/blog"
     );
   });
+
+  it("should set the posts on light blue", () => {
+    render(<LatestPosts posts={posts} />);
+
+    expect(screen.getByRole("region", { name: "Latest Posts" })).toHaveClass(
+      "bg-accent-2"
+    );
+  });
+
+  it("should turn light blue covers white so that they stand out", () => {
+    render(<LatestPosts posts={posts} />);
+
+    expect(screen.getByRole("region", { name: "Latest Posts" })).toHaveClass(
+      "[&_.bg-topic-manage]:bg-accent-1"
+    );
+  });
 });

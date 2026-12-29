@@ -9,7 +9,10 @@ type Props = {
 
 export function LatestPosts({ posts }: Props) {
   return (
-    <section aria-labelledby="latest-posts" className="py-20">
+    <section
+      aria-labelledby="latest-posts"
+      className="bg-accent-2 py-20 dark:bg-accent-1/5 [&_.bg-topic-manage]:bg-accent-1 dark:[&_.bg-topic-manage]:bg-topic-manage"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2
           id="latest-posts"
