@@ -112,6 +112,59 @@ test.describe("About Page", () => {
     await expect(mainHeading).toBeVisible();
   });
 
+  async function getScrolledDistances(page: Page) {
+    const layers = [
+      page.locator(".statement-circle"),
+      page.locator("h1"),
+      page.getByText("Technical Strategy & Team Scaling"),
+    ];
+    const getTops = () =>
+      Promise.all(
+        layers.map(async (layer) => (await layer.boundingBox())?.y ?? 0)
+      );
+    const before = await getTops();
+    await page.evaluate(async () => {
+      window.scrollTo({ top: 200, behavior: "instant" });
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      );
+    });
+    const after = await getTops();
+    return before.map((top, index) => Math.round(top - (after.at(index) ?? 0)));
+  }
+
+  for (const [name, viewport] of [
+    ["laptop", LAPTOP],
+    ["phone", PHONE],
+  ] as const) {
+    test(`should scroll the circle slower than the page on a ${name}`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(
+        browserName === "firefox",
+        "Firefox has no animations that follow the scroll yet"
+      );
+      await page.setViewportSize(viewport);
+      await page.goto("/about");
+
+      const [circle, heading, text] = await getScrolledDistances(page);
+
+      expect(circle).toBeGreaterThan(130);
+      expect(circle).toBeLessThan(160);
+      expect([heading, text]).toEqual([200, 200]);
+    });
+  }
+
+  test("should scroll the circle with the page when reduced motion is requested", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/about");
+
+    expect(await getScrolledDistances(page)).toEqual([200, 200, 200]);
+  });
+
   test("should display profile image", async ({ page }) => {
     await page.goto("/about");
 
@@ -383,8 +436,8 @@ test.describe("About Page", () => {
       await scrollToTop(getMilestones(page));
       await expect.poll(() => getAnimationCount(page)).toBeGreaterThan(0);
 
-      await page.evaluate(() =>
-        document.getAnimations().forEach((drawing) => {
+      await getMilestones(page).evaluate((milestones) =>
+        milestones.getAnimations({ subtree: true }).forEach((drawing) => {
           drawing.pause();
           drawing.currentTime = 650;
         })
