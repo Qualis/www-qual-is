@@ -17,6 +17,7 @@ const COMPANIES: readonly Company[] = [
   { name: "Aconex", logo: "aconex", width: 165, height: 26 },
   { name: "MYOB", logo: "myob", width: 120, height: 45 },
   { name: "Aglet", logo: "aglet", width: 165, height: 33 },
+  { name: "Gild", logo: "gild", width: 84, height: 49 },
   { name: "Onlife", logo: "onlife", width: 165, height: 34 },
   { name: "Atlassian", logo: "atlassian", width: 180, height: 29 },
 ];
@@ -31,7 +32,10 @@ export function Companies() {
     >
       <ul className="grid grid-cols-3 items-center justify-items-center gap-x-6 gap-y-12 md:gap-y-14 lg:flex lg:flex-wrap lg:justify-center">
         {COMPANIES.map(({ name, logo, width, height }) => (
-          <li key={name} className="flex w-full justify-center lg:w-[18%]">
+          <li
+            key={name}
+            className="flex w-full justify-center last:[&:nth-child(3n+1)]:col-start-2 lg:w-[18%]"
+          >
             <Image
               src={`/assets/companies/${logo}.svg`}
               alt={name}

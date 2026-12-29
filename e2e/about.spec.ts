@@ -130,7 +130,7 @@ test.describe("About Page", () => {
       .getByRole("region", { name: "Companies I've worked for and with" })
       .getByRole("img");
 
-    await expect(logos).toHaveCount(9);
+    await expect(logos).toHaveCount(10);
     for (const logo of await logos.all()) {
       await logo.scrollIntoViewIfNeeded();
       await expect
