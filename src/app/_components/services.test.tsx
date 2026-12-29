@@ -99,6 +99,14 @@ afterEach(() => {
 });
 
 describe("Services", () => {
+  it("should link the introduction to the post on costs", () => {
+    render(<Services />);
+
+    expect(
+      screen.getByRole("link", { name: "what a fractional CTO costs" })
+    ).toHaveAttribute("href", "/posts/fractional-or-full-time-cto");
+  });
+
   it("should render services section", () => {
     const { container } = render(<Services />);
 

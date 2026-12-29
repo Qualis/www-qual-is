@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React from "react";
 import { faqs } from "./faqs";
 
@@ -36,7 +37,7 @@ export function Questions() {
       onPointerLeave={() => setPointedAt([])}
       className="mx-auto max-w-4xl space-y-3"
     >
-      {faqs.map(({ question, answer }) => (
+      {faqs.map(({ question, answer, link }) => (
         <div
           key={question}
           data-open={pointedAt.includes(question) || undefined}
@@ -72,9 +73,19 @@ export function Questions() {
           </h3>
           <div className="invisible grid grid-rows-[0fr] group-data-[open]:visible group-data-[open]:grid-rows-[1fr] peer-checked:visible peer-checked:grid-rows-[1fr] motion-safe:transition-[grid-template-rows,visibility] motion-safe:duration-200 unscripted:visible unscripted:grid-rows-[1fr] print:visible print:grid-rows-[1fr]">
             <div className="overflow-hidden">
-              <p className="px-6 pb-6 leading-relaxed text-accent-3 dark:text-accent-1">
-                {answer}
-              </p>
+              <div className="space-y-3 px-6 pb-6 leading-relaxed text-accent-3 dark:text-accent-1">
+                <p>{answer}</p>
+                {link && (
+                  <p>
+                    <Link
+                      href={link.href}
+                      className="text-primary underline underline-offset-4 dark:text-primary-dark"
+                    >
+                      {link.text}
+                    </Link>
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>

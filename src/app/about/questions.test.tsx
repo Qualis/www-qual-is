@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { faqs } from "./faqs";
 import { Questions } from "./questions";
 
@@ -145,5 +145,25 @@ describe("Questions", () => {
     fireEvent.click(getSwitch(first));
 
     expect(isOpenByHover(first)).toBe(false);
+  });
+
+  it("should link the answer on full-time hiring to the post on costs", () => {
+    render(<Questions />);
+
+    const card = getCard("How does fractional CTO work vs full-time hiring?");
+    expect(
+      within(card).getByRole("link", {
+        name: "Compare what each costs",
+        hidden: true,
+      })
+    ).toHaveAttribute("href", "/posts/fractional-or-full-time-cto");
+  });
+
+  it("should not add a link to an answer that has none", () => {
+    render(<Questions />);
+
+    expect(
+      within(getCard(first)).queryByRole("link", { hidden: true })
+    ).not.toBeInTheDocument();
   });
 });
