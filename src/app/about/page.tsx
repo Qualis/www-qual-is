@@ -52,7 +52,7 @@ export default function AboutPage() {
         <section className="pt-8 md:pt-12">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Statement />
-            <div className="mt-12 grid gap-8 border-t border-primary/20 pt-10 dark:border-primary-dark/30 md:mt-16 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
+            <div className="relative mt-12 grid gap-8 border-t bg-accent-1 dark:bg-accent-3 border-primary/20 pt-10 dark:border-primary-dark/30 md:mt-16 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
               <p className="text-balance text-2xl font-bold leading-snug text-primary dark:text-primary-dark md:text-3xl md:leading-snug">
                 Technical Strategy & Team Scaling
               </p>

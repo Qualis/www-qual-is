@@ -29,7 +29,8 @@ describe("Statement", () => {
     render(<Statement />);
 
     expect(
-      screen.getByRole("img", { name: "Sean Van Osselaer (SVO)" }).parentElement
+      screen.getByRole("img", { name: "Sean Van Osselaer (SVO)" })
+        .previousElementSibling
     ).toHaveClass("rounded-full", "bg-accent-2");
   });
 
