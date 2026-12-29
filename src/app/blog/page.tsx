@@ -6,6 +6,9 @@ import { HOME_OG_IMAGE_URL, SITE_OPEN_GRAPH } from "@/lib/constants";
 import { summarizePost } from "@/lib/transformers";
 
 const DESCRIPTION =
+  "Posts on software architecture, engineering leadership and better processes, with working code and real examples, plus guides to hiring a fractional CTO.";
+
+const INTRODUCTION =
   "Insights on technical architecture, leadership strategies, process improvement, and hands-on software engineering practices. Complete with working code and real-world examples from scaling engineering teams.";
 
 export const metadata: Metadata = {
@@ -42,7 +45,7 @@ export default async function BlogPage() {
             Engineering Musings
           </h1>
           <p className="max-w-4xl text-xl leading-relaxed text-accent-3 dark:text-accent-1">
-            {DESCRIPTION}
+            {INTRODUCTION}
           </p>
           <a
             href="/feed.xml"
