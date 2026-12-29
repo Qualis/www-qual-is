@@ -1,4 +1,23 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+async function blockSiteStorage(page: Page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get: () => {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      },
+    });
+  });
+}
+
+async function chooseDark(page: Page) {
+  await expect(async () => {
+    await page.getByRole("button", { name: "Toggle theme" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-mode", "dark", {
+      timeout: 500,
+    });
+  }).toPass({ timeout: 8000 });
+}
 
 test.describe("Theme Switcher", () => {
   test("should have theme switcher visible", async ({ page }) => {
@@ -35,6 +54,37 @@ test.describe("Theme Switcher", () => {
         newTheme !== initialTheme || newClass !== initialClass;
       expect(themeChanged).toBe(true);
     }
+  });
+
+  for (const address of ["/", "/about", "/blog", "/posts/the-three-day-wait"]) {
+    test(`should show ${address} without errors when the visitor blocks site storage`, async ({
+      page,
+    }) => {
+      const errors: string[] = [];
+      page.on("pageerror", ({ message }) => errors.push(message));
+      await blockSiteStorage(page);
+
+      await page.goto(address);
+      await chooseDark(page);
+
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("should keep the theme on the next page when the visitor blocks site storage", async ({
+    page,
+  }) => {
+    await blockSiteStorage(page);
+    await page.goto("/");
+    await chooseDark(page);
+
+    await page
+      .getByRole("region", { name: "Ready to scale your engineering team?" })
+      .getByRole("link", { name: "About" })
+      .click();
+    await expect(page).toHaveURL("/about");
+
+    await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
   });
 
   test("should persist theme preference across page navigation", async ({

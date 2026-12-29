@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { readSetting, saveSetting } from "@/lib/siteStorage";
 
 const STORAGE_KEY = "blog-filters";
 const HIDDEN = "hidden";
@@ -12,11 +13,11 @@ function subscribe(listener: () => void) {
 }
 
 function readIsHidden() {
-  return localStorage.getItem(STORAGE_KEY) === HIDDEN;
+  return readSetting(STORAGE_KEY) === HIDDEN;
 }
 
 function setIsHidden(isHidden: boolean) {
-  localStorage.setItem(STORAGE_KEY, isHidden ? HIDDEN : "shown");
+  saveSetting(STORAGE_KEY, isHidden ? HIDDEN : "shown");
   listeners.forEach((notify) => notify());
 }
 
