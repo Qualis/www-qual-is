@@ -33,7 +33,7 @@ export function Navigation() {
         <div className="flex justify-between items-center h-[calc(var(--header-height)-1px)]">
           <Link
             href="/"
-            className="flex items-center space-x-2 transition-all duration-200 group"
+            className="flex items-center space-x-2 text-primary dark:text-primary-dark transition-all duration-200 group"
           >
             <HouseIcon />
             <span className="text-xl font-bold text-accent-3 dark:text-white relative">
@@ -59,7 +59,7 @@ export function Navigation() {
           </div>
 
           <div className="flex items-center space-x-4">
-            <div className="hidden md:block">
+            <div className="hidden md:block text-primary dark:text-primary-dark">
               <SocialLinks location="Navigation" />
             </div>
             <ThemeSwitcher />
@@ -115,7 +115,7 @@ export function Navigation() {
               >
                 Blog
               </Link>
-              <div className="pt-4 mt-2 border-t border-primary/10 flex justify-center">
+              <div className="pt-4 mt-2 border-t border-primary/10 flex justify-center text-primary dark:text-primary-dark">
                 <SocialLinks location="Navigation" />
               </div>
             </div>
