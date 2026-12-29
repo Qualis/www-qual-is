@@ -6,6 +6,9 @@ const LAPTOP = { width: 1280, height: 720 };
 const PHONE = { width: 390, height: 664 };
 const SMALL_PHONE = { width: 320, height: 568 };
 const NARROW_WINDOW = { width: 300, height: 568 };
+const ONE_SECOND = 1_000;
+const ONE_MINUTE = 60 * ONE_SECOND;
+const HALF_THE_SCROLL_TIME = 250;
 const BROWSER_NOTES = [
   "preloaded with link preload was not used within",
   "execution of microtasks on this page was reordered",
@@ -225,30 +228,23 @@ test.describe("Homepage", () => {
     page,
   }) => {
     await page.setViewportSize(LAPTOP);
+    await page.clock.install();
     await page.goto("/");
-    await page.evaluate(() => {
-      const places: number[] = [];
-      Object.assign(window, { places });
-      window.addEventListener("scroll", () => places.push(window.scrollY));
-    });
+    await page.clock.pauseAt(Date.now() + ONE_MINUTE);
 
     await page
       .getByRole("navigation")
       .getByRole("link", { name: "How I help" })
       .click();
+    await page.clock.runFor(HALF_THE_SCROLL_TIME);
+    const positionOnTheWay = await getScrollPosition(page);
+    await page.clock.fastForward(ONE_SECOND);
 
     await expect(
       page.getByRole("heading", { name: "How I help as your fractional CTO" })
     ).toBeInViewport();
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const { places } = window as unknown as { places: number[] };
-          const end = Math.max(...places);
-          return places.filter((place) => place > 0 && place < end).length;
-        })
-      )
-      .toBeGreaterThan(0);
+    expect(positionOnTheWay).toBeGreaterThan(0);
+    expect(positionOnTheWay).toBeLessThan(await getScrollPosition(page));
   });
 
   for (const [name, viewport] of [
