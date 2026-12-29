@@ -42,12 +42,21 @@ const MANY_POSTS = Array.from({ length: 27 }, (_, index) =>
   })
 );
 
-function renderFinder(posts = POSTS) {
+function renderFinder(posts = POSTS, Finder = PostFinder) {
   return render(
-    <PostFinder topics={TOPICS} posts={posts} builtOn="2026-12-29">
+    <Finder topics={TOPICS} posts={posts} builtOn="2026-12-29">
       <h1>Musings</h1>
-    </PostFinder>
+    </Finder>
   );
+}
+
+async function renderFinderWithBlockedStorage() {
+  vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+    throw new DOMException("The operation is insecure.", "SecurityError");
+  });
+  vi.resetModules();
+  const { PostFinder: FirstVisitFinder } = await import("./post-finder");
+  return renderFinder(POSTS, FirstVisitFinder);
 }
 
 function openAddress(address: string) {
@@ -103,10 +112,10 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  localStorage.clear();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  localStorage.clear();
 });
 
 describe("PostFinder", () => {
@@ -515,6 +524,24 @@ describe("PostFinder", () => {
       unmount();
 
       renderFinder();
+
+      expect(
+        screen.getByRole("button", { name: "Show Filters" })
+      ).toBeInTheDocument();
+    });
+
+    it("should show the filters when the visitor blocks site storage", async () => {
+      await renderFinderWithBlockedStorage();
+
+      expect(
+        screen.getByRole("button", { name: "Hide filters" })
+      ).toBeInTheDocument();
+    });
+
+    it("should hide the filters when the visitor blocks site storage", async () => {
+      await renderFinderWithBlockedStorage();
+
+      hidePanel();
 
       expect(
         screen.getByRole("button", { name: "Show Filters" })
