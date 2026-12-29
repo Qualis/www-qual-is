@@ -112,6 +112,31 @@ test.describe("Blog Page", () => {
     });
   }
 
+  test("should keep long titles inside their pictures when only the text is twice as large", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto("/blog");
+    await page.addStyleTag({
+      content: "main li h3 { font-size: 36px !important }",
+    });
+
+    const overflows = await page
+      .locator("main li:visible > a[href^='/posts/']")
+      .evaluateAll((pictures) =>
+        pictures.map((picture) => {
+          const title = document.createRange();
+          title.selectNodeContents(picture.querySelector("h3") as Element);
+          return (
+            title.getBoundingClientRect().bottom -
+            picture.getBoundingClientRect().bottom
+          );
+        })
+      );
+
+    expect(Math.max(...overflows)).toBeLessThan(0);
+  });
+
   test("should turn the arrow of the filters when they open on a phone", async ({
     page,
   }) => {

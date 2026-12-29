@@ -16,7 +16,7 @@ export function PostCard({ post, isShown, canSlide }: Props) {
   return (
     <li
       className={cn(
-        "[&>a>svg]:min-h-0 [&>a]:min-h-60 [&_h3]:text-lg [&_h3]:leading-snug",
+        "[&>a>svg]:min-h-0 [&>a>svg]:basis-0 [&>a]:aspect-auto [&>a]:min-h-60 [&_h3]:text-lg [&_h3]:leading-snug",
         !isShown && "hidden unscripted:block"
       )}
       style={{ viewTransitionName: canSlide ? `post-${slug}` : undefined }}
