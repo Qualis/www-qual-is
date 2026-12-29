@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import React from "react";
+import { FILLED_BUTTON } from "../_components/button-styles";
 import { Milestones } from "../_components/milestones";
 import { ContactModal } from "../_components/modal/contact-modal";
 import { faqs } from "./faqs";
@@ -17,9 +18,9 @@ function ReachOutButton({ location, onReachOut }: ReachOutButtonProps) {
       onClick={onReachOut}
       data-umami-event="Reach out"
       data-umami-event-location={location}
-      className="bg-primary hover:bg-highlight dark:hover:bg-highlight-dark hover:text-accent-3 border-2 border-primary text-white font-bold py-4 px-8 text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 text-center"
+      className={`${FILLED_BUTTON} px-8 py-4 text-lg`}
     >
-      Reach out →
+      Reach out
     </button>
   );
 }

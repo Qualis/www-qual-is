@@ -319,9 +319,17 @@ describe("Services", () => {
     const reachOutButton = screen.getByRole("button", { name: /Reach out/i });
     expect(reachOutButton).toHaveClass("bg-primary");
     expect(reachOutButton).toHaveClass("hover:bg-highlight");
-    expect(reachOutButton).toHaveClass("text-white");
+    expect(reachOutButton).toHaveClass("text-accent-1");
     expect(reachOutButton).toHaveClass("font-bold");
     expect(reachOutButton).toHaveClass("rounded-full");
+  });
+
+  it("should not add an arrow to the Reach out button", () => {
+    render(<Services />);
+
+    expect(screen.getByRole("button", { name: "Reach out" })).toHaveTextContent(
+      /^Reach out$/
+    );
   });
 
   it("should render About link with correct classes", () => {

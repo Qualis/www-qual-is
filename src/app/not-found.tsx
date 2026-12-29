@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { FILLED_BUTTON, OUTLINED_BUTTON } from "./_components/button-styles";
 
 export const metadata: Metadata = {
   title: "404 - Page Not Found",
@@ -17,16 +18,10 @@ export default function NotFound() {
             This page could not be found.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/"
-              className="bg-primary hover:bg-highlight dark:hover:bg-highlight-dark hover:text-accent-3 border-2 border-primary text-white font-bold py-3 px-6 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 text-center"
-            >
+            <Link href="/" className={`${FILLED_BUTTON} px-6 py-3`}>
               Go Home
             </Link>
-            <Link
-              href="/blog"
-              className="border-2 border-primary text-primary dark:text-primary-dark hover:bg-primary hover:text-white font-bold py-3 px-6 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 text-center"
-            >
+            <Link href="/blog" className={`${OUTLINED_BUTTON} px-6 py-3`}>
               Read the Blog
             </Link>
           </div>

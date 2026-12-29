@@ -3,6 +3,7 @@
 import React from "react";
 import Modal from "react-modal";
 import { getContactEmail } from "@/lib/contactEmail";
+import { FILLED_BUTTON } from "../button-styles";
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -132,7 +133,7 @@ export function ContactModal({
           <button
             type="button"
             onClick={onClose}
-            className="bg-primary hover:bg-highlight dark:hover:bg-highlight-dark hover:text-accent-3 text-white font-medium py-2 px-6 rounded-lg border border-primary transition-colors"
+            className={`${FILLED_BUTTON} px-6 py-2`}
           >
             Close
           </button>

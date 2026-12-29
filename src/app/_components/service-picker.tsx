@@ -9,6 +9,7 @@ import {
   type Point,
 } from "@/lib/connectionPath";
 import { splitAtPhrases } from "@/lib/phrases";
+import { FILLED_BUTTON } from "./button-styles";
 import {
   challenges,
   type Challenge,
@@ -390,9 +391,9 @@ export function ServicePicker({
               onClick={onReachOut}
               data-umami-event="Reach out"
               data-umami-event-location="Services picker"
-              className="min-h-11 whitespace-nowrap rounded-full bg-primary px-4 font-bold text-accent-1 outline-offset-2 outline-primary focus-visible:outline focus-visible:outline-2 dark:outline-primary-dark"
+              className={`${FILLED_BUTTON} min-h-11 whitespace-nowrap px-4`}
             >
-              Reach out →
+              Reach out
             </button>
           </div>
         )}
