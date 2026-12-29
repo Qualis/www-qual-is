@@ -84,4 +84,12 @@ describe("AboutPage", () => {
       screen.getByRole("region", { name: "Technical Expertise" })
     ).toHaveClass("bg-quiet");
   });
+
+  it("should back the introduction with results", () => {
+    render(<AboutPage />);
+
+    expect(
+      screen.getByText(/took over from 20 contractors.*to 78% in one quarter/)
+    ).toBeInTheDocument();
+  });
 });
