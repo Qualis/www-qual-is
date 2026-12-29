@@ -7,6 +7,7 @@ import React from "react";
 interface Milestone {
   readonly workingDays: number;
   readonly result: string;
+  readonly card: string;
 }
 
 interface Pace {
@@ -27,19 +28,26 @@ const LAST_MILESTONE: Milestone = {
   workingDays: 26,
   result:
     "Results against the baseline, work handed to your team, and a recommendation on what happens next",
+  card: "bg-emphasis text-accent-3",
 };
 
 const MILESTONES: readonly Milestone[] = [
-  { workingDays: 4, result: "A list of urgent risks, each with an owner" },
+  {
+    workingDays: 4,
+    result: "A list of urgent risks, each with an owner",
+    card: "bg-accent-1 text-accent-3",
+  },
   {
     workingDays: 8,
     result:
       "A written assessment with three priorities, and a baseline to measure against",
+    card: "bg-primary-dark text-accent-3",
   },
   {
     workingDays: 16,
     result:
       "The big decision made, a plan for the next quarter, and one improvement finished",
+    card: "bg-primary text-accent-1",
   },
   LAST_MILESTONE,
 ];
@@ -83,7 +91,7 @@ function WeekLine({ lineColor, dotColor }: WeekLineProps) {
   return (
     <div
       className={cn(
-        "absolute -left-px top-0 flex h-full w-0.5 flex-col items-center justify-between wide:-top-px wide:left-0 wide:h-0.5 wide:w-full wide:flex-row",
+        "absolute -left-0.5 top-0 flex h-full w-1 flex-col items-center justify-between rounded-full wide:-top-0.5 wide:left-0 wide:h-1 wide:w-full wide:flex-row",
         lineColor
       )}
     >
@@ -91,7 +99,7 @@ function WeekLine({ lineColor, dotColor }: WeekLineProps) {
         <span
           key={week}
           className={cn(
-            "-m-1 h-2 w-2 shrink-0 rounded-full border-2 first:-m-1.5 first:h-3 first:w-3",
+            "-m-[0.3125rem] h-2.5 w-2.5 shrink-0 rounded-full",
             dotColor
           )}
         />
@@ -123,7 +131,8 @@ function Mark({ milestone, order, week }: MarkProps) {
         preserveAspectRatio="none"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="3.5"
+        strokeLinecap="round"
         className="milestones-lit milestones-link absolute inset-0 h-full w-full overflow-visible text-emphasis forced-colors:!text-[CanvasText] [--undrawn:inset(-1rem_100%_-1rem_-1rem)] [clip-path:inset(-1rem)] wide:[--undrawn:inset(-1rem_-1rem_100%_-1rem)]"
       >
         <g className="[transform:matrix(0,1,1,0,0,0)] wide:[transform:none]">
@@ -134,7 +143,7 @@ function Mark({ milestone, order, week }: MarkProps) {
           />
         </g>
       </svg>
-      <span className="milestones-lit milestones-stop absolute left-0 top-[calc(var(--along)*100%)] -m-2.5 h-5 w-5 rounded-full border-[3px] border-emphasis bg-highlight wide:left-[calc(var(--along)*100%)] wide:top-0 forced-colors:!bg-[Highlight] dark:bg-highlight-dark" />
+      <span className="milestones-lit milestones-stop absolute left-0 top-[calc(var(--along)*100%)] -m-3 h-6 w-6 rounded-full bg-emphasis wide:left-[calc(var(--along)*100%)] wide:top-0 forced-colors:!bg-[Highlight]" />
     </div>
   );
 }
@@ -176,7 +185,7 @@ export function Milestones() {
           <div
             role="group"
             aria-labelledby="days-a-week"
-            className="inline-flex flex-wrap justify-center rounded-[1.625rem] border-2 border-primary dark:border-primary-dark"
+            className="inline-flex flex-wrap justify-center rounded-3xl bg-accent-1 p-1 dark:bg-accent-3 forced-colors:border-2"
           >
             {PACES.map((option) => (
               <button
@@ -227,8 +236,8 @@ export function Milestones() {
               className="relative ml-2.5 wide:col-span-2 wide:ml-0 wide:h-28"
             >
               <WeekLine
-                lineColor="bg-primary/20 dark:bg-primary-dark/30 forced-colors:!bg-[GrayText]"
-                dotColor="border-primary/30 bg-accent-1 dark:border-primary-dark/40 dark:bg-accent-3"
+                lineColor="bg-accent-1 dark:bg-accent-1/20 forced-colors:!bg-[GrayText]"
+                dotColor="bg-accent-1 dark:bg-[#434A5F] forced-colors:!bg-[GrayText]"
               />
               <div
                 className="milestones-lit milestones-progress absolute inset-0 [--unlit:calc(100%-var(--along)*var(--drawn,1)*100%)] [clip-path:inset(-1rem_-1rem_var(--unlit)_-1rem)] wide:[clip-path:inset(-1rem_var(--unlit)_-1rem_-1rem)]"
@@ -241,7 +250,7 @@ export function Milestones() {
               >
                 <WeekLine
                   lineColor="bg-emphasis forced-colors:!bg-[CanvasText]"
-                  dotColor="border-emphasis bg-emphasis"
+                  dotColor="bg-emphasis forced-colors:!bg-[CanvasText]"
                 />
               </div>
               {MILESTONES.map((milestone, order) => (
@@ -257,18 +266,21 @@ export function Milestones() {
               {MILESTONES.map((milestone) => (
                 <li
                   key={milestone.result}
-                  className="py-1.5 wide:px-1.5 wide:py-0"
+                  className="py-1.5 wide:px-2 wide:py-0"
                   style={
                     {
                       "--reached-at": getReachedAt(milestone),
                     } as PictureStyle
                   }
                 >
-                  <div className="relative flex h-full flex-col justify-center rounded-xl border-2 border-primary/20 bg-accent-1 px-3 py-2.5 text-[0.9375rem] leading-snug shadow-sm [overflow-wrap:anywhere] wide:justify-start wide:p-4 wide:text-base wide:leading-snug dark:border-primary-dark/30 dark:bg-accent-3">
-                    <span className="milestones-lit milestones-outline pointer-events-none absolute -inset-0.5 rounded-xl border-2 border-emphasis">
-                      <span className="absolute -left-px top-1/2 -m-1.5 h-3 w-3 rounded-full border-2 border-emphasis bg-emphasis wide:-top-px wide:left-1/2" />
-                    </span>
-                    <strong className="mb-1 text-lg text-primary dark:text-primary-dark">
+                  <div
+                    className={cn(
+                      "relative flex h-full flex-col justify-center rounded-3xl px-5 py-4 text-[0.9375rem] leading-snug [overflow-wrap:anywhere] [print-color-adjust:exact] wide:justify-start wide:px-6 wide:pb-7 wide:pt-8 wide:text-base wide:leading-snug forced-colors:border-2",
+                      milestone.card
+                    )}
+                  >
+                    <span className="milestones-lit milestones-landing absolute left-0 top-1/2 -m-[0.40625rem] h-[0.8125rem] w-[0.8125rem] rounded-full bg-emphasis wide:left-1/2 wide:top-0 forced-colors:!bg-[CanvasText]" />
+                    <strong className="mb-1 text-xl font-bold leading-tight tracking-tight wide:mb-2 wide:text-2xl wide:leading-tight">
                       {`By week ${getWeek(milestone, pace)}`}
                     </strong>
                     <p>{milestone.result}</p>

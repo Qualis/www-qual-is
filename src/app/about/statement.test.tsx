@@ -32,4 +32,12 @@ describe("Statement", () => {
       screen.getByRole("img", { name: "Sean Van Osselaer (SVO)" }).parentElement
     ).toHaveClass("rounded-full", "bg-accent-2");
   });
+
+  it("should write the sentence in the dark blue of the palette", () => {
+    render(<Statement />);
+
+    expect(screen.getByRole("heading", { level: 1 }).parentElement).toHaveClass(
+      "text-accent-3"
+    );
+  });
 });
