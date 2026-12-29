@@ -338,7 +338,7 @@ describe("Services", () => {
   it("should render CTA section with background", () => {
     const { container } = render(<Services />);
 
-    const ctaSection = container.querySelector(".bg-primary\\/5");
+    const ctaSection = container.querySelector(".bg-accent-2.rounded-2xl");
     expect(ctaSection).toBeInTheDocument();
     expect(ctaSection).toHaveClass("rounded-2xl");
   });
@@ -354,7 +354,7 @@ describe("Services", () => {
   it("should give every service an icon", () => {
     const { container } = render(<Services />);
 
-    const icons = container.querySelectorAll(".bg-highlight\\/10 svg");
+    const icons = container.querySelectorAll(".bg-accent-2 svg");
     expect(icons.length).toBe(challenges.length);
   });
 

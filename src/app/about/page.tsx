@@ -100,7 +100,7 @@ export default function AboutPage() {
               </h2>
             </div>
 
-            <div className="bg-accent-1/30 dark:bg-accent-3/10 rounded-2xl p-8">
+            <div className="bg-accent-2 dark:bg-accent-1/5 rounded-2xl p-8">
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div>
                   <h3 className="text-lg font-semibold text-primary dark:text-primary-dark mb-3">
@@ -238,7 +238,7 @@ export default function AboutPage() {
 
         <section className="py-12 bg-accent-1/30 dark:bg-accent-3/5">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center bg-primary/5 dark:bg-accent-1/5 rounded-2xl p-8 lg:p-12">
+            <div className="text-center bg-accent-2 dark:bg-accent-1/5 rounded-2xl p-8 lg:p-12">
               <h2 className="text-3xl md:text-4xl font-bold text-primary dark:text-primary-dark mb-6">
                 Ready to transform your engineering organization?
               </h2>

@@ -235,7 +235,7 @@ function ServiceRow({
               "hidden h-9 w-9 shrink-0 rounded-lg p-1.5 motion-safe:transition-colors roomy:block",
               connection === "main"
                 ? "bg-highlight text-accent-3 dark:bg-highlight-dark"
-                : "bg-highlight/10 text-highlight dark:bg-highlight-dark/10 dark:text-highlight-dark"
+                : "bg-accent-2 text-primary dark:bg-primary-dark/10 dark:text-primary-dark"
             )}
           >
             <svg
