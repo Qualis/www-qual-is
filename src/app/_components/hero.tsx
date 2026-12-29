@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import React from "react";
 import {
   FILLED_BUTTON_ON_DARK,
   OUTLINED_BUTTON_ON_DARK,
 } from "./button-styles";
+import { HowIHelpLink } from "./how-i-help-link";
 import { ContactModal } from "./modal/contact-modal";
 import { NightSky } from "./night-sky";
 
@@ -42,12 +42,9 @@ export function Hero() {
           >
             Reach out
           </button>
-          <Link
-            href="/#services"
+          <HowIHelpLink
             className={`${OUTLINED_BUTTON_ON_DARK} px-8 py-4 text-lg`}
-          >
-            How I help
-          </Link>
+          />
         </div>
       </NightSky>
 

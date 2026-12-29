@@ -9,7 +9,10 @@ import {
 } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { LinkProps } from "next/link";
+import { goToSection } from "@/lib/glide";
 import { ReadingLine } from "./reading-line";
+
+vi.mock("@/lib/glide", () => ({ goToSection: vi.fn() }));
 
 const { stopNextNavigation } = vi.hoisted(() => ({
   stopNextNavigation: vi.fn(),
@@ -126,13 +129,11 @@ describe("ReadingLine", () => {
     document.head.innerHTML =
       "<style>html { scroll-padding-top: 100px }</style>";
     history.replaceState(null, "", "/posts/example");
-    vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(
-      () => {}
-    );
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.mocked(goToSection).mockReset();
     document.head.innerHTML = "";
   });
 
@@ -342,40 +343,12 @@ describe("ReadingLine", () => {
       fireEvent.click(getSectionLink("Problem"));
     }
 
-    function preferReducedMotion(isPreferred: boolean) {
-      vi.spyOn(window, "matchMedia").mockReturnValue({
-        matches: isPreferred,
-      } as MediaQueryList);
-    }
-
-    it("should scroll smoothly to its heading", () => {
-      preferReducedMotion(false);
+    it("should go to its heading", () => {
       renderReadingLine();
 
       pickProblem();
 
-      const scroll = vi.mocked(getProblemHeading().scrollIntoView);
-      expect(scroll.mock.contexts).toEqual([getProblemHeading()]);
-      expect(scroll).toHaveBeenCalledWith({ behavior: "smooth" });
-    });
-
-    it("should jump to its heading when the reader prefers reduced motion", () => {
-      preferReducedMotion(true);
-      renderReadingLine();
-
-      pickProblem();
-
-      expect(getProblemHeading().scrollIntoView).toHaveBeenCalledWith({
-        behavior: "auto",
-      });
-    });
-
-    it("should move keyboard focus to its heading", () => {
-      renderReadingLine();
-
-      pickProblem();
-
-      expect(getProblemHeading()).toHaveFocus();
+      expect(goToSection).toHaveBeenCalledExactlyOnceWith(getProblemHeading());
     });
 
     it("should not load the post again", () => {
@@ -385,24 +358,6 @@ describe("ReadingLine", () => {
       pickProblem();
 
       expect(stopNextNavigation).toHaveBeenCalledOnce();
-    });
-
-    it("should put the section in the address", () => {
-      renderReadingLine();
-
-      pickProblem();
-
-      expect(window.location.hash).toBe("#problem");
-    });
-
-    it("should add one history entry when the same section is picked twice", () => {
-      renderReadingLine();
-      const entriesBefore = history.length;
-
-      pickProblem();
-      pickProblem();
-
-      expect(history.length).toBe(entriesBefore + 1);
     });
   });
 
@@ -582,9 +537,9 @@ describe("ReadingLine", () => {
 
       fireEvent.click(getSectionLink("Effect"));
 
-      expect(
+      expect(goToSection).toHaveBeenCalledExactlyOnceWith(
         screen.getByRole("heading", { name: "Effect heading" })
-      ).toHaveFocus();
+      );
     });
   });
 });

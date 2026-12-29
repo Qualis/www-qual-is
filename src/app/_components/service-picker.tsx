@@ -4,6 +4,7 @@ import cn from "classnames";
 import React from "react";
 import { flushSync } from "react-dom";
 import { getConnectionPath, type Point } from "@/lib/connectionPath";
+import { glideTo } from "@/lib/glide";
 import { FILLED_BUTTON } from "./button-styles";
 import {
   challenges,
@@ -86,16 +87,6 @@ export function getMessageCount(count: number) {
 function getAnnouncement({ title }: Challenge, { alsoHelps }: Problem) {
   const other = challenges.find(({ id }) => id === alsoHelps);
   return `Service: ${title}.${other ? ` Also: ${other.title}.` : ""}`;
-}
-
-function scrollClearOfBars(row: Element | null) {
-  const { matches: isReducedMotionPreferred } = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  );
-  row?.scrollIntoView({
-    block: "nearest",
-    behavior: isReducedMotionPreferred ? "auto" : "smooth",
-  });
 }
 
 interface LinesProps {
@@ -434,7 +425,7 @@ export function ServicePicker({
       );
       onToggle(problem.text);
     });
-    scrollClearOfBars(button.closest("li"));
+    glideTo(button.closest("li") as HTMLElement, "nearest");
   }
 
   return (

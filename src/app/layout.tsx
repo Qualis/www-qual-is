@@ -41,12 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      data-mode="system"
-      data-scroll-behavior="smooth"
-    >
+    <html lang="en" suppressHydrationWarning data-mode="system">
       <head>
         <script
           defer

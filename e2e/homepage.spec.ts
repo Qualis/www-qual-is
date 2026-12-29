@@ -213,10 +213,31 @@ test.describe("Homepage", () => {
     await expect(
       page.getByRole("heading", { name: "How I help as your fractional CTO" })
     ).toBeInViewport();
-    const steps = await page.evaluate(
-      () => (window as unknown as { places: number[] }).places.length
-    );
-    expect(steps).toBeGreaterThan(3);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (window as unknown as { places: number[] }).places.length
+        )
+      )
+      .toBeGreaterThan(10);
+  });
+
+  test("should return to the top when the visitor goes back on the way to how I help", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await page
+      .locator("main")
+      .getByRole("link", { name: "How I help" })
+      .evaluate(async (element: HTMLAnchorElement) => {
+        element.click();
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        window.history.back();
+      });
+    await page.waitForTimeout(1000);
+
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 
   async function getScrolledDistances(page: Page) {

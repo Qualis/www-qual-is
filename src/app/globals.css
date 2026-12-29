@@ -112,10 +112,6 @@ html:has(.picks-bar) {
   @apply scroll-pb-24;
 }
 
-html:has(#services) {
-  @apply motion-safe:scroll-smooth;
-}
-
 html:has(.post-text) {
   @apply scroll-pt-36 lg:scroll-pt-24;
 }

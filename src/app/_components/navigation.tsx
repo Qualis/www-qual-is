@@ -3,6 +3,7 @@
 import { ThemeSwitcher } from "./theme-switcher";
 import SocialLinks from "./social-links";
 import Link from "next/link";
+import { HowIHelpLink } from "./how-i-help-link";
 import { useState } from "react";
 
 export function Navigation() {
@@ -37,12 +38,7 @@ export function Navigation() {
           </Link>
 
           <div className="hidden md:flex items-center space-x-8">
-            <Link
-              href="/#services"
-              className="text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors"
-            >
-              How I help
-            </Link>
+            <HowIHelpLink className="text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors" />
             <Link
               href="/about"
               className="text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors"
@@ -90,13 +86,10 @@ export function Navigation() {
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-primary/10">
             <div className="flex flex-col space-y-2">
-              <Link
-                href="/#services"
+              <HowIHelpLink
                 className="block w-full text-center py-3 px-4 text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 hover:bg-primary/5 rounded-lg transition-all"
                 onClick={() => setIsMenuOpen(false)}
-              >
-                How I help
-              </Link>
+              />
               <Link
                 href="/about"
                 className="block w-full text-center py-3 px-4 text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 hover:bg-primary/5 rounded-lg transition-all"
