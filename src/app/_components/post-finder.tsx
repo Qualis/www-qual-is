@@ -7,6 +7,7 @@ import {
   ReactNode,
   Suspense,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -38,6 +39,7 @@ type Props = {
 
 const SLIDING_POSTS = 4;
 const HEADER_HEIGHT = 64;
+const ADDRESS_PAUSE = 1000;
 const NO_FILTERS = { search: "", topic: ANY, age: ANY };
 
 function ignoreInterruption() {}
@@ -99,27 +101,51 @@ export function PostFinder({ topics, posts, builtOn, children }: Props) {
   const today = useSyncExternalStore(neverChange, getToday, () => builtOn);
   const { isHidden, setIsHidden } = useHiddenPanel();
   const latestQuery = useRef(EVERY_POST);
+  const knownAddress = useRef(writePostQuery(EVERY_POST));
+  const addressPause = useRef<ReturnType<typeof setTimeout>>(undefined);
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLUListElement>(null);
 
   const followAddress = useCallback(() => {
     const next = readPostQuery(window.location.search, topics);
-    if (writePostQuery(next) !== writePostQuery(latestQuery.current)) {
+    const address = writePostQuery(next);
+    if (address !== knownAddress.current) {
+      knownAddress.current = address;
       latestQuery.current = next;
       setQuery(next);
       setShownQuery(next);
     }
   }, [topics]);
 
+  useEffect(() => () => clearTimeout(addressPause.current), []);
+
+  const writeAddress = () => {
+    const address = writePostQuery(latestQuery.current);
+    const isBehind = address !== knownAddress.current;
+    if (isBehind) {
+      knownAddress.current = address;
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${address}`
+      );
+    }
+    return isBehind;
+  };
+
+  const writeAddressNowAndThen = () => {
+    if (addressPause.current === undefined && writeAddress()) {
+      addressPause.current = setTimeout(() => {
+        addressPause.current = undefined;
+        writeAddressNowAndThen();
+      }, ADDRESS_PAUSE);
+    }
+  };
+
   const remember = (change: Partial<PostQuery>) => {
     const next = { ...latestQuery.current, limit: POSTS_PER_STEP, ...change };
     latestQuery.current = next;
     setQuery(next);
-    window.history.replaceState(
-      null,
-      "",
-      `${window.location.pathname}${writePostQuery(next)}`
-    );
     return next;
   };
 
@@ -131,13 +157,17 @@ export function PostFinder({ topics, posts, builtOn, children }: Props) {
 
   const slideTo = (change: Partial<PostQuery>) => {
     remember(change);
+    writeAddress();
     slideToNewPlaces(() => {
       flushSync(() => setShownQuery(latestQuery.current));
       showFirstPosts();
     });
   };
 
-  const search = (text: string) => setShownQuery(remember({ search: text }));
+  const search = (text: string) => {
+    setShownQuery(remember({ search: text }));
+    writeAddressNowAndThen();
+  };
 
   const removeFilters = (change: Partial<PostQuery>) => {
     heading.current?.focus({ preventScroll: true });
@@ -147,6 +177,7 @@ export function PostFinder({ topics, posts, builtOn, children }: Props) {
   const showMore = () => {
     const { limit } = latestQuery.current;
     flushSync(() => setShownQuery(remember({ limit: limit + POSTS_PER_STEP })));
+    writeAddress();
     list.current
       ?.querySelectorAll<HTMLElement>("a[href^='/posts/']")
       .item(limit)
@@ -195,6 +226,7 @@ export function PostFinder({ topics, posts, builtOn, children }: Props) {
           }
           onChange={slideTo}
           onSearch={search}
+          onSearchEnd={writeAddress}
           onDone={goToPosts}
           isHidden={isHidden}
           onHide={pushPanelAside}
