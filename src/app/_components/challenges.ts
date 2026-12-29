@@ -25,7 +25,7 @@ export const challenges: readonly Challenge[] = [
     iconPath: "M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
     title: "Faster, more predictable delivery",
     description:
-      "I find what's holding up your roadmap, fix it with your team, and put simple habits in place so features ship faster.",
+      "I find what's holding up your roadmap, fix it with your team, and put simple habits in place so features ship faster and when you expect them.",
     problems: [
       {
         text: "Features take months to ship",
@@ -74,7 +74,7 @@ export const challenges: readonly Challenge[] = [
     iconPath: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
     title: "Senior technical leadership, part-time",
     description:
-      "I guide your architecture, technology choices and team, for as much or as little time as your stage needs.",
+      "I guide your architecture, technology choices and team, from one to three days a week.",
     problems: [
       {
         text: "We need senior technical leadership",
@@ -89,7 +89,7 @@ export const challenges: readonly Challenge[] = [
     iconPath: "M13 10V3L4 14h7v7l9-11h-7z",
     title: "Ready for funding or rapid growth",
     description:
-      "I assess your systems, show you the risks that investors or fast growth would expose, and get the foundations ready.",
+      "I assess your systems, show you the risks that investors, a buyer or fast growth would expose, and fix the ones that matter most.",
     problems: [
       { text: "Fundraising is coming up" },
       {
