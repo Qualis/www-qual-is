@@ -96,19 +96,26 @@ test.describe("Individual Post Page", () => {
     await expect(twitterCard).toHaveAttribute("content", /.+/);
   });
 
-  test("should show the date at the left, right above the banner", async ({
+  test("should show the date in the middle, right above the banner", async ({
     page,
   }) => {
     await page.goto("/posts/leadership-and-management");
     const getPlace = (locator: Locator) =>
       locator.evaluate((element) => element.getBoundingClientRect().toJSON());
 
-    const date = await getPlace(page.getByText(/^Published on/));
+    const date = await page.getByText(/^Published on/).evaluate((element) => {
+      const text = document.createRange();
+      text.selectNodeContents(element);
+      return text.getBoundingClientRect().toJSON();
+    });
     const banner = await getPlace(
       page.locator("article div", { has: page.locator("h1") }).nth(1)
     );
 
-    expect(date.left).toBeCloseTo(banner.left, 0);
+    expect((date.left + date.right) / 2).toBeCloseTo(
+      (banner.left + banner.right) / 2,
+      0
+    );
     expect(banner.top - date.bottom).toBeGreaterThanOrEqual(0);
     expect(banner.top - date.bottom).toBeLessThan(date.height);
   });
