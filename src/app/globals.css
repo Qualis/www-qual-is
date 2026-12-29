@@ -180,8 +180,27 @@ html:has(.post-text) {
   }
 }
 
+.night-sky {
+  --sky-lag: 15%;
+  --text-lag: 0;
+}
+
+@media (max-width: 639px) {
+  .night-sky {
+    --sky-lag: 30%;
+    --text-lag: 0.1;
+  }
+}
+
+@media (min-width: 1024px), (min-width: 640px) and (min-height: 48rem) {
+  .night-sky {
+    --sky-lag: 70%;
+    --text-lag: 0.3;
+  }
+}
+
 @supports (animation-timeline: --hero) {
-  @media screen and (prefers-reduced-motion: no-preference) and ((min-width: 1024px) or ((min-width: 640px) and (min-height: 48rem))) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     .night-sky {
       view-timeline: --hero block;
       view-timeline-inset: var(--header-height) 0px;
@@ -195,11 +214,11 @@ html:has(.post-text) {
     }
 
     .night-sky-backdrop {
-      --lag: 70%;
+      --lag: var(--sky-lag);
     }
 
     .night-sky-text {
-      --lag: calc(0.3 * (100svh - var(--header-height)));
+      --lag: calc(var(--text-lag) * (100svh - var(--header-height)));
     }
   }
 }

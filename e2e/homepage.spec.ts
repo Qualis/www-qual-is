@@ -306,15 +306,26 @@ test.describe("Homepage", () => {
     expect(await getScrolledDistances(page)).toEqual([90, 210, 300]);
   });
 
-  for (const [name, viewport] of [
-    ["phone", PHONE],
-    ["phone held sideways", { width: 844, height: 390 }],
+  for (const [name, viewport, distances] of [
+    ["phone", PHONE, [210, 278, 300]],
+    ["phone held sideways", { width: 844, height: 390 }, [255, 300, 300]],
   ] as const) {
-    test(`should scroll everything together on a ${name}`, async ({ page }) => {
+    test(`should scroll the sky a little slower than the page on a ${name}`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(
+        browserName === "firefox",
+        "Firefox has no animations that follow the scroll yet"
+      );
       await page.setViewportSize(viewport);
       await page.goto("/");
 
-      expect(await getScrolledDistances(page)).toEqual([300, 300, 300]);
+      const scrolled = await getScrolledDistances(page);
+
+      distances.forEach((distance, layer) =>
+        expect(Math.abs((scrolled.at(layer) ?? 0) - distance)).toBeLessThan(3)
+      );
     });
   }
 
@@ -502,7 +513,7 @@ test.describe("Homepage", () => {
     expect(Math.round(bottom)).toBe(900);
   });
 
-  test("should show SVO and both buttons on the first screen of a phone", async ({
+  test("should show both buttons on the first screen of a phone", async ({
     page,
   }) => {
     await page.setViewportSize(PHONE);
@@ -515,9 +526,47 @@ test.describe("Homepage", () => {
     await expect(hero.getByRole("link", { name: "How I help" })).toBeInViewport(
       { ratio: 1 }
     );
-    await expect(hero.locator(".night-sky-text + div")).toBeInViewport({
-      ratio: 1,
+  });
+
+  function getPlaceOfSvo(page: Page) {
+    return getHero(page).evaluate((hero) => {
+      const canvas = hero.querySelector("canvas") as HTMLElement;
+      const slot = hero.querySelector(".night-sky-text + div") as HTMLElement;
+      const buttons = hero.querySelector(".night-sky-text") as HTMLElement;
+      const top =
+        canvas.getBoundingClientRect().top +
+        slot.getBoundingClientRect().top -
+        hero.getBoundingClientRect().top;
+      return {
+        spaceAbove: top - buttons.getBoundingClientRect().bottom,
+        spaceBelow:
+          Math.min(hero.getBoundingClientRect().bottom, window.innerHeight) -
+          (top + slot.offsetHeight),
+      };
     });
+  }
+
+  test("should bring the whole of SVO into view when a phone is scrolled", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+
+    await page.evaluate(() =>
+      window.scrollTo({ top: 250, behavior: "instant" })
+    );
+    await waitForNextFrames(page);
+
+    expect((await getPlaceOfSvo(page)).spaceBelow).toBeGreaterThanOrEqual(0);
+  });
+
+  test("should leave space between the buttons and SVO on a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+
+    expect((await getPlaceOfSvo(page)).spaceAbove).toBeGreaterThanOrEqual(40);
   });
 
   test("should put the buttons of the hero below each other when the text of a phone is twice as large", async ({
