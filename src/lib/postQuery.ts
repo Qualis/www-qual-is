@@ -1,7 +1,7 @@
 import { format, parseISO, subMonths } from "date-fns";
 import { PostSummary } from "@/interfaces/post";
 
-export const POSTS_PER_STEP = 10;
+export const POSTS_PER_STEP = 12;
 export const ANY = "any";
 
 interface Choice {

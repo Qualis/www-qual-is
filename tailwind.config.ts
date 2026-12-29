@@ -3,6 +3,7 @@ import plugin from "tailwindcss/plugin";
 
 const palette = {
   white: "#FFFFFF",
+  lightGrey: "#F9FAFB",
   lightBlue: "#E0F0FF",
   secondaryBlue: "#2C94EE",
   mainBlue: "#1D3FC4",
@@ -29,6 +30,7 @@ const config: Config = {
         "accent-1": palette.white,
         "accent-2": palette.lightBlue,
         "accent-3": palette.darkBlue,
+        quiet: palette.lightGrey,
         primary: palette.mainBlue,
         "primary-dark": palette.secondaryBlue,
         highlight: palette.yellow,

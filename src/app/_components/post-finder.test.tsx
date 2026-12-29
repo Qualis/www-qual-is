@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { PostSummary } from "@/interfaces/post";
 import { PostFinder } from "./post-finder";
@@ -36,7 +36,7 @@ const POSTS: PostSummary[] = [
   createPost("Meetings", { topic: "manage", date: "2022-12-01" }),
 ];
 
-const MANY_POSTS = Array.from({ length: 23 }, (_, index) =>
+const MANY_POSTS = Array.from({ length: 27 }, (_, index) =>
   createPost(`Post ${index + 1}`, {
     date: `2026-11-${String(28 - index).padStart(2, "0")}`,
   })
@@ -44,7 +44,9 @@ const MANY_POSTS = Array.from({ length: 23 }, (_, index) =>
 
 function renderFinder(posts = POSTS) {
   return render(
-    <PostFinder topics={TOPICS} posts={posts} builtOn="2026-12-29" />
+    <PostFinder topics={TOPICS} posts={posts} builtOn="2026-12-29">
+      <h1>Musings</h1>
+    </PostFinder>
   );
 }
 
@@ -54,7 +56,7 @@ function openAddress(address: string) {
 }
 
 function getHeading() {
-  return screen.getByRole("heading", { level: 2 });
+  return screen.getByRole("heading", { level: 2, name: /posts?$/ });
 }
 
 function getCards() {
@@ -101,6 +103,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  localStorage.clear();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -114,7 +117,11 @@ describe("PostFinder", () => {
   });
 
   it("should count ages from the day of the visit rather than of the build", () => {
-    render(<PostFinder topics={TOPICS} posts={POSTS} builtOn="2023-01-01" />);
+    render(
+      <PostFinder topics={TOPICS} posts={POSTS} builtOn="2023-01-01">
+        <h1>Musings</h1>
+      </PostFinder>
+    );
 
     choose(/^Past 3 months/);
 
@@ -123,7 +130,9 @@ describe("PostFinder", () => {
 
   it("should count ages from the day of the build when prepared on the server", () => {
     const html = renderToString(
-      <PostFinder topics={TOPICS} posts={POSTS} builtOn="2030-01-01" />
+      <PostFinder topics={TOPICS} posts={POSTS} builtOn="2030-01-01">
+        <h1>Musings</h1>
+      </PostFinder>
     );
 
     expect(html).toMatch(/value="year"[^>]*disabled|disabled[^>]*value="year"/);
@@ -272,30 +281,30 @@ describe("PostFinder", () => {
   });
 
   describe("long lists", () => {
-    it("should show ten posts at first", () => {
+    it("should show twelve posts at first", () => {
       renderFinder(MANY_POSTS);
 
-      expect(getCards()).toHaveLength(10);
+      expect(getCards()).toHaveLength(12);
     });
 
     it("should still link to the posts that are not shown yet", () => {
       const { container } = renderFinder(MANY_POSTS);
 
-      expect(container.querySelectorAll("a[href^='/posts/']")).toHaveLength(23);
+      expect(container.querySelectorAll("a[href^='/posts/']")).toHaveLength(27);
     });
 
-    it("should show ten more when asked", () => {
+    it("should show twelve more when asked", () => {
       renderFinder(MANY_POSTS);
 
-      click("Show 10 more");
+      click("Show 12 more");
 
-      expect(getCards()).toHaveLength(20);
+      expect(getCards()).toHaveLength(24);
     });
 
-    it("should say how many are left when there are fewer than ten", () => {
+    it("should say how many are left when there are fewer than twelve", () => {
       renderFinder(MANY_POSTS);
 
-      click("Show 10 more");
+      click("Show 12 more");
 
       expect(
         screen.getByRole("button", { name: "Show 3 more" })
@@ -313,18 +322,18 @@ describe("PostFinder", () => {
     it("should move the focus to the first new post", () => {
       renderFinder(MANY_POSTS);
 
-      click("Show 10 more");
+      click("Show 12 more");
 
-      expect(screen.getByRole("link", { name: "Post 11" })).toHaveFocus();
+      expect(screen.getByRole("link", { name: "Post 13" })).toHaveFocus();
     });
 
-    it("should go back to ten posts when a filter changes", () => {
-      openAddress("/blog?limit=20");
+    it("should go back to twelve posts when a filter changes", () => {
+      openAddress("/blog?limit=24");
       renderFinder(MANY_POSTS);
 
       choose(/^engineer/i);
 
-      expect(getCards()).toHaveLength(10);
+      expect(getCards()).toHaveLength(12);
     });
   });
 
@@ -351,7 +360,9 @@ describe("PostFinder", () => {
 
       openAddress("/blog");
       rerender(
-        <PostFinder topics={TOPICS} posts={POSTS} builtOn="2026-12-29" />
+        <PostFinder topics={TOPICS} posts={POSTS} builtOn="2026-12-29">
+          <h1>Musings</h1>
+        </PostFinder>
       );
 
       expect(getTitles()).toHaveLength(4);
@@ -375,6 +386,108 @@ describe("PostFinder", () => {
       choose(/^lead/i);
 
       expect(scroll).not.toHaveBeenCalled();
+    });
+  });
+
+  it("should show the introduction of the page above the posts", () => {
+    renderFinder();
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Musings"
+    );
+  });
+
+  describe("hiding the panel", () => {
+    function hidePanel() {
+      click("Hide filters");
+    }
+
+    function getPanel() {
+      return within(screen.getByRole("search"));
+    }
+
+    it("should offer to show the filters again once they are hidden", () => {
+      renderFinder();
+
+      hidePanel();
+
+      expect(
+        screen.getByRole("button", { name: "Show Filters" })
+      ).toBeInTheDocument();
+    });
+
+    it("should show the filters again when asked", () => {
+      renderFinder();
+      hidePanel();
+
+      click("Show Filters");
+
+      expect(
+        screen.getByRole("button", { name: "Hide filters" })
+      ).toBeInTheDocument();
+    });
+
+    it("should say how many filters are on while they are hidden", () => {
+      renderFinder();
+      choose(/^lead/i);
+
+      hidePanel();
+
+      expect(
+        getPanel().getByRole("button", { name: "Show Filters (1)" })
+      ).toBeInTheDocument();
+    });
+
+    it("should stay hidden on the next visit", () => {
+      const { unmount } = renderFinder();
+      hidePanel();
+      unmount();
+
+      renderFinder();
+
+      expect(
+        screen.getByRole("button", { name: "Show Filters" })
+      ).toBeInTheDocument();
+    });
+
+    it("should start with the filters shown when prepared on the server", () => {
+      renderFinder();
+      hidePanel();
+
+      const html = renderToString(
+        <PostFinder topics={TOPICS} posts={POSTS} builtOn="2026-12-29">
+          <h1>Musings</h1>
+        </PostFinder>
+      );
+
+      expect(html).toContain("Hide<");
+    });
+
+    it("should keep the first post in view where it was", () => {
+      renderFinder();
+      const scrollBy = vi.spyOn(window, "scrollBy").mockReturnValue(undefined);
+      const [above, inView] = getCards();
+      vi.spyOn(above as Element, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(0, -200, 100, 100)
+      );
+      vi.spyOn(inView as Element, "getBoundingClientRect")
+        .mockReturnValueOnce(new DOMRect(0, 300, 100, 100))
+        .mockReturnValueOnce(new DOMRect(0, 300, 100, 100))
+        .mockReturnValueOnce(new DOMRect(0, 120, 100, 100));
+
+      hidePanel();
+
+      expect(scrollBy).toHaveBeenCalledWith({ top: -180, behavior: "instant" });
+    });
+
+    it("should stay in place when no post matches", () => {
+      renderFinder();
+      const scrollBy = vi.spyOn(window, "scrollBy").mockReturnValue(undefined);
+      typeSearch("nothing");
+
+      hidePanel();
+
+      expect(scrollBy).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
     });
   });
 

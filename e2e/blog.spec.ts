@@ -108,7 +108,7 @@ test.describe("Blog Page", () => {
     page,
   }) => {
     await page.goto("/blog");
-    await page.getByRole("button", { name: "Show 10 more" }).click();
+    await page.getByRole("button", { name: "Show 12 more" }).click();
     const post = page.locator("a[href^='/posts/']:visible").nth(15);
     await post.scrollIntoViewIfNeeded();
     const href = await post.getAttribute("href");
@@ -143,6 +143,42 @@ test.describe("Blog Page", () => {
 
     await expect(page).toHaveURL("/blog");
     await expect(count).not.toHaveText(filteredCount ?? "");
+  });
+
+  test.describe("on a computer", () => {
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    test("should run the filters from the menu bar to the footer", async ({
+      page,
+    }) => {
+      await page.goto("/blog");
+
+      const [menu, panel, footer] = await Promise.all(
+        [
+          page.locator("nav").first(),
+          page.getByRole("search"),
+          page.locator("footer"),
+        ].map((part) => part.boundingBox())
+      );
+
+      expect(Math.round(panel?.y ?? 0)).toBe(Math.round(menu?.height ?? -1));
+      expect(Math.round((panel?.y ?? 0) + (panel?.height ?? 0))).toBe(
+        Math.round(footer?.y ?? -1)
+      );
+    });
+
+    test("should give the posts more room when the filters are hidden", async ({
+      page,
+    }) => {
+      await page.goto("/blog");
+      const list = page.locator("main ul");
+      const width = (await list.boundingBox())?.width ?? 0;
+
+      await page.getByRole("button", { name: "Hide filters" }).click();
+
+      await expect(page.getByRole("searchbox")).toBeHidden();
+      expect((await list.boundingBox())?.width).toBeGreaterThan(width + 200);
+    });
   });
 
   test("should link to every post before more are asked for", async ({

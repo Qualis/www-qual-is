@@ -1,8 +1,10 @@
 "use client";
 
+import cn from "classnames";
 import { format } from "date-fns";
 import { useSearchParams } from "next/navigation";
 import {
+  ReactNode,
   Suspense,
   useCallback,
   useLayoutEffect,
@@ -26,11 +28,13 @@ import {
 import { OUTLINED_BUTTON } from "./button-styles";
 import { FilterPanel } from "./filter-panel";
 import { PostCard } from "./post-card";
+import { useHiddenPanel } from "./use-hidden-panel";
 
 type Props = {
   topics: string[];
   posts: PostSummary[];
   builtOn: string;
+  children: ReactNode;
 };
 
 const SLIDING_POSTS = 4;
@@ -58,6 +62,16 @@ function slideToNewPlaces(changePosts: () => void) {
   document.startViewTransition(changePosts).ready.catch(ignoreInterruption);
 }
 
+function getTop(element: Element | null | undefined) {
+  return element?.getBoundingClientRect().top ?? 0;
+}
+
+function findFirstInView(list: Element | null) {
+  return [...(list?.children ?? [])].find(
+    (post) => getTop(post) >= HEADER_HEIGHT
+  );
+}
+
 function AddressWatcher({ onChange }: { onChange: () => void }) {
   const address = useSearchParams();
   useLayoutEffect(onChange, [address, onChange]);
@@ -80,10 +94,11 @@ function getActiveFilters({ topic, age, search }: PostQuery) {
   ].filter(({ isActive }) => isActive);
 }
 
-export function PostFinder({ topics, posts, builtOn }: Props) {
+export function PostFinder({ topics, posts, builtOn, children }: Props) {
   const [query, setQuery] = useState(EVERY_POST);
   const [shownQuery, setShownQuery] = useState(EVERY_POST);
   const today = useSyncExternalStore(neverChange, getToday, () => builtOn);
+  const { isHidden, setIsHidden } = useHiddenPanel();
   const latestQuery = useRef(EVERY_POST);
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -110,8 +125,7 @@ export function PostFinder({ topics, posts, builtOn }: Props) {
   };
 
   const showFirstPosts = () => {
-    const top = Number(heading.current?.getBoundingClientRect().top);
-    if (top < HEADER_HEIGHT) {
+    if (getTop(heading.current) < HEADER_HEIGHT) {
       heading.current?.scrollIntoView();
     }
   };
@@ -145,117 +159,149 @@ export function PostFinder({ topics, posts, builtOn }: Props) {
     heading.current?.scrollIntoView();
   };
 
+  const pushPanelAside = (isAside: boolean) => {
+    const post = findFirstInView(list.current);
+    const oldTop = getTop(post);
+    flushSync(() => setIsHidden(isAside));
+    window.scrollBy({ top: getTop(post) - oldTop, behavior: "instant" });
+  };
+
   const foundPosts = findPosts(posts, shownQuery, today);
   const remaining = foundPosts.length - shownQuery.limit;
   const activeFilters = getActiveFilters(query);
+  const contentEdges = cn(
+    "lg:pr-[var(--page-edge)]",
+    isHidden ? "lg:pl-[max(2.5rem,calc(var(--page-edge)-5rem))]" : "lg:pl-10"
+  );
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:gap-10">
+    <div className="[container-type:inline-size]">
       <Suspense>
         <AddressWatcher onChange={followAddress} />
       </Suspense>
-      <FilterPanel
-        query={query}
-        topics={topics}
-        countPosts={(change) =>
-          findPosts(posts, { ...query, ...change }, today).length
-        }
-        onChange={slideTo}
-        onSearch={search}
-        onDone={goToPosts}
-      />
-      <section aria-labelledby="found-posts">
-        <div className="mb-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
-          <h2
-            id="found-posts"
-            ref={heading}
-            tabIndex={-1}
-            aria-live="polite"
-            className="text-xl font-bold text-accent-3 outline-none dark:text-accent-1"
-          >
-            {foundPosts.length} {foundPosts.length === 1 ? "post" : "posts"}
-          </h2>
-          {activeFilters.length > 0 && (
-            <div className="order-1 flex w-full flex-wrap gap-2 sm:order-none sm:w-auto">
-              {activeFilters.map(({ label, removal }) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => removeFilters(removal)}
-                  className="rounded-full bg-accent-2 px-4 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-accent-1 dark:bg-accent-1/10 dark:text-accent-1 dark:hover:bg-primary"
-                >
-                  <span className="sr-only">Remove </span>
-                  <span className="inline-block first-letter:uppercase">
+      <div className="grid grid-cols-1 [--page-edge:max(2rem,calc(50cqw-38rem))] lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+        <div
+          className={cn(
+            "px-4 pb-10 pt-16 sm:px-6 lg:col-start-2 lg:row-start-1 lg:pt-12",
+            contentEdges
+          )}
+        >
+          {children}
+        </div>
+        <FilterPanel
+          query={query}
+          topics={topics}
+          countPosts={(change) =>
+            findPosts(posts, { ...query, ...change }, today).length
+          }
+          onChange={slideTo}
+          onSearch={search}
+          onDone={goToPosts}
+          isHidden={isHidden}
+          onHide={pushPanelAside}
+        />
+        <section
+          aria-labelledby="found-posts"
+          className={cn(
+            "px-4 pb-20 pt-6 sm:px-6 lg:col-start-2 lg:row-start-2 lg:pt-0",
+            contentEdges
+          )}
+        >
+          <div className="mb-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
+            <h2
+              id="found-posts"
+              ref={heading}
+              tabIndex={-1}
+              aria-live="polite"
+              className="text-xl font-bold text-accent-3 outline-none dark:text-accent-1"
+            >
+              {foundPosts.length} {foundPosts.length === 1 ? "post" : "posts"}
+            </h2>
+            {activeFilters.length > 0 && (
+              <div className="order-1 flex w-full flex-wrap gap-2 sm:order-none sm:w-auto">
+                {activeFilters.map(({ label, removal }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => removeFilters(removal)}
+                    className="rounded-full bg-accent-2 px-4 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-accent-1 dark:bg-accent-1/10 dark:text-accent-1 dark:hover:bg-primary"
+                  >
+                    <span className="sr-only">Remove </span>
+                    <span className="inline-block first-letter:uppercase">
+                      {label}
+                    </span>{" "}
+                    <span aria-hidden="true">×</span>
+                  </button>
+                ))}
+                {activeFilters.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeFilters(NO_FILTERS)}
+                    className="px-1 py-1.5 text-sm font-semibold text-primary underline underline-offset-4 hover:text-accent-3 dark:text-primary-dark dark:hover:text-accent-1"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+            )}
+            <label className="ml-auto flex items-center gap-2 text-accent-3 unscripted:hidden dark:text-accent-1">
+              <span className="sr-only sm:not-sr-only">Sort by</span>
+              <select
+                value={query.sort}
+                onChange={({ target }) => slideTo({ sort: target.value })}
+                autoComplete="off"
+                className="rounded-full border border-primary/70 bg-accent-1 py-2 pl-4 pr-3 text-base font-semibold text-primary outline-offset-2 outline-primary focus-visible:outline focus-visible:outline-[3px] dark:border-primary-dark dark:bg-accent-3 dark:text-primary-dark dark:outline-primary-dark"
+              >
+                {SORTS.map(({ value, label }) => (
+                  <option key={value} value={value}>
                     {label}
-                  </span>{" "}
-                  <span aria-hidden="true">×</span>
-                </button>
-              ))}
-              {activeFilters.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => removeFilters(NO_FILTERS)}
-                  className="px-1 py-1.5 text-sm font-semibold text-primary underline underline-offset-4 hover:text-accent-3 dark:text-primary-dark dark:hover:text-accent-1"
-                >
-                  Clear all
-                </button>
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {foundPosts.length > 0 ? (
+            <ul
+              ref={list}
+              className={cn(
+                "grid grid-cols-1 gap-x-7 gap-y-9 sm:grid-cols-2",
+                isHidden && "xl:grid-cols-3"
               )}
+            >
+              {foundPosts.map((post, index) => (
+                <PostCard
+                  key={post.slug}
+                  post={post}
+                  isShown={index < shownQuery.limit}
+                  canSlide={index < SLIDING_POSTS}
+                />
+              ))}
+            </ul>
+          ) : (
+            <div className="rounded-2xl bg-accent-2 px-6 py-12 text-center text-lg text-accent-3 dark:bg-accent-1/5 dark:text-accent-1">
+              <p>No posts match these filters.</p>
+              <button
+                type="button"
+                onClick={() => removeFilters(NO_FILTERS)}
+                className="mt-4 font-bold text-primary underline underline-offset-4 dark:text-primary-dark"
+              >
+                Clear all filters
+              </button>
             </div>
           )}
-          <label className="ml-auto flex items-center gap-2 text-accent-3 unscripted:hidden dark:text-accent-1">
-            <span className="sr-only sm:not-sr-only">Sort by</span>
-            <select
-              value={query.sort}
-              onChange={({ target }) => slideTo({ sort: target.value })}
-              autoComplete="off"
-              className="rounded-full border border-primary/70 bg-accent-1 py-2 pl-4 pr-3 text-base font-semibold text-primary outline-offset-2 outline-primary focus-visible:outline focus-visible:outline-[3px] dark:border-primary-dark dark:bg-accent-3 dark:text-primary-dark dark:outline-primary-dark"
-            >
-              {SORTS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {foundPosts.length > 0 ? (
-          <ul
-            ref={list}
-            className="grid grid-cols-1 gap-x-7 gap-y-9 sm:grid-cols-2"
-          >
-            {foundPosts.map((post, index) => (
-              <PostCard
-                key={post.slug}
-                post={post}
-                isShown={index < shownQuery.limit}
-                canSlide={index < SLIDING_POSTS}
-              />
-            ))}
-          </ul>
-        ) : (
-          <div className="rounded-2xl bg-accent-2 px-6 py-12 text-center text-lg text-accent-3 dark:bg-accent-1/5 dark:text-accent-1">
-            <p>No posts match these filters.</p>
-            <button
-              type="button"
-              onClick={() => removeFilters(NO_FILTERS)}
-              className="mt-4 font-bold text-primary underline underline-offset-4 dark:text-primary-dark"
-            >
-              Clear all filters
-            </button>
-          </div>
-        )}
-        {remaining > 0 && (
-          <div className="mt-10 text-center unscripted:hidden">
-            <button
-              type="button"
-              onClick={showMore}
-              className={`${OUTLINED_BUTTON} px-8 py-3`}
-            >
-              Show {Math.min(remaining, POSTS_PER_STEP)} more
-            </button>
-          </div>
-        )}
-      </section>
+          {remaining > 0 && (
+            <div className="mt-10 text-center unscripted:hidden">
+              <button
+                type="button"
+                onClick={showMore}
+                className={`${OUTLINED_BUTTON} px-8 py-3`}
+              >
+                Show {Math.min(remaining, POSTS_PER_STEP)} more
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
