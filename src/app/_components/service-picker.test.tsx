@@ -575,6 +575,25 @@ describe("ServicePicker", () => {
       expect(getProblem(CAREFUL_RELEASES)).not.toHaveClass("roomy:opacity-50");
     });
 
+    it("should highlight only the problem under a mouse when there is one", () => {
+      render(<PickerOnPage />);
+      scrollTo({ [SLOW_CHANGES]: 290 });
+
+      hover(getProblem(CAREFUL_RELEASES));
+
+      expect(getProblem(SLOW_CHANGES)).not.toHaveClass("bg-highlight");
+    });
+
+    it("should colour the icon of the service when the browser has translated the problem", () => {
+      const translation = "Kleine Änderungen dauern Wochen";
+      render(<PickerOnPage />);
+      screen.getByText(SLOW_CHANGES).textContent = translation;
+
+      scrollTo({ [translation]: 290 });
+
+      expect(getIcon("technical-debt")).toHaveClass("bg-emphasis");
+    });
+
     it("should highlight nothing before the first problem is reached", () => {
       render(<PickerOnPage />);
 

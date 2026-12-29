@@ -87,9 +87,9 @@ function findProblemInMiddle(list: HTMLElement) {
   const middle = window.innerHeight / 2;
   const isPassed = list.getBoundingClientRect().bottom < middle;
   const reached = Array.from(
-    list.querySelectorAll<HTMLElement>("[aria-pressed]")
+    list.querySelectorAll<HTMLElement>("[data-problem]")
   ).filter((problem) => problem.getBoundingClientRect().top <= middle);
-  return isPassed ? null : (reached.at(-1)?.textContent ?? null);
+  return isPassed ? null : (reached.at(-1)?.dataset.problem ?? null);
 }
 
 export function getMessageCount(count: number) {
@@ -167,6 +167,7 @@ function ProblemButton({
   return (
     <button
       type="button"
+      data-problem={text}
       aria-pressed={isPicked}
       onClick={(event) => onPick(event.currentTarget)}
       onPointerEnter={({ pointerType }) =>
@@ -381,7 +382,8 @@ export function ServicePicker({
   const [announcement, setAnnouncement] = React.useState("");
   const hasTakenPart = React.useRef(picks.length > 0);
   const list = React.useRef<HTMLUListElement>(null);
-  const highlighted = scrolledTo ? [...lookedAt, scrolledTo] : lookedAt;
+  const highlighted =
+    scrolledTo && lookedAt.length === 0 ? [scrolledTo] : lookedAt;
   const connections = getConnections([...picks, ...highlighted]);
 
   const keepLinesAttached = React.useCallback((picker: HTMLDivElement) => {
