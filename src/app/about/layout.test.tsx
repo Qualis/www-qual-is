@@ -23,7 +23,9 @@ describe("AboutLayout", () => {
   });
 
   it("should export metadata with the correct title", () => {
-    expect(metadata.title).toBe("About Sean Van Osselaer | Fractional CTO");
+    expect(metadata.title).toBe(
+      "About Sean Van Osselaer (SVO) | Fractional CTO"
+    );
   });
 
   it("should export metadata with the correct description", () => {

@@ -51,7 +51,7 @@ describe("PostHeader", () => {
     render(<PostHeader {...defaultProps} authorName="SVO" />);
 
     expect(
-      screen.getByRole("link", { name: "Sean Van Osselaer" })
+      screen.getByRole("link", { name: "Sean Van Osselaer (SVO)" })
     ).toHaveAttribute("href", "/about");
   });
 

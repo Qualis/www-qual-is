@@ -9,7 +9,7 @@ describe("Statement", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Sean Van Osselaer is a fractional CTO connecting the dots between code, people and strategy",
+        name: "Sean Van Osselaer (SVO) is a fractional CTO connecting the dots between code, people and strategy",
       })
     ).toBeInTheDocument();
   });

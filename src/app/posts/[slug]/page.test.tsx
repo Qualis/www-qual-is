@@ -61,7 +61,7 @@ describe("Post page authorship", () => {
     const html = renderToStaticMarkup(await Post({ params }));
     const [aboveContent, belowContent] = html.split("Content here");
 
-    expect(aboveContent).toContain("Sean Van Osselaer</a>");
+    expect(aboveContent).toContain("Sean Van Osselaer (SVO)</a>");
     expect(belowContent).toContain('aria-label="About the author"');
   });
 });

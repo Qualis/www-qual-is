@@ -29,7 +29,7 @@ export function AuthorBox({ author }: Props) {
       <div>
         <p className="text-xl font-bold text-primary dark:text-primary-dark">
           <Link href="/about" className="underline underline-offset-4">
-            {siteAuthor.name}
+            {siteAuthor.nameWithInitials}
           </Link>
         </p>
         <p className="mt-1 text-base leading-relaxed text-accent-3 dark:text-accent-1">
