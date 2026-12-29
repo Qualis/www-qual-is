@@ -598,6 +598,17 @@ describe("ServicePicker", () => {
       expect(getProblem(SLOW_CHANGES)).toHaveAttribute("aria-pressed", "true");
     });
 
+    it("should not redraw while the browser measures the page for the first time", () => {
+      const { container } = render(
+        <PickerOnPage firstPicks={[SLOW_CHANGES]} />
+      );
+
+      act(() => {
+        ControllableResizeObserver.latest.notify();
+        expect(getLines(container)).toEqual([]);
+      });
+    });
+
     it("should move the lines along when the layout changes", () => {
       const { container } = render(<PickerOnPage />);
       placeDots({ "technical-debt": { left: 100, top: 0 } });

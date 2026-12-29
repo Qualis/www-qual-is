@@ -5,6 +5,7 @@ const LAPTOP = { width: 1280, height: 720 };
 const PHONE = { width: 390, height: 664 };
 const SMALL_PHONE = { width: 320, height: 568 };
 const NARROW_WINDOW = { width: 300, height: 568 };
+const EARLY_FONT = "preloaded with link preload was not used within";
 
 const problems = challenges.flatMap((challenge) => challenge.problems);
 const [cardAbove, cardToRead] = challenges;
@@ -464,6 +465,35 @@ test.describe("Homepage", () => {
     await waitForNextFrames(page);
 
     expect(errors).toEqual([]);
+  });
+
+  test("should report nothing in the console while a visitor clicks through the site", async ({
+    page,
+  }) => {
+    const reports: string[] = [];
+    page.on("pageerror", ({ message }) => reports.push(message));
+    page.on("console", (message) => {
+      const isReport = ["error", "warning"].includes(message.type());
+      if (isReport && !message.text().includes(EARLY_FONT)) {
+        reports.push(message.text());
+      }
+    });
+    await page.route("https://cloud.umami.is/**", (route) =>
+      route.fulfill({ contentType: "text/javascript", body: "" })
+    );
+
+    await page.goto("/");
+    await page.locator("a[href^='/posts/']").first().click();
+    await expect(page).toHaveURL(/\/posts\/.+/);
+    await page.getByRole("link", { name: "Back to blog" }).first().click();
+    await expect(page).toHaveURL("/blog");
+    await page.getByRole("link", { name: "qual.is" }).first().click();
+    await expect(page).toHaveURL("/");
+    await getClosingSection(page).getByRole("link", { name: "About" }).click();
+    await expect(page).toHaveURL("/about");
+    await waitForNextFrames(page);
+
+    expect(reports).toEqual([]);
   });
 
   test("should show a moving sky again when the visitor comes back", async ({
