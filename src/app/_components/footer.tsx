@@ -14,9 +14,9 @@ export default function Footer() {
   }
   return (
     <>
-      <footer className="bg-accent-1 border-t border-primary dark:bg-accent-3">
+      <footer className="dark border-t border-accent-3 bg-accent-3 [print-color-adjust:exact] dark:border-primary">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20 pb-6">
+          <div className="flex justify-between items-center h-20">
             <Link
               href="/"
               className="flex items-center space-x-2 transition-all duration-200 group"
