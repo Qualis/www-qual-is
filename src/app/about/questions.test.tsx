@@ -37,6 +37,16 @@ describe("Questions", () => {
     vi.useRealTimers();
   });
 
+  it("should write the questions in the darkest blue, and in white in dark mode", () => {
+    render(<Questions />);
+
+    screen
+      .getAllByRole("heading", { level: 3 })
+      .forEach((question) =>
+        expect(question).toHaveClass("text-accent-3", "dark:text-accent-1")
+      );
+  });
+
   it.each(faqs)("should answer $question", ({ question, answer }) => {
     render(<Questions />);
 
