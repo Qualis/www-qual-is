@@ -620,6 +620,7 @@ test.describe("Homepage", () => {
       await page.setViewportSize(LAPTOP);
       await page.goto("/");
       await getProblem(page, PROBLEM).click();
+      await page.mouse.move(0, 0);
       await expect(getServiceLines(page)).toHaveCount(1);
 
       await page.setViewportSize(PHONE);
