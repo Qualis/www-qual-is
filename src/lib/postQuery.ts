@@ -16,16 +16,10 @@ export const AGES: readonly Choice[] = [
   { value: "older", label: "Over a year ago" },
 ];
 
-export const SORTS: readonly Choice[] = [
-  { value: "newest", label: "Newest first" },
-  { value: "shortest", label: "Shortest read" },
-];
-
 export interface PostQuery {
   readonly search: string;
   readonly topic: string;
   readonly age: string;
-  readonly sort: string;
   readonly limit: number;
 }
 
@@ -33,7 +27,6 @@ export const EVERY_POST: PostQuery = {
   search: "",
   topic: ANY,
   age: ANY,
-  sort: "newest",
   limit: POSTS_PER_STEP,
 };
 
@@ -73,13 +66,9 @@ function compareDates(one: PostSummary, other: PostSummary) {
   return other.date.localeCompare(one.date);
 }
 
-function compareLengths(one: PostSummary, other: PostSummary) {
-  return one.minutes - other.minutes || compareDates(one, other);
-}
-
 export function findPosts(
   posts: readonly PostSummary[],
-  { search, topic, age, sort }: PostQuery,
+  { search, topic, age }: PostQuery,
   today: string
 ): PostSummary[] {
   return posts
@@ -89,7 +78,7 @@ export function findPosts(
         hasAge(post, age, today) &&
         mentions(post, search)
     )
-    .sort(sort === "shortest" ? compareLengths : compareDates);
+    .sort(compareDates);
 }
 
 function readChoice(
@@ -119,11 +108,6 @@ export function readPostQuery(
       params.get("age"),
       AGES.map(({ value }) => value),
       EVERY_POST.age
-    ),
-    sort: readChoice(
-      params.get("sort"),
-      SORTS.map(({ value }) => value),
-      EVERY_POST.sort
     ),
     limit: readLimit(params.get("limit")),
   };

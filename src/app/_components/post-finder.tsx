@@ -22,7 +22,6 @@ import {
   POSTS_PER_STEP,
   PostQuery,
   readPostQuery,
-  SORTS,
   writePostQuery,
 } from "@/lib/postQuery";
 import { OUTLINED_BUTTON } from "./button-styles";
@@ -218,7 +217,7 @@ export function PostFinder({ topics, posts, builtOn, children }: Props) {
               {foundPosts.length} {foundPosts.length === 1 ? "post" : "posts"}
             </h2>
             {activeFilters.length > 0 && (
-              <div className="order-1 flex w-full flex-wrap gap-2 sm:order-none sm:w-auto">
+              <div className="flex flex-wrap gap-2">
                 {activeFilters.map(({ label, removal }) => (
                   <button
                     key={label}
@@ -244,21 +243,6 @@ export function PostFinder({ topics, posts, builtOn, children }: Props) {
                 )}
               </div>
             )}
-            <label className="ml-auto flex items-center gap-2 text-accent-3 unscripted:hidden dark:text-accent-1">
-              <span className="sr-only sm:not-sr-only">Sort by</span>
-              <select
-                value={query.sort}
-                onChange={({ target }) => slideTo({ sort: target.value })}
-                autoComplete="off"
-                className="rounded-full border border-primary/70 bg-accent-1 py-2 pl-4 pr-3 text-base font-semibold text-primary outline-offset-2 outline-primary focus-visible:outline focus-visible:outline-[3px] dark:border-primary-dark dark:bg-accent-3 dark:text-primary-dark dark:outline-primary-dark"
-              >
-                {SORTS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
           {foundPosts.length > 0 ? (
             <ul

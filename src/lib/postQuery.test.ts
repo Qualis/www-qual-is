@@ -106,22 +106,13 @@ describe("findPosts", () => {
     });
   });
 
-  it("should list the shortest read first when sorted by length", () => {
-    const posts = [
-      createPost("long", { minutes: 12 }),
-      createPost("short", { minutes: 2 }),
-    ];
-
-    expect(findSlugs(posts, { sort: "shortest" })).toEqual(["short", "long"]);
-  });
-
-  it("should list the newer of two equally short posts first", () => {
+  it("should list the newer post first", () => {
     const posts = [
       createPost("old", { date: "2022-01-01" }),
       createPost("new", { date: "2026-01-01" }),
     ];
 
-    expect(findSlugs(posts, { sort: "shortest" })).toEqual(["new", "old"]);
+    expect(findSlugs(posts, {})).toEqual(["new", "old"]);
   });
 
   it("should leave the original list in its order", () => {
@@ -154,7 +145,6 @@ describe("readPostQuery", () => {
       search: "due diligence & more",
       topic: "lead",
       age: "year",
-      sort: "shortest",
       limit: 30,
     };
 
@@ -168,7 +158,7 @@ describe("readPostQuery", () => {
   it.each([
     "?topic=cooking",
     "?age=ancient",
-    "?sort=random",
+    "?sort=shortest",
     "?limit=-5",
     "?limit=many",
     "?limit=12.5",
