@@ -8,11 +8,33 @@ import { useHoldUntilInView } from "./use-hold-until-in-view";
 
 type Props = Pick<PostSummary, "slug" | "title" | "topic" | "cover">;
 
-const TOPIC_COLORS = new Map([
-  ["engineer", "bg-topic-engineer"],
-  ["lead", "bg-topic-lead"],
-  ["manage", "bg-topic-manage"],
-  ["think", "bg-topic-think"],
+interface CoverColors {
+  readonly cover: string;
+  readonly lastDot: string;
+}
+
+const DEFAULT_COLORS: CoverColors = {
+  cover: "bg-primary text-accent-1",
+  lastDot: "stroke-highlight",
+};
+
+const TOPIC_COLORS = new Map<string, CoverColors>([
+  [
+    "engineer",
+    { cover: "bg-topic-engineer text-accent-1", lastDot: "stroke-highlight" },
+  ],
+  [
+    "lead",
+    { cover: "bg-topic-lead text-accent-3", lastDot: "stroke-accent-1" },
+  ],
+  [
+    "manage",
+    { cover: "bg-topic-manage text-accent-3", lastDot: "stroke-emphasis" },
+  ],
+  [
+    "think",
+    { cover: "bg-topic-think text-accent-3", lastDot: "stroke-accent-1" },
+  ],
 ]);
 
 function getDotsPath(dots: readonly CoverDot[]) {
@@ -25,14 +47,15 @@ function getLinePath(dots: readonly CoverDot[]) {
 
 const CoverImageWithTitle = ({ slug, title, topic, cover }: Props) => {
   const { isHeld, releaseOnceInView } = useHoldUntilInView();
+  const colors = TOPIC_COLORS.get(topic) ?? DEFAULT_COLORS;
 
   return (
     <Link
       href={`/posts/${slug}`}
       aria-label={title}
       className={cn(
-        "group relative flex aspect-[1300/630] w-full flex-col rounded-lg text-accent-1 shadow-md transition-[transform,box-shadow] duration-300 [print-color-adjust:exact] hover:scale-[1.02] hover:shadow-xl",
-        TOPIC_COLORS.get(topic) ?? "bg-primary"
+        "group relative flex aspect-[1300/630] w-full flex-col rounded-lg shadow-md transition-[transform,box-shadow] duration-300 [print-color-adjust:exact] hover:scale-[1.02] hover:shadow-xl",
+        colors.cover
       )}
     >
       <svg
@@ -69,7 +92,7 @@ const CoverImageWithTitle = ({ slug, title, topic, cover }: Props) => {
           d={getDotsPath(cover.dots.slice(-1))}
           strokeWidth="9"
           strokeLinecap="round"
-          className="stroke-highlight"
+          className={colors.lastDot}
         />
       </svg>
       <h3 className="break-words px-5 pb-5 text-lg font-bold leading-snug md:text-xl lg:text-2xl">
