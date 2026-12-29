@@ -315,6 +315,47 @@ describe("NightSky", () => {
 
       expect(paintBackdrop).toHaveBeenCalledTimes(1);
     });
+
+    it.each([
+      ["width", new DOMRect(0, 65, 0, 600)],
+      ["height", new DOMRect(0, 65, 1200, 0)],
+    ])("should keep the sky when its %s is gone", (_side, area) => {
+      renderSky();
+      sectionArea = area;
+
+      reportResize();
+
+      expect(paintBackdrop).toHaveBeenCalledTimes(1);
+    });
+
+    it("should not chart a sky that starts without a size", () => {
+      sectionArea = new DOMRect(0, 0, 0, 0);
+
+      renderSky();
+
+      expect(paintBackdrop).not.toHaveBeenCalled();
+    });
+
+    it("should play without painting while the sky has no size", () => {
+      sectionArea = new DOMRect(0, 0, 0, 0);
+      renderSky();
+      reportInView(true);
+
+      playFrameAt(1020);
+
+      expect(paintScene).not.toHaveBeenCalled();
+    });
+
+    it("should chart the sky once it gets a size", () => {
+      sectionArea = new DOMRect(0, 0, 0, 0);
+      renderSky();
+      sectionArea = new DOMRect(0, 65, 1200, 600);
+
+      reportResize();
+
+      expect(paintBackdrop).toHaveBeenCalledTimes(1);
+      expect(paintScene).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("pointer", () => {
@@ -402,6 +443,19 @@ describe("NightSky", () => {
 
       expect(paintScene).toHaveBeenCalledTimes(2);
     });
+  });
+
+  it("should stop watching its size before it leaves the page", () => {
+    const { container, unmount } = renderSky();
+    const section = getSection(container);
+    const wasOnPage: boolean[] = [];
+    ControllableObserver.resize.disconnect.mockImplementation(() =>
+      wasOnPage.push(section.isConnected)
+    );
+
+    unmount();
+
+    expect(wasOnPage).toEqual([true]);
   });
 
   it("should stop everything when it is removed", () => {
