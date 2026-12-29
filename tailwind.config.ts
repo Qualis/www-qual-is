@@ -40,7 +40,7 @@ const config: Config = {
         emphasis: palette.orange,
         topic: {
           engineer: palette.mainBlue,
-          lead: palette.secondaryBlue,
+          lead: palette.yellow,
           manage: palette.lightBlue,
           think: palette.orange,
         },
