@@ -165,8 +165,9 @@ export function PostFinder({ topics, posts, builtOn, children }: Props) {
   };
 
   const search = (text: string) => {
-    setShownQuery(remember({ search: text }));
+    flushSync(() => setShownQuery(remember({ search: text })));
     writeAddressNowAndThen();
+    showFirstPosts();
   };
 
   const removeFilters = (change: Partial<PostQuery>) => {

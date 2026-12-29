@@ -441,6 +441,15 @@ describe("PostFinder", () => {
       expect(scroll).toHaveBeenCalled();
     });
 
+    it("should return to the first posts when searching further down", () => {
+      renderFinder();
+      const scroll = placeHeadingAt(-900);
+
+      typeSearch("meet");
+
+      expect(scroll).toHaveBeenCalled();
+    });
+
     it("should stay in place when the first posts are in view", () => {
       renderFinder();
       const scroll = placeHeadingAt(400);
