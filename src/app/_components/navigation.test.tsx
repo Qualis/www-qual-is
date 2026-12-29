@@ -288,8 +288,8 @@ describe("Navigation", () => {
     const { container } = render(<Navigation />);
 
     const homeIcon = container.querySelector("svg");
-    expect(homeIcon).toHaveClass("h-6");
-    expect(homeIcon).toHaveClass("w-6");
+    expect(homeIcon).toHaveClass("h-[1.05rem]");
+    expect(homeIcon).toHaveClass("w-[1.05rem]");
     expect(homeIcon).toHaveClass("text-primary");
     expect(homeIcon).toHaveClass("dark:text-primary-dark");
   });

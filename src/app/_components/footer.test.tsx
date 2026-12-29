@@ -158,8 +158,8 @@ describe("Footer", () => {
     const { container } = render(<Footer />);
 
     const homeIcon = container.querySelector("svg");
-    expect(homeIcon).toHaveClass("h-6");
-    expect(homeIcon).toHaveClass("w-6");
+    expect(homeIcon).toHaveClass("h-[1.05rem]");
+    expect(homeIcon).toHaveClass("w-[1.05rem]");
     expect(homeIcon).toHaveClass("text-primary");
     expect(homeIcon).toHaveClass("dark:text-primary-dark");
   });
@@ -206,12 +206,11 @@ describe("Footer", () => {
     );
   });
 
-  it("should render home icon with correct stroke attributes", () => {
+  it("should render the home icon as a solid shape", () => {
     const { container } = render(<Footer />);
 
     const homeIcon = container.querySelector("svg");
-    expect(homeIcon).toHaveAttribute("fill", "none");
-    expect(homeIcon).toHaveAttribute("stroke", "currentColor");
+    expect(homeIcon).toHaveAttribute("fill", "currentColor");
   });
 
   it("should render home icon path element", () => {
