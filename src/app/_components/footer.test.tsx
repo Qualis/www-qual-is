@@ -17,8 +17,18 @@ vi.mock("./modal/contact-modal", () => ({
 }));
 
 vi.mock("./social-links", () => ({
-  default: ({ location }: { location: string }) => (
-    <div data-testid="social-links" data-location={location}>
+  default: ({
+    location,
+    hasLargeTargets,
+  }: {
+    location: string;
+    hasLargeTargets?: boolean;
+  }) => (
+    <div
+      data-testid="social-links"
+      data-location={location}
+      data-large-targets={hasLargeTargets}
+    >
       Social Links
     </div>
   ),
@@ -204,6 +214,16 @@ describe("Footer", () => {
     expect(socialLinksContainer).toContainElement(
       screen.getByTestId("social-links")
     );
+  });
+
+  it("should make the links large enough to tap", () => {
+    render(<Footer />);
+
+    expect(screen.getByTestId("social-links")).toHaveAttribute(
+      "data-large-targets",
+      "true"
+    );
+    expect(screen.getByText("About")).toHaveClass("block", "py-2");
   });
 
   it("should render the home icon as a solid shape", () => {

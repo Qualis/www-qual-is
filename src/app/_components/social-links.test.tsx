@@ -69,6 +69,15 @@ describe("SocialLinks", () => {
     expect(div).toHaveClass("flex", "items-center", "space-x-4");
   });
 
+  it("should enlarge the links around the icons when large targets are asked for", () => {
+    render(<SocialLinks location="Footer" hasLargeTargets />);
+
+    screen.getAllByRole("link").forEach((link) => {
+      expect(link).toHaveClass("p-3");
+      expect(link.querySelector("svg")).toHaveAttribute("width", "20");
+    });
+  });
+
   it("should apply correct CSS classes to links", () => {
     render(<SocialLinks location="Footer" />);
     const linkedInLink = screen.getByLabelText("LinkedIn Profile");

@@ -31,14 +31,14 @@ export default function Footer() {
             <div className="absolute left-1/2 transform -translate-x-1/2">
               <Link
                 href="/about"
-                className="text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors text-lg font-medium"
+                className="block py-2 text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors text-lg font-medium"
               >
                 About
               </Link>
             </div>
 
             <div className="flex items-center space-x-4">
-              <SocialLinks location="Footer" />
+              <SocialLinks location="Footer" hasLargeTargets />
             </div>
           </div>
         </div>

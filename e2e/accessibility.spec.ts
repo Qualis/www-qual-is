@@ -37,6 +37,20 @@ test.describe("Accessibility", () => {
     expect(await badLinks.count()).toBe(0);
   });
 
+  test("should make the links in the footer large enough to tap on a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+    const footer = page.locator("footer");
+
+    for (const name of ["About", "LinkedIn Profile", "GitHub Profile"]) {
+      const box = await footer.getByRole("link", { name }).boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
   test("should reach every control on the homepage with the Tab key", async ({
     page,
     browserName,
