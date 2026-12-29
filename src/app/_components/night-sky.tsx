@@ -32,6 +32,8 @@ const LARGEST_PIXEL_RATIO = 2;
 const TOUCH_LINGER_SECONDS = 2;
 const WORD_SEEN_RATIO = 0.3;
 
+type Measurements = ReturnType<typeof measureStage>;
+
 function measureStage({ section, wordSlot }: Stage) {
   const { left, top, width, height } = section.getBoundingClientRect();
   const slot = wordSlot.getBoundingClientRect();
@@ -47,8 +49,15 @@ function measureStage({ section, wordSlot }: Stage) {
   };
 }
 
-function prepareShow(stage: Stage, context: CanvasRenderingContext2D): Show {
-  const measurements = measureStage(stage);
+function hasArea({ size }: Measurements) {
+  return Math.min(size.width, size.height) > 0;
+}
+
+function prepareShow(
+  stage: Stage,
+  context: CanvasRenderingContext2D,
+  measurements: Measurements
+): Show {
   const { size, slot, pixelRatio } = measurements;
   const sky = createNightSky(size, slot);
   stage.canvas.width = size.width * pixelRatio;
@@ -69,7 +78,7 @@ function startShow(stage: Stage, context: CanvasRenderingContext2D) {
     "(prefers-reduced-motion: reduce)"
   );
   const { section } = stage;
-  let show = prepareShow(stage, context);
+  let show: Show | null = null;
   let pointer: Pointer | null = null;
   let now = 0;
   let introAge = isStill ? FINISHED_INTRO_SECONDS : 0;
@@ -80,12 +89,25 @@ function startShow(stage: Stage, context: CanvasRenderingContext2D) {
   function paint(elapsed: number) {
     now += elapsed;
     introAge += isWordSeen ? elapsed : 0;
-    paintScene(
-      context,
-      show.backdrop,
-      show.sky,
-      show.motion.advance(now, elapsed, pointer, introAge)
-    );
+    if (show) {
+      paintScene(
+        context,
+        show.backdrop,
+        show.sky,
+        show.motion.advance(now, elapsed, pointer, introAge)
+      );
+    }
+  }
+
+  function fitShowToStage() {
+    const measurements = measureStage(stage);
+    if (
+      hasArea(measurements) &&
+      JSON.stringify(measurements) !== show?.layout
+    ) {
+      show = prepareShow(stage, context, measurements);
+      paint(0);
+    }
   }
 
   function playFrame(time: number) {
@@ -121,12 +143,7 @@ function startShow(stage: Stage, context: CanvasRenderingContext2D) {
     }
   }
 
-  const sizeObserver = new ResizeObserver(() => {
-    if (JSON.stringify(measureStage(stage)) !== show.layout) {
-      show = prepareShow(stage, context);
-      paint(0);
-    }
-  });
+  const sizeObserver = new ResizeObserver(fitShowToStage);
   const viewObserver = new IntersectionObserver((entries) =>
     entries.at(-1)?.isIntersecting ? play() : pause()
   );
@@ -140,7 +157,7 @@ function startShow(stage: Stage, context: CanvasRenderingContext2D) {
     { threshold: WORD_SEEN_RATIO }
   );
 
-  paint(0);
+  fitShowToStage();
   sizeObserver.observe(section);
   sizeObserver.observe(stage.text);
   if (!isStill) {
@@ -168,7 +185,7 @@ export function NightSky({ children }: Props) {
   const text = React.useRef<HTMLDivElement>(null);
   const wordSlot = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const stage = {
       section: section.current,
       canvas: canvas.current,

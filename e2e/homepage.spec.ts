@@ -25,6 +25,15 @@ async function isSkyMoving(page: Page) {
   return before !== (await getSkyPicture(page));
 }
 
+function waitForNextFrames(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      )
+  );
+}
+
 function getSkyColor(page: Page, point: { x: number; y: number }) {
   return getHero(page)
     .locator("canvas")
@@ -343,6 +352,41 @@ test.describe("Homepage", () => {
     await expect(getHero(page)).toHaveAttribute("style", /--word-left/);
 
     expect(await isSkyMoving(page)).toBe(false);
+  });
+
+  test("should leave the sky without errors when a link opens another page", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", ({ message }) => errors.push(message));
+    await page.goto("/");
+    await expect.poll(() => isSkyMoving(page)).toBe(true);
+
+    await page
+      .locator("#services")
+      .getByRole("link", { name: "About" })
+      .click();
+    await expect(page).toHaveURL("/about");
+    await expect(getHero(page)).toHaveCount(0);
+    await waitForNextFrames(page);
+
+    expect(errors).toEqual([]);
+  });
+
+  test("should show a moving sky again when the visitor comes back", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page
+      .locator("#services")
+      .getByRole("link", { name: "About" })
+      .click();
+    await expect(page).toHaveURL("/about");
+
+    await page.goBack();
+    await getHero(page).scrollIntoViewIfNeeded();
+
+    await expect.poll(() => isSkyMoving(page)).toBe(true);
   });
 
   test("should light up the sky under the pointer", async ({ page }) => {
