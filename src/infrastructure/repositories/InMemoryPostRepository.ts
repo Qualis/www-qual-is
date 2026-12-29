@@ -8,7 +8,7 @@ export class InMemoryPostRepository implements IPostRepository {
 
   addPost(
     slug: string,
-    frontMatter: Record<string, any>,
+    frontMatter: Record<string, unknown>,
     content: string
   ): void {
     const realSlug = slug.replace(/\.md$/, "");

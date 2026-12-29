@@ -34,6 +34,12 @@ describe("parsePostData", () => {
     expect(result.ogImage?.url).toBe("/custom/og.png");
   });
 
+  it("should set topic to 'uncategorized' when both topic and coverImage are missing", () => {
+    const result = parsePostData("test-post", { title: "Test" }, "Content");
+
+    expect(result.topic).toBe("uncategorized");
+  });
+
   it("should set topic to 'uncategorized' when topic is missing and coverImage doesn't match pattern", () => {
     const result = parsePostData(
       "test-post",

@@ -3,8 +3,8 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import Modal from "react-modal";
 import { ContactModal } from "./contact-modal";
 
-vi.mock("react-modal", () => {
-  const React = require("react");
+vi.mock("react-modal", async () => {
+  const React = await import("react");
 
   const MockModalComponent = ({
     isOpen,

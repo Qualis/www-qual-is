@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { FileSystemPostRepository } from "./FileSystemPostRepository";
+import { Post } from "@/interfaces/post";
 import { join } from "path";
 import fs from "fs";
 import { afterEach, vi } from "vitest";
@@ -141,7 +142,7 @@ describe("Links between published posts", () => {
 
   it.each(posts)("should name only other posts as related in $slug", (post) => {
     const otherSlugs = slugs.filter((slug) => slug !== post.slug);
-    const related: string[] = post.frontMatter.related ?? [];
+    const { related = [] } = post.frontMatter as Partial<Post>;
 
     expect(related.filter((slug) => !otherSlugs.includes(slug))).toEqual([]);
   });
