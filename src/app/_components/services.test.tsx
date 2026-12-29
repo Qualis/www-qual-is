@@ -240,8 +240,8 @@ describe("Services", () => {
 
     const section = container.querySelector("section");
     expect(section).toHaveClass("pt-20");
-    expect(section).toHaveClass("bg-accent-1");
-    expect(section).toHaveClass("dark:bg-accent-3");
+    expect(section).toHaveClass("bg-accent-1/50");
+    expect(section).toHaveClass("dark:bg-accent-3/5");
   });
 
   it("should apply correct heading classes", () => {

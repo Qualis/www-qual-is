@@ -131,7 +131,9 @@ beforeEach(() => {
   );
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
     function (this: Element) {
-      return this.tagName === "SECTION" ? sectionArea : slotArea;
+      return ["SECTION", "CANVAS"].includes(this.tagName)
+        ? sectionArea
+        : slotArea;
     }
   );
 });
@@ -376,6 +378,24 @@ describe("NightSky", () => {
         isHovering: true,
         shownUntil: Infinity,
       });
+    });
+
+    it("should follow the mouse on a sky that lags behind the page", () => {
+      const { container, advance } = renderSky();
+      reportInView(true);
+      vi.spyOn(
+        container.querySelector("canvas") as HTMLCanvasElement,
+        "getBoundingClientRect"
+      ).mockReturnValue(new DOMRect(0, 165, 1000, 600));
+
+      fireEvent.pointerMove(getSection(container), {
+        clientX: 300,
+        clientY: 265,
+        pointerType: "mouse",
+      });
+      playFrameAt(1020);
+
+      expect(advance.mock.lastCall?.at(2)).toMatchObject({ x: 300, y: 100 });
     });
 
     it("should let go of a mouse that leaves", () => {

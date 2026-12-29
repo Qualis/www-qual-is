@@ -127,7 +127,7 @@ function startShow(stage: Stage, context: CanvasRenderingContext2D) {
   }
 
   function followPointer({ clientX, clientY, pointerType }: PointerEvent) {
-    const { left, top } = section.getBoundingClientRect();
+    const { left, top } = stage.canvas.getBoundingClientRect();
     const isTouch = pointerType === "touch";
     pointer = {
       x: clientX - left,
@@ -199,14 +199,14 @@ export function NightSky({ children }: Props) {
   return (
     <section
       ref={section}
-      className="relative isolate flex min-h-[calc(100svh-4rem-1px)] items-center overflow-hidden bg-accent-3 [print-color-adjust:exact]"
+      className="night-sky relative isolate flex min-h-[calc(100svh-4rem-1px)] items-center overflow-hidden bg-accent-3 [print-color-adjust:exact]"
     >
       <canvas
         ref={canvas}
         aria-hidden="true"
-        className="absolute inset-0 -z-20 h-full w-full forced-colors:hidden"
+        className="night-sky-backdrop absolute inset-0 -z-20 h-full w-full forced-colors:hidden"
       />
-      <div className="night-sky-shade absolute inset-0 -z-10 forced-colors:hidden" />
+      <div className="night-sky-shade night-sky-backdrop absolute inset-0 -z-10 forced-colors:hidden" />
       <div className="mx-auto grid w-full max-w-7xl items-center gap-5 px-4 pb-6 pt-9 sm:gap-10 sm:px-6 sm:pb-12 sm:pt-16 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-20">
         <div ref={text} className="night-sky-text">
           {children}

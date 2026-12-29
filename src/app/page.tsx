@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import { Hero } from "@/app/_components/hero";
-import { PinnedStage } from "@/app/_components/pinned-stage";
 import { LatestPosts } from "@/app/_components/latest-posts";
 import { Services } from "@/app/_components/services";
 import { getAllPosts } from "@/app/lib/api";
@@ -21,9 +20,7 @@ export default async function Index() {
 
   return (
     <main>
-      <PinnedStage>
-        <Hero />
-      </PinnedStage>
+      <Hero />
       <Services />
       <LatestPosts posts={latestPosts} />
     </main>
