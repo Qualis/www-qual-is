@@ -18,6 +18,10 @@ function measureEnd(target: Element, block: Block) {
   return end;
 }
 
+function isMotionReduced() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function startGlide(target: Element, block: Block) {
   const glide = new AbortController();
   const stop = () => glide.abort();
@@ -31,6 +35,11 @@ function startGlide(target: Element, block: Block) {
 
   requestAnimationFrame((startTime) => {
     if (glide.signal.aborted) {
+      return;
+    }
+    if (isMotionReduced()) {
+      target.scrollIntoView({ block, behavior: "instant" });
+      stop();
       return;
     }
     const start = window.scrollY;
@@ -65,10 +74,6 @@ function startGlide(target: Element, block: Block) {
 
 export function glideTo(target: Element, block: Block = "start") {
   stopLastGlide();
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    target.scrollIntoView({ block, behavior: "instant" });
-    return;
-  }
   startGlide(target, block);
 }
 
