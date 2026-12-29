@@ -76,35 +76,6 @@ html:has(#services) {
   @apply motion-safe:scroll-smooth;
 }
 
-@media screen and (prefers-reduced-motion: no-preference) {
-  .pinned-stage {
-    --slide: calc(100svh - 4rem - 1px);
-
-    margin-bottom: calc(-1 * var(--slide));
-  }
-
-  .pinned-stage::after {
-    display: block;
-    height: var(--slide);
-    content: "";
-  }
-
-  .pinned-stage > section {
-    position: sticky;
-    top: min(4rem + 1px, 100svh - var(--scene-height));
-  }
-
-  .pinned-stage canvas {
-    opacity: calc(1 - 0.5 * var(--covered, 0));
-  }
-
-  .pinned-stage .night-sky-text {
-    opacity: calc(1 - 0.8 * var(--covered, 0));
-    transform: translateY(calc(-2rem * var(--covered, 0)))
-      scale(calc(1 - 0.04 * var(--covered, 0)));
-  }
-}
-
 html:has(.post-text) {
   @apply scroll-pt-36 lg:scroll-pt-24;
 }
@@ -150,6 +121,36 @@ html:has(.post-text) {
       theme("colors.accent-3 / 86%") calc(var(--word-left, 50%) - 250px),
       theme("colors.accent-3 / 0%") calc(var(--word-left, 50%) + 20px)
     );
+  }
+}
+
+@keyframes fall-behind {
+  to {
+    transform: translateY(var(--lag));
+  }
+}
+
+@supports (animation-timeline: --hero) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .night-sky {
+      view-timeline: --hero block;
+      view-timeline-inset: calc(4rem + 1px) 0px;
+    }
+
+    .night-sky-backdrop,
+    .night-sky-text {
+      animation: fall-behind auto linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+
+    .night-sky-backdrop {
+      --lag: 70%;
+    }
+
+    .night-sky-text {
+      --lag: calc(0.3 * (100svh - 4rem - 1px));
+    }
   }
 }
 
