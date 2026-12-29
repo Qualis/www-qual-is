@@ -41,4 +41,20 @@ describe("Companies", () => {
       "dark:invert"
     );
   });
+
+  it("should show the logos without a title", () => {
+    render(<Companies />);
+
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+  });
+
+  it("should tell screen readers what the logos are", () => {
+    render(<Companies />);
+
+    expect(
+      screen.getByRole("region", {
+        name: "Companies I've worked for and with",
+      })
+    ).toBeInTheDocument();
+  });
 });
