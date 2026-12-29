@@ -1,6 +1,13 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { glideTo } from "@/lib/glide";
 import { challenges, type Challenge, type ChallengeId } from "./challenges";
 import { ServicePicker } from "./service-picker";
@@ -130,7 +137,7 @@ function placeDots(positions: Record<string, { left: number; top: number }>) {
   );
 }
 
-function scrollTo(tops: Record<string, number>, listBottom = 2000) {
+function placeProblems(tops: Record<string, number>, listBottom = 2000) {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
     function (this: HTMLElement) {
       return this.tagName === "UL"
@@ -138,6 +145,10 @@ function scrollTo(tops: Record<string, number>, listBottom = 2000) {
         : new DOMRect(0, tops[this.textContent ?? ""] ?? 5000, 300, 48);
     }
   );
+}
+
+function scrollTo(tops: Record<string, number>, listBottom?: number) {
+  placeProblems(tops, listBottom);
   fireEvent.scroll(window);
 }
 
@@ -519,6 +530,16 @@ describe("ServicePicker", () => {
       scrollTo({ [SLOW_FEATURES]: 100, [SLOW_CHANGES]: 290 });
 
       expect(getProblem(SLOW_CHANGES)).toHaveClass("bg-highlight");
+    });
+
+    it("should highlight the problem in the middle when the page is ready after the scroll", async () => {
+      placeProblems({ [SLOW_FEATURES]: 100, [SLOW_CHANGES]: 290 });
+
+      render(<PickerOnPage />);
+
+      await waitFor(() =>
+        expect(getProblem(SLOW_CHANGES)).toHaveClass("bg-highlight")
+      );
     });
 
     it("should stop highlighting a problem once the next one is reached", () => {

@@ -438,8 +438,12 @@ export function ServicePicker({
     }
     const problems = list.current as HTMLElement;
     const followScroll = () => setScrolledTo(findProblemInMiddle(problems));
+    const firstLook = requestAnimationFrame(followScroll);
     window.addEventListener("scroll", followScroll, { passive: true });
-    return () => window.removeEventListener("scroll", followScroll);
+    return () => {
+      cancelAnimationFrame(firstLook);
+      window.removeEventListener("scroll", followScroll);
+    };
   }, []);
 
   function look(problems: readonly string[]) {
