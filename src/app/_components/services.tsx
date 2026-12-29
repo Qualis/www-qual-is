@@ -50,7 +50,7 @@ export function Services() {
     <>
       <section
         id="services"
-        className="py-12 bg-accent-1/50 dark:bg-accent-3/5"
+        className="pb-12 pt-20 bg-accent-1/50 dark:bg-accent-3/5"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-10">
