@@ -59,12 +59,12 @@ describe("AboutPage", () => {
     );
   });
 
-  it("should show the companies right after the introduction", () => {
+  it("should make the milestones the first titled section", () => {
     render(<AboutPage />);
 
     expect(
       screen.getAllByRole("heading", { level: 2 }).at(0)
-    ).toHaveTextContent("Companies I've worked for and with");
+    ).toHaveTextContent("What you get, and when");
   });
 
   it("should end with the orange band of the homepage", () => {

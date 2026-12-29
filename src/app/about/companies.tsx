@@ -26,15 +26,9 @@ const WIDEST = Math.max(...COMPANIES.map(({ width }) => width));
 export function Companies() {
   return (
     <section
-      aria-labelledby="companies"
+      aria-label="Companies I've worked for and with"
       className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8"
     >
-      <h2
-        id="companies"
-        className="mb-10 text-center text-lg font-semibold text-accent-3 dark:text-accent-1 md:mb-14"
-      >
-        Companies I&apos;ve worked for and with
-      </h2>
       <ul className="grid grid-cols-3 items-center justify-items-center gap-x-6 gap-y-12 md:gap-y-14 lg:flex lg:flex-wrap lg:justify-center">
         {COMPANIES.map(({ name, logo, width, height }) => (
           <li key={name} className="flex w-full justify-center lg:w-[18%]">
