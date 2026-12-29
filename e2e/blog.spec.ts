@@ -10,11 +10,11 @@ function getDrawingAnimations(cover: Locator) {
 }
 
 function getLastCover(page: Page) {
-  return page.locator("a[href^='/posts/']").last();
+  return page.locator("a[href^='/posts/']:visible").last();
 }
 
 function getLines(page: Page) {
-  return page.locator("a[href^='/posts/'] path[pathLength]");
+  return page.locator("a[href^='/posts/']:visible path[pathLength]");
 }
 
 function getLineVisibilities(page: Page) {
@@ -49,6 +49,20 @@ function getNextAnimation(cover: Locator) {
   );
 }
 
+async function openFilters(page: Page) {
+  const toggle = page.getByRole("button", { name: "Filters", exact: true });
+  if (await toggle.isVisible()) {
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  }
+}
+
+function getOption(page: Page, value: string) {
+  return page.locator("label").filter({
+    has: page.locator(`input[type='radio'][value='${value}']`),
+  });
+}
+
 test.describe("Blog Page", () => {
   test("should load blog page with posts", async ({ page }) => {
     await page.goto("/blog");
@@ -63,105 +77,82 @@ test.describe("Blog Page", () => {
     expect(hasHeroPost).toBeTruthy();
   });
 
-  test("should display topic filter", async ({ page }) => {
+  test("should show only the posts of the chosen topic", async ({ page }) => {
     await page.goto("/blog");
 
-    await expect(
-      page.getByRole("heading", { name: "Topic Filters" })
-    ).toBeVisible();
+    await openFilters(page);
+    await getOption(page, "lead").click();
 
-    const filterButtons = page
-      .locator("button")
-      .filter({ hasText: /engineer|lead|manage|think/i });
-    expect(await filterButtons.count()).toBeGreaterThan(0);
-  });
-
-  test("should filter posts by topic when clicking filter button", async ({
-    page,
-  }) => {
-    await page.goto("/blog");
-
-    const topicFilterButtons = page.locator("button.capitalize");
-    const activeFilter = topicFilterButtons.filter({ hasText: /./i }).first();
-
-    await activeFilter.waitFor({ state: "visible" });
-
-    if (await activeFilter.isVisible()) {
-      await expect(activeFilter).toHaveClass(/bg-primary/);
-
-      const checkmarkPath = activeFilter.locator(
-        'svg path[d*="M5 13l4 4L19 7"]'
-      );
-      await expect(checkmarkPath).toBeVisible();
-
-      await activeFilter.click();
-      await page.waitForTimeout(300);
-
-      const classes = await activeFilter.getAttribute("class");
-      expect(classes).not.toContain("bg-primary");
-
-      const crossPath = activeFilter.locator(
-        'svg path[d*="M6 18L18 6M6 6l12 12"]'
-      );
-      await expect(crossPath).toBeVisible();
-
-      await activeFilter.click();
-      await page.waitForTimeout(300);
-
-      await expect(activeFilter).toHaveClass(/bg-primary/);
-
-      await expect(checkmarkPath).toBeVisible();
-    }
-  });
-
-  test("should show only the posts of the topic that is left", async ({
-    page,
-  }) => {
-    await page.goto("/blog");
-
-    for (const topic of ["Engineer", "Manage", "Think"]) {
-      await page.getByRole("button", { name: topic }).click();
-    }
-
-    const topicLabels = page.locator("main span.capitalize");
+    const topicLabels = page.locator("main li span.capitalize");
     await expect(topicLabels.filter({ hasNotText: "lead" })).toHaveCount(0);
     await expect(topicLabels).not.toHaveCount(0);
   });
 
-  test("should remember both topics when two are clicked at the same moment", async ({
-    page,
-  }) => {
-    await page.goto("/blog");
-    const engineer = page.getByRole("button", { name: "Engineer" });
-    const lead = page.getByRole("button", { name: "Lead" });
-    await expect(engineer).toHaveAttribute("aria-pressed", "true");
-
-    await page.evaluate(() => {
-      const buttons = document.querySelectorAll<HTMLElement>("[aria-pressed]");
-      buttons[0]?.click();
-      buttons[1]?.click();
-    });
-
-    await expect(engineer).toHaveAttribute("aria-pressed", "false");
-    await expect(lead).toHaveAttribute("aria-pressed", "false");
-  });
-
-  test("should not report errors when topics are clicked in quick succession", async ({
+  test("should not report errors when choices are made in quick succession", async ({
     page,
   }) => {
     const errors: Error[] = [];
     page.on("pageerror", (error) => errors.push(error));
     await page.goto("/blog");
+    await openFilters(page);
 
-    for (const topic of ["Engineer", "Lead", "Think", "Engineer"]) {
-      await page.getByRole("button", { name: topic }).click();
+    for (const option of ["engineer", "lead", "older", "any", "manage"]) {
+      await getOption(page, option).first().click();
     }
-    await expect(page.getByRole("button", { name: "Think" })).toHaveAttribute(
-      "aria-pressed",
-      "false"
-    );
+    await expect(page).toHaveURL(/topic=manage/);
 
     expect(errors).toEqual([]);
+  });
+
+  test("should return to the same posts after reading one", async ({
+    page,
+  }) => {
+    await page.goto("/blog");
+    await page.getByRole("button", { name: "Show 10 more" }).click();
+    const post = page.locator("a[href^='/posts/']:visible").nth(15);
+    await post.scrollIntoViewIfNeeded();
+    const href = await post.getAttribute("href");
+    await post.click();
+    await page.waitForURL(`**${href}`);
+
+    await page.goBack();
+
+    await expect(page.locator(`main li a[href='${href}']`)).toBeInViewport();
+  });
+
+  test("should show every post again when the blog is opened from the menu", async ({
+    page,
+  }) => {
+    await page.goto("/blog?topic=lead");
+    const count = page.locator("#found-posts");
+    await expect(
+      page.getByRole("button", { name: /remove lead/i })
+    ).toBeVisible();
+    const filteredCount = await count.textContent();
+
+    const menuButton = page.getByRole("button", { name: /toggle menu/i });
+    if (await menuButton.isVisible()) {
+      await menuButton.click();
+    }
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "Blog" })
+      .filter({ visible: true })
+      .first()
+      .click();
+
+    await expect(page).toHaveURL("/blog");
+    await expect(count).not.toHaveText(filteredCount ?? "");
+  });
+
+  test("should link to every post before more are asked for", async ({
+    page,
+  }) => {
+    const html = await (await page.request.get("/blog")).text();
+    const links = new Set(html.match(/href="\/posts\/[^"]+"/g));
+    const [, total] = html.match(/(\d+)(?:<!-- -->| )*posts/) ?? [];
+
+    expect(links.size).toBe(Number(total));
   });
 
   test("should not fade a cover from the colour of another post", async ({

@@ -8,7 +8,7 @@ export function BlogIntro({ heading, description, children }: Props) {
   return (
     <section className="pt-20 pb-4">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
+        <div className="text-center mb-8">
           <h1 className="text-4xl md:text-5xl font-bold text-primary dark:text-primary-dark mb-6">
             {heading}
           </h1>
