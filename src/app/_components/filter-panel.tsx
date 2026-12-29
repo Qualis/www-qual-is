@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import { flushSync } from "react-dom";
 import { AGES, ANY, PostQuery } from "@/lib/postQuery";
 import { findTopic } from "@/lib/topics";
-import { FILLED_BUTTON, OUTLINED_BUTTON } from "./button-styles";
+import { FILLED_BUTTON } from "./button-styles";
 
 interface Option {
   readonly value: string;
@@ -231,43 +231,71 @@ export function FilterPanel({
               className="w-full rounded-full border border-primary/70 bg-accent-1 py-2.5 pl-11 pr-4 text-base outline-offset-2 outline-primary placeholder:text-accent-3/75 focus-visible:outline focus-visible:outline-[3px] dark:border-primary-dark dark:bg-accent-3 dark:outline-primary-dark dark:placeholder:text-accent-1/75"
             />
           </label>
-          <button
-            type="button"
-            aria-expanded={isOpen}
-            aria-controls={optionsId}
-            onClick={() => setIsOpen(!isOpen)}
-            className={`${OUTLINED_BUTTON} mt-3 w-full px-4 py-2 lg:hidden`}
-          >
-            {filtersLabel}
-          </button>
-          <div
-            id={optionsId}
-            className={cn(
-              "mt-3 rounded-2xl border border-primary/10 bg-quiet px-4 pb-4 pt-px dark:border-accent-1/10 dark:bg-accent-1/5 lg:mt-0 lg:block lg:border-0 lg:bg-transparent lg:p-0 lg:dark:bg-transparent",
-              !isOpen && "hidden"
-            )}
-          >
-            <Choices
-              legend="Topic"
-              options={topicOptions}
-              chosen={query.topic}
-              countPosts={(topic) => countPosts({ topic })}
-              onChoose={(topic) => onChange({ topic })}
-            />
-            <Choices
-              legend="Published"
-              options={AGES}
-              chosen={query.age}
-              countPosts={(age) => countPosts({ age })}
-              onChoose={(age) => onChange({ age })}
-            />
+          <div className="mt-3 rounded-3xl border border-primary/70 dark:border-primary-dark lg:mt-0 lg:border-0">
             <button
               type="button"
-              onClick={close}
-              className={`${FILLED_BUTTON} mt-5 w-full px-4 py-2.5 lg:hidden`}
+              aria-expanded={isOpen}
+              aria-controls={optionsId}
+              onClick={() => setIsOpen(!isOpen)}
+              className="flex min-h-12 w-full items-center gap-3 rounded-3xl px-4 text-left font-semibold outline-offset-2 outline-primary focus-visible:outline focus-visible:outline-[3px] dark:outline-primary-dark lg:hidden"
             >
-              Show {found} {found === 1 ? "post" : "posts"}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                aria-hidden="true"
+                className="h-5 w-5 text-primary dark:text-primary-dark"
+              >
+                <path d="M4 7h16M7 12h10M10 17h4" />
+              </svg>
+              <span className="flex-1">{filtersLabel}</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className={cn(
+                  "h-6 w-6 text-primary motion-safe:transition-transform dark:text-primary-dark",
+                  isOpen && "rotate-180"
+                )}
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
             </button>
+            <div
+              id={optionsId}
+              className={cn(
+                "mx-4 border-t border-primary/20 pb-4 dark:border-primary-dark/40 lg:mx-0 lg:block lg:border-0 lg:pb-0",
+                !isOpen && "hidden"
+              )}
+            >
+              <Choices
+                legend="Topic"
+                options={topicOptions}
+                chosen={query.topic}
+                countPosts={(topic) => countPosts({ topic })}
+                onChoose={(topic) => onChange({ topic })}
+              />
+              <Choices
+                legend="Published"
+                options={AGES}
+                chosen={query.age}
+                countPosts={(age) => countPosts({ age })}
+                onChoose={(age) => onChange({ age })}
+              />
+              <button
+                type="button"
+                onClick={close}
+                className={`${FILLED_BUTTON} mt-5 w-full px-4 py-2.5 lg:hidden`}
+              >
+                Show {found} {found === 1 ? "post" : "posts"}
+              </button>
+            </div>
           </div>
         </div>
       </div>

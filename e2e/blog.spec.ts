@@ -88,6 +88,26 @@ test.describe("Blog Page", () => {
     await expect(topicLabels).not.toHaveCount(0);
   });
 
+  test("should turn the arrow of the filters when they open on a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto("/blog");
+    const toggle = page.getByRole("button", { name: "Filters", exact: true });
+    const getTurn = () =>
+      toggle
+        .locator("svg")
+        .last()
+        .evaluate(
+          (arrow) => new DOMMatrix(getComputedStyle(arrow).transform).a
+        );
+    const turnBefore = await getTurn();
+
+    await toggle.click();
+
+    await expect.poll(getTurn).toBeCloseTo(-turnBefore, 5);
+  });
+
   test("should not report errors when choices are made in quick succession", async ({
     page,
   }) => {
