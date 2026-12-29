@@ -4,7 +4,7 @@ NODE_ENV=production npm run build &&
 version=$(git -c safe.directory="$(pwd)" rev-parse --short HEAD) &&
 
 mkdir -p dist &&
-tar -czf "dist/www-qual-is-${version}.tar.gz" .next public &&
+tar --exclude=.next/cache --exclude=.next/dev -czf "dist/www-qual-is-${version}.tar.gz" .next public &&
 
 packer build -color=false -var "artifact=www-qual-is-${version}.tar.gz" -var "version=${version}" infrastructure/packer/service.pkr.hcl &&
 

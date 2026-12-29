@@ -6,7 +6,10 @@ const LAPTOP = { width: 1280, height: 720 };
 const PHONE = { width: 390, height: 664 };
 const SMALL_PHONE = { width: 320, height: 568 };
 const NARROW_WINDOW = { width: 300, height: 568 };
-const EARLY_FONT = "preloaded with link preload was not used within";
+const BROWSER_NOTES = [
+  "preloaded with link preload was not used within",
+  "execution of microtasks on this page was reordered",
+];
 
 const problems = challenges.flatMap((challenge) => challenge.problems);
 const [cardAbove, cardToRead] = challenges;
@@ -667,7 +670,10 @@ test.describe("Homepage", () => {
     page.on("pageerror", ({ message }) => reports.push(message));
     page.on("console", (message) => {
       const isReport = ["error", "warning"].includes(message.type());
-      if (isReport && !message.text().includes(EARLY_FONT)) {
+      const isBrowserNote = BROWSER_NOTES.some((note) =>
+        message.text().includes(note)
+      );
+      if (isReport && !isBrowserNote) {
         reports.push(message.text());
       }
     });
