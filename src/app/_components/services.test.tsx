@@ -251,8 +251,8 @@ describe("Services", () => {
     expect(heading).toHaveClass("text-4xl");
     expect(heading).toHaveClass("md:text-5xl");
     expect(heading).toHaveClass("font-bold");
-    expect(heading).toHaveClass("text-primary");
-    expect(heading).toHaveClass("dark:text-primary-dark");
+    expect(heading).toHaveClass("text-accent-3");
+    expect(heading).toHaveClass("dark:text-accent-1");
   });
 
   it("should not add an arrow to the Reach out button", () => {
