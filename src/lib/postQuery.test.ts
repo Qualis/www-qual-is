@@ -19,7 +19,7 @@ function createPost(slug: string, details: Partial<PostSummary>): PostSummary {
     topic: "engineer",
     excerpt: "",
     minutes: 5,
-    cover: { dots: [], backgroundDots: [] },
+    cover: [],
     ...details,
   };
 }

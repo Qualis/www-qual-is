@@ -21,7 +21,7 @@ describe("HeroPost", () => {
     slug: "test-post",
     topic: "technology",
     minutes: 7,
-    cover: { dots: [], backgroundDots: [] },
+    cover: [],
   };
 
   it("should render the post title", () => {

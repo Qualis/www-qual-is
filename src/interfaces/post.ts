@@ -19,12 +19,31 @@ export type Post = {
   content: string;
 };
 
-export type CoverDot = readonly [x: number, y: number];
+export type CoverPartKind =
+  | "line"
+  | "accentLine"
+  | "bold"
+  | "thick"
+  | "detail"
+  | "fine"
+  | "dash"
+  | "tick"
+  | "shape"
+  | "paper"
+  | "solid"
+  | "faint"
+  | "accent"
+  | "glass"
+  | "ink"
+  | "white"
+  | "yellow"
+  | "lightBlue"
+  | "blue"
+  | "mainBlue";
 
-export interface PostCover {
-  readonly dots: readonly CoverDot[];
-  readonly backgroundDots: readonly CoverDot[];
-}
+export type CoverPart = readonly [kind: CoverPartKind, path: string];
+
+export type PostCover = readonly CoverPart[];
 
 export interface PostSummary
   extends Pick<Post, "slug" | "title" | "date" | "topic" | "excerpt"> {

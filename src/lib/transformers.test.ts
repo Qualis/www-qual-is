@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { getPostCover } from "./postCover";
 import { parsePostData, summarizePost } from "./transformers";
 import { Post } from "@/interfaces/post";
 
@@ -86,6 +87,8 @@ describe("summarizePost", () => {
   });
 
   it("should draw a cover from the words of the whole post", async () => {
-    expect((await summarizePost(post)).cover.dots).toHaveLength(7);
+    expect((await summarizePost(post)).cover).toEqual(
+      getPostCover("a-post", 1201)
+    );
   });
 });
