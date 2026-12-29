@@ -17,7 +17,7 @@ export function AuthorBox({ author }: Props) {
   return (
     <aside
       aria-label="About the author"
-      className="max-w-2xl mx-auto my-12 flex flex-col sm:flex-row items-center gap-6 rounded-2xl bg-primary/5 dark:bg-accent-1/5 p-6 text-center sm:text-left"
+      className="max-w-2xl mx-auto my-12 flex flex-col sm:flex-row items-center gap-6 rounded-2xl bg-accent-2 dark:bg-accent-1/5 p-6 text-center sm:text-left"
     >
       <Image
         src={author.picture}

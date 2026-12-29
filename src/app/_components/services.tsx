@@ -68,7 +68,7 @@ export function Services() {
             isReachOutInView={isReachOutInView}
           />
 
-          <div className="text-center bg-primary/5 dark:bg-accent-1/5 rounded-2xl p-8 lg:p-12">
+          <div className="text-center bg-accent-2 dark:bg-accent-1/5 rounded-2xl p-8 lg:p-12">
             <h3 className="text-2xl md:text-3xl font-bold text-primary dark:text-primary-dark mb-4">
               Ready to scale your engineering team?
             </h3>
