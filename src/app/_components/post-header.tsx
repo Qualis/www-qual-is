@@ -40,7 +40,7 @@ const BANNER_COLORS = {
 export function PostHeader({ title, cover, topic, date, authorName }: Props) {
   return (
     <div className="w-full">
-      <div className="mb-2 mt-4 text-center text-sm leading-6 text-accent-3 dark:text-accent-1">
+      <div className="mb-2 mt-4 text-sm leading-6 text-accent-3 dark:text-accent-1">
         {authorName && <Byline authorName={authorName} />}
         {date && (
           <div>
