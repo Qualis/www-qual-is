@@ -87,6 +87,11 @@ function getAnswer(id: ChallengeId) {
   return screen.getByText(getChallenge(id).description);
 }
 
+function getTitleRow(id: ChallengeId) {
+  return screen.getByRole("heading", { name: getChallenge(id).title })
+    .parentElement;
+}
+
 function getIcon(id: ChallengeId) {
   return document.querySelector(`[data-dot='${id}']`)?.parentElement;
 }
@@ -271,6 +276,31 @@ describe("ServicePicker", () => {
       pick(SLOW_FEATURES, CAREFUL_RELEASES);
 
       expect(getAnswer("deployments")).not.toHaveClass("roomy:opacity-0");
+    });
+
+    it("should hold an answer back until its title has moved", () => {
+      render(<PickerOnPage />);
+      finishLayout();
+
+      pick(SLOW_CHANGES);
+
+      expect(getAnswer("technical-debt")).toHaveClass("motion-safe:delay-200");
+      expect(getTitleRow("technical-debt")).not.toHaveClass(
+        "motion-safe:delay-200"
+      );
+    });
+
+    it("should hold a title back until its answer has faded", () => {
+      render(<PickerOnPage />);
+
+      finishLayout();
+
+      expect(getTitleRow("technical-debt")).toHaveClass(
+        "motion-safe:delay-200"
+      );
+      expect(getAnswer("technical-debt")).not.toHaveClass(
+        "motion-safe:delay-200"
+      );
     });
 
     it("should rest the title halfway down the space of its answer", () => {
