@@ -208,7 +208,9 @@ export function NightSky({ children }: Props) {
       />
       <div className="night-sky-shade absolute inset-0 -z-10 forced-colors:hidden" />
       <div className="mx-auto grid w-full max-w-7xl items-center gap-5 px-4 pb-6 pt-9 sm:gap-10 sm:px-6 sm:pb-12 sm:pt-16 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-20">
-        <div ref={text}>{children}</div>
+        <div ref={text} className="night-sky-text">
+          {children}
+        </div>
         <div
           ref={wordSlot}
           className="h-[150px] sm:h-[220px] lg:h-[360px] unscripted:hidden"
