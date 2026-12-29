@@ -2,7 +2,7 @@
   all: unset;
   position: relative;
   display: inline-block;
-  color: #5c7a99;
+  color: theme("colors.primary");
   border-radius: 50%;
   border: 1px dashed currentColor;
   cursor: pointer;
@@ -10,6 +10,10 @@
   height: var(--size);
   width: var(--size);
   transition: all 0.3s ease-in-out 0s !important;
+}
+
+:global(.dark) .switch {
+  color: theme("colors.primary-dark");
 }
 
 [data-mode="system"] .switch::after {
@@ -27,9 +31,9 @@
 }
 
 [data-mode="light"] .switch {
-  box-shadow: 0 0 50px 10px yellow;
-  background-color: yellow;
-  border: 1px solid orangered;
+  box-shadow: 0 0 50px 10px theme("colors.highlight");
+  background-color: theme("colors.highlight");
+  border: 1px solid theme("colors.emphasis");
 }
 
 [data-mode="dark"] .switch {

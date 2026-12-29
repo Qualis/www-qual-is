@@ -99,7 +99,7 @@ export function TopicFilter({ topics, allPosts }: TopicFilterProps) {
                 ${
                   selectedTopics.includes(topic)
                     ? "bg-primary border-primary text-white"
-                    : "border-gray-400 text-gray-600 hover:bg-accent-1 hover:text-primary hover:border-primary"
+                    : "border-primary/40 text-accent-3 hover:bg-accent-1 hover:text-primary hover:border-primary"
                 }
               `}
             >
@@ -121,7 +121,7 @@ export function TopicFilter({ topics, allPosts }: TopicFilterProps) {
               ) : (
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 text-gray-400"
+                  className="h-5 w-5 text-accent-3/60"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"

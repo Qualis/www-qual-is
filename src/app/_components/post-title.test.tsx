@@ -29,8 +29,7 @@ describe("PostTitle", () => {
       "text-center",
       "text-accent-1",
       "dark:text-accent-1",
-      "bg-black",
-      "dark:bg-black",
+      "bg-accent-3",
       "py-4",
       "px-6",
       "w-full"

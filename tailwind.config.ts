@@ -1,6 +1,16 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 
+const palette = {
+  white: "#FFFFFF",
+  lightBlue: "#E0F0FF",
+  secondaryBlue: "#2C94EE",
+  mainBlue: "#1D3FC4",
+  darkBlue: "#060D26",
+  yellow: "#FFCC1A",
+  orange: "#F56A1D",
+};
+
 const config: Config = {
   darkMode: "class",
   content: [
@@ -16,13 +26,14 @@ const config: Config = {
           "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
       },
       colors: {
-        "accent-1": "#FFFFFF",
-        "accent-2": "#F8FAFC",
-        "accent-3": "#0F172A",
-        primary: "#1E40AF",
-        "primary-dark": "#3B82F6",
-        highlight: "#ffc300",
-        "highlight-dark": "#ffd60a",
+        "accent-1": palette.white,
+        "accent-2": palette.lightBlue,
+        "accent-3": palette.darkBlue,
+        primary: palette.mainBlue,
+        "primary-dark": palette.secondaryBlue,
+        highlight: palette.yellow,
+        "highlight-dark": palette.yellow,
+        emphasis: palette.orange,
         topic: {
           engineer: "#034878",
           lead: "#026480",
@@ -58,6 +69,38 @@ const config: Config = {
       typography: {
         DEFAULT: {
           css: {
+            "--tw-prose-body": palette.darkBlue,
+            "--tw-prose-headings": palette.darkBlue,
+            "--tw-prose-lead": palette.darkBlue,
+            "--tw-prose-links": palette.mainBlue,
+            "--tw-prose-bold": palette.darkBlue,
+            "--tw-prose-counters": palette.mainBlue,
+            "--tw-prose-bullets": palette.secondaryBlue,
+            "--tw-prose-hr": palette.lightBlue,
+            "--tw-prose-quotes": palette.darkBlue,
+            "--tw-prose-quote-borders": palette.orange,
+            "--tw-prose-captions": palette.darkBlue,
+            "--tw-prose-code": palette.darkBlue,
+            "--tw-prose-pre-code": palette.lightBlue,
+            "--tw-prose-pre-bg": palette.darkBlue,
+            "--tw-prose-th-borders": palette.secondaryBlue,
+            "--tw-prose-td-borders": palette.lightBlue,
+            "--tw-prose-invert-body": palette.white,
+            "--tw-prose-invert-headings": palette.white,
+            "--tw-prose-invert-lead": palette.white,
+            "--tw-prose-invert-links": palette.secondaryBlue,
+            "--tw-prose-invert-bold": palette.white,
+            "--tw-prose-invert-counters": palette.secondaryBlue,
+            "--tw-prose-invert-bullets": palette.secondaryBlue,
+            "--tw-prose-invert-hr": palette.mainBlue,
+            "--tw-prose-invert-quotes": palette.white,
+            "--tw-prose-invert-quote-borders": palette.orange,
+            "--tw-prose-invert-captions": palette.lightBlue,
+            "--tw-prose-invert-code": palette.white,
+            "--tw-prose-invert-pre-code": palette.lightBlue,
+            "--tw-prose-invert-pre-bg": "rgb(224 240 255 / 0.08)",
+            "--tw-prose-invert-th-borders": palette.secondaryBlue,
+            "--tw-prose-invert-td-borders": palette.mainBlue,
             "code::before": { content: "none" },
             "code::after": { content: "none" },
           },

@@ -40,7 +40,7 @@ export function ContactModal({
       }}
       className="modal-dialog"
       contentLabel="Contact"
-      overlayClassName="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50"
+      overlayClassName="fixed inset-0 bg-accent-3/50 backdrop-blur-sm flex items-center justify-center z-50"
     >
       <div className="p-6 rounded-lg bg-accent-1 dark:bg-accent-3 shadow-xl w-full">
         <div className="flex justify-between items-center mb-6">
@@ -71,12 +71,12 @@ export function ContactModal({
         </div>
 
         <div className="space-y-6">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-primary">
+          <div className="bg-white dark:bg-accent-1/5 p-6 rounded-lg border border-primary">
             <div className="grid gap-4">
               <a
                 href={email.href}
                 data-umami-event="Email"
-                className="flex items-center text-accent-3 dark:text-accent-1 hover:text-primary px-4 py-3 rounded-md border border-gray-200 dark:border-gray-700 hover:border-primary transition-colors"
+                className="flex items-center text-accent-3 dark:text-accent-1 hover:text-primary dark:hover:text-primary-dark px-4 py-3 rounded-md border border-primary/20 dark:border-primary-dark/40 hover:border-primary transition-colors"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -101,7 +101,7 @@ export function ContactModal({
                 rel="noopener noreferrer"
                 data-umami-event="LinkedIn"
                 data-umami-event-location="Contact modal"
-                className="flex items-center text-accent-3 dark:text-accent-1 hover:text-primary px-4 py-3 rounded-md border border-gray-200 dark:border-gray-700 hover:border-primary transition-colors"
+                className="flex items-center text-accent-3 dark:text-accent-1 hover:text-primary dark:hover:text-primary-dark px-4 py-3 rounded-md border border-primary/20 dark:border-primary-dark/40 hover:border-primary transition-colors"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

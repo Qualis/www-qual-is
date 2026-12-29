@@ -37,7 +37,7 @@ export function OptimizedImage({
         style={{
           width: width,
           height: height,
-          backgroundColor: "#f5f5f5",
+          backgroundColor: "#E0F0FF",
         }}
       />
     );

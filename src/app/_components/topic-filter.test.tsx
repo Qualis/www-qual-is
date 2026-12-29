@@ -249,8 +249,8 @@ describe("TopicFilter", () => {
     fireEvent.click(leadButton);
 
     const buttonClasses = leadButton.className;
-    expect(buttonClasses).toContain("border-gray-400");
-    expect(buttonClasses).toContain("text-gray-600");
+    expect(buttonClasses).toContain("border-primary/40");
+    expect(buttonClasses).toContain("text-accent-3");
   });
 
   it("should render container with correct ref", () => {
