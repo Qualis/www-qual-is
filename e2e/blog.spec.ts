@@ -88,6 +88,30 @@ test.describe("Blog Page", () => {
     await expect(topicLabels).not.toHaveCount(0);
   });
 
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    test(`should give every picture the same size at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/blog");
+      const showMore = page.getByRole("button", { name: /^Show \d+ more$/ });
+      while (await showMore.isVisible()) {
+        await showMore.click();
+      }
+
+      const sizes = await page
+        .locator("main li > a[href^='/posts/']")
+        .evaluateAll((pictures) =>
+          pictures.map((picture) => {
+            const { offsetWidth, offsetHeight } = picture as HTMLElement;
+            return `${offsetWidth} × ${offsetHeight}`;
+          })
+        );
+
+      expect(new Set(sizes).size).toBe(1);
+    });
+  }
+
   test("should turn the arrow of the filters when they open on a phone", async ({
     page,
   }) => {
