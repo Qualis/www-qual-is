@@ -57,7 +57,7 @@ export default function AboutPage() {
                 Technical Strategy & Team Scaling
               </p>
               <div className="mx-auto mb-10 max-w-[40rem] space-y-6 text-left">
-                <p className="text-lg text-primary dark:text-primary-dark leading-relaxed">
+                <p className="text-lg text-accent-3 dark:text-accent-1 leading-relaxed">
                   Growing companies face challenges when scaling their
                   engineering capabilities - from startups moving beyond their
                   founding team to established companies launching digital
@@ -66,7 +66,7 @@ export default function AboutPage() {
                   successfully.
                 </p>
 
-                <p className="text-lg text-primary dark:text-primary-dark leading-relaxed">
+                <p className="text-lg text-accent-3 dark:text-accent-1 leading-relaxed">
                   My expertise spans AI-driven development practices,
                   cloud-native architectures, team scaling strategies, and
                   process optimization. I focus on practical solutions that
@@ -75,7 +75,7 @@ export default function AboutPage() {
                   sustainable growth.
                 </p>
 
-                <p className="text-lg text-primary dark:text-primary-dark leading-relaxed">
+                <p className="text-lg text-accent-3 dark:text-accent-1 leading-relaxed">
                   With extensive experience building high-performing engineering
                   teams, I help companies transform their technical challenges
                   into competitive advantages through proven methodologies and
@@ -157,7 +157,7 @@ export default function AboutPage() {
                 Connecting Technical & Human Systems
               </p>
 
-              <div className="mx-auto max-w-[40rem] space-y-6 text-left text-lg text-primary dark:text-primary-dark leading-relaxed">
+              <div className="mx-auto max-w-[40rem] space-y-6 text-left text-lg text-accent-3 dark:text-accent-1 leading-relaxed">
                 <p>
                   My approach centers on connecting seemingly disconnected
                   technical challenges to reveal the underlying patterns that
