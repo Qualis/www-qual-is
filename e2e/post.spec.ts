@@ -19,6 +19,44 @@ test.describe("Individual Post Page", () => {
     expect(titleText?.length).toBeGreaterThan(0);
   });
 
+  [
+    { topic: "engineer", slug: "the-three-day-wait", color: "29, 63, 196" },
+    {
+      topic: "lead",
+      slug: "technical-due-diligence-checklist",
+      color: "44, 148, 238",
+    },
+    {
+      topic: "think",
+      slug: "the-knowledge-that-disappears",
+      color: "245, 106, 29",
+    },
+  ].forEach(({ topic, slug, color }) => {
+    test(`should give the headings of a post the colour of ${topic}`, async ({
+      page,
+    }) => {
+      await page.goto(`/posts/${slug}`);
+
+      await expect(page.locator(".topic-headings h2").first()).toHaveCSS(
+        "color",
+        `rgb(${color})`
+      );
+    });
+  });
+
+  test("should highlight the headings of a post about managing, as light blue text would be too faint", async ({
+    page,
+  }) => {
+    await page.goto("/posts/the-apprenticeship-gap");
+    const heading = page.locator(".topic-headings h2").first();
+
+    await expect(heading).toHaveCSS("color", "rgb(6, 13, 38)");
+    await expect(heading).toHaveCSS(
+      "text-decoration-color",
+      "rgb(224, 240, 255)"
+    );
+  });
+
   test("should display post content", async ({ page }) => {
     const content = page.locator("article, [data-testid='post-body']");
     await expect(content.first()).toBeVisible();

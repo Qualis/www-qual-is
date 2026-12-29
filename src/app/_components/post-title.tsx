@@ -1,13 +1,23 @@
-import { ReactNode } from "react";
-
 type Props = {
-  children?: ReactNode;
+  children: string;
 };
+
+function keepHyphenatedWordsWhole(title: string) {
+  return title.split(/(\S+-\S+)/).map((words, index) =>
+    index % 2 === 1 ? (
+      <span key={index} className="whitespace-nowrap">
+        {words}
+      </span>
+    ) : (
+      words
+    )
+  );
+}
 
 export function PostTitle({ children }: Props) {
   return (
-    <h1 className="text-base md:text-3xl lg:text-4xl font-bold tracking-tighter leading-tight md:leading-none m-0 text-center text-accent-1 dark:text-accent-1 bg-accent-3 py-4 px-6 w-full">
-      {children}
+    <h1 className="text-balance break-words pl-5 pr-4 text-[1.75rem] font-bold leading-[1.1] tracking-tight md:pl-8 md:text-4xl md:leading-[1.1] lg:text-[2.75rem] lg:leading-[1.1]">
+      {keepHyphenatedWordsWhole(children)}
     </h1>
   );
 }

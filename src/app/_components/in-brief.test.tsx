@@ -16,4 +16,12 @@ describe("InBrief", () => {
 
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("should give its heading the colour of the topic", () => {
+    render(<InBrief text="The whole argument." />);
+
+    expect(screen.getByRole("heading", { name: "In brief" })).toHaveClass(
+      "topic-heading"
+    );
+  });
 });
