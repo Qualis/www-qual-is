@@ -224,8 +224,8 @@ html:has(.post-text) {
     animation: milestones-link 0.45s ease-out var(--reached-at) backwards;
   }
 
-  .milestones-outline {
-    animation: milestones-outline 0.3s ease-out calc(var(--reached-at) + 0.4s)
+  .milestones-landing {
+    animation: milestones-landing 0.3s ease-out calc(var(--reached-at) + 0.4s)
       backwards;
   }
 }
@@ -248,7 +248,7 @@ html:has(.post-text) {
   }
 }
 
-@keyframes milestones-outline {
+@keyframes milestones-landing {
   from {
     opacity: 0;
   }

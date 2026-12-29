@@ -79,7 +79,7 @@ function getGapsBetweenLinesAndDots(page: Page) {
       const { left, top, width, height } = element.getBoundingClientRect();
       return { x: left + width / 2, y: top + height / 2 };
     };
-    const cardDots = milestones.querySelectorAll(".milestones-outline > span");
+    const cardDots = milestones.querySelectorAll(".milestones-landing");
     return Array.from(
       milestones.querySelectorAll(".milestones-mark"),
       (mark, order) => {
