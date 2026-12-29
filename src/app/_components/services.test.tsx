@@ -85,6 +85,7 @@ function showClosingButton(isIntersecting: boolean) {
 
 beforeEach(async () => {
   vi.stubGlobal("IntersectionObserver", ControllableIntersectionObserver);
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
   Element.prototype.scrollIntoView = vi.fn();
   vi.resetModules();
   ({ Services } = await import("./services"));
@@ -107,14 +108,14 @@ describe("Services", () => {
     render(<Services />);
 
     expect(
-      screen.getByText(/how I help solve them as a fractional CTO/)
+      screen.getByText(/you don't need a full-time executive to do it/)
     ).toBeInTheDocument();
   });
 
   it("should render Services heading", () => {
     render(<Services />);
 
-    const heading = screen.getByText("Fractional CTO Services");
+    const heading = screen.getByText("How I help as your fractional CTO");
     expect(heading).toBeInTheDocument();
     expect(heading.tagName).toBe("H2");
   });
@@ -123,83 +124,21 @@ describe("Services", () => {
     render(<Services />);
 
     expect(
-      screen.getByText(/For the complex technical problems/i, { exact: false })
-    ).toBeInTheDocument();
-  });
-
-  it("should render challenge: Engineering bottleneck", () => {
-    render(<Services />);
-
-    expect(
-      screen.getByText("Engineering has become your growth bottleneck")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Your product roadmap is delayed/i, { exact: false })
-    ).toBeInTheDocument();
-  });
-
-  it("should render challenge: Scaling team", () => {
-    render(<Services />);
-
-    expect(
-      screen.getByText("Scaling beyond your founding technical team")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Your original developers are overwhelmed/i, {
+      screen.getByText(/Slow delivery, a stretched team, risky releases/i, {
         exact: false,
       })
     ).toBeInTheDocument();
   });
 
-  it("should render challenge: Technical debt", () => {
-    render(<Services />);
+  it.each(challenges)(
+    "should say how '$title' helps",
+    ({ title, description }) => {
+      render(<Services />);
 
-    expect(
-      screen.getByText("Technical debt is slowing everything down")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Simple changes take weeks, bugs multiply/)
-    ).toBeInTheDocument();
-  });
-
-  it("should render challenge: CTO-level strategy", () => {
-    render(<Services />);
-
-    expect(
-      screen.getByText("Need CTO-level strategy without full-time investment")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/You need senior technical leadership/i, {
-        exact: false,
-      })
-    ).toBeInTheDocument();
-  });
-
-  it("should render challenge: Growth phase", () => {
-    render(<Services />);
-
-    expect(
-      screen.getByText("Preparing technology for your next growth phase")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Fundraising, acquisition discussions/i, {
-        exact: false,
-      })
-    ).toBeInTheDocument();
-  });
-
-  it("should render challenge: Deployments", () => {
-    render(<Services />);
-
-    expect(
-      screen.getByText("Deployments are risky and block feature delivery")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Every release requires careful coordination/i, {
-        exact: false,
-      })
-    ).toBeInTheDocument();
-  });
+      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+      expect(screen.getByText(description)).toBeInTheDocument();
+    }
+  );
 
   it("should render Reach out button", () => {
     render(<Services />);
@@ -362,7 +301,7 @@ describe("Services", () => {
   it("should give every service an icon", () => {
     const { container } = render(<Services />);
 
-    const icons = container.querySelectorAll(".bg-accent-2 svg");
+    const icons = container.querySelectorAll("li span svg");
     expect(icons.length).toBe(challenges.length);
   });
 
