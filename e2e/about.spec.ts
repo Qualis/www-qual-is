@@ -290,7 +290,7 @@ test.describe("About Page", () => {
     await page.goto("/about");
 
     const themeSwitcher = page.getByRole("button", {
-      name: /toggle theme/i,
+      name: /^Theme: /,
     });
     await expect(themeSwitcher).toBeVisible();
   });
