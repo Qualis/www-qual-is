@@ -95,6 +95,8 @@
 }
 
 :root {
+  --header-height: calc(4rem + 1px);
+  --space-below-header: 1rem;
   view-transition-name: none;
 }
 
@@ -112,7 +114,11 @@
 }
 
 html {
-  @apply scroll-pt-20;
+  scroll-padding-top: calc(var(--header-height) + var(--space-below-header));
+}
+
+.meets-header {
+  scroll-margin-top: calc(-1px - var(--space-below-header));
 }
 
 html:has(.picks-bar) {
@@ -177,7 +183,7 @@ html:has(.post-text) {
   @media screen and (prefers-reduced-motion: no-preference) {
     .night-sky {
       view-timeline: --hero block;
-      view-timeline-inset: calc(4rem + 1px) 0px;
+      view-timeline-inset: var(--header-height) 0px;
     }
 
     .night-sky-backdrop,
@@ -192,7 +198,7 @@ html:has(.post-text) {
     }
 
     .night-sky-text {
-      --lag: calc(0.3 * (100svh - 4rem - 1px));
+      --lag: calc(0.3 * (100svh - var(--header-height)));
     }
   }
 }
