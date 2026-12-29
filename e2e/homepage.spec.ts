@@ -211,11 +211,13 @@ test.describe("Homepage", () => {
     ).toBeInViewport();
     await expect
       .poll(() =>
-        page.evaluate(
-          () => (window as unknown as { places: number[] }).places.length
-        )
+        page.evaluate(() => {
+          const { places } = window as unknown as { places: number[] };
+          const end = Math.max(...places);
+          return places.filter((place) => place > 0 && place < end).length;
+        })
       )
-      .toBeGreaterThan(10);
+      .toBeGreaterThan(0);
   });
 
   for (const [name, viewport] of [
