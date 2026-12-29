@@ -113,6 +113,12 @@ function getClosingReachOut(page: Page) {
   return page.locator("[data-umami-event-location='Services']");
 }
 
+function getClosingSection(page: Page) {
+  return page.getByRole("region", {
+    name: "Ready to scale your engineering team?",
+  });
+}
+
 function getScrollPosition(page: Page) {
   return page.evaluate(() => Math.round(window.scrollY));
 }
@@ -130,7 +136,10 @@ function scrollToWindowBottom(locator: Locator, distance: number) {
 }
 
 function getPicksBar(page: Page) {
-  return page.getByText(/^\d+ picks? in your message$/).locator("..");
+  return page
+    .locator(".picks-bar")
+    .getByText(/^\d+ picks? in your message$/)
+    .locator("..");
 }
 
 function getDistancesFromLineEnds(page: Page, dots: readonly string[]) {
@@ -411,7 +420,7 @@ test.describe("Homepage", () => {
         page.locator("[data-umami-event-location='Hero']"),
         page.getByRole("link", { name: "How I help", exact: true }),
         getClosingReachOut(page),
-        page.locator("#services").getByRole("link", { name: "About" }),
+        getClosingSection(page).getByRole("link", { name: "About" }),
         page.getByRole("link", { name: "All posts" }),
       ];
 
@@ -721,6 +730,18 @@ test.describe("Homepage", () => {
       );
     });
 
+    test("should count the picks next to the closing button", async ({
+      page,
+    }) => {
+      await page.goto("/");
+
+      await getProblem(page, PROBLEM).click();
+
+      await expect(
+        getClosingSection(page).getByText("1 pick in your message")
+      ).toBeVisible();
+    });
+
     test("should put the picks in the email", async ({ page }) => {
       await page.goto("/");
       await getProblem(page, PROBLEM).click();
@@ -828,6 +849,18 @@ test.describe("Homepage", () => {
       await expect(getPicksBar(page)).toBeVisible();
 
       expect((await place.boundingBox())?.height).toBe(heightBefore);
+    });
+
+    test("should keep the bar while the closing button only peeks into the window", async ({
+      page,
+    }) => {
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/");
+      await getProblem(page, problems.at(-1)?.text as string).click();
+
+      await scrollToWindowBottom(getClosingReachOut(page), -50);
+
+      await expect(getPicksBar(page)).toBeVisible();
     });
 
     test("should hide the bar when the closing button is in view", async ({

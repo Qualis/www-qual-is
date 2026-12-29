@@ -47,7 +47,8 @@ class ControllableIntersectionObserver {
   constructor(
     readonly notify: (
       entries: readonly Pick<IntersectionObserverEntry, "isIntersecting">[]
-    ) => void
+    ) => void,
+    readonly options: IntersectionObserverInit
   ) {
     ControllableIntersectionObserver.latest = this;
   }
@@ -70,11 +71,13 @@ function pick(...names: string[]) {
 function getClosingBox() {
   return screen
     .getByRole("heading", { name: "Ready to scale your engineering team?" })
-    .closest("div") as HTMLElement;
+    .closest("section") as HTMLElement;
 }
 
 function getBar() {
-  return screen.getByText(/in your message$/).parentElement;
+  return screen
+    .getAllByText(/in your message$/)
+    .find((text) => !getClosingBox().contains(text))?.parentElement;
 }
 
 function showClosingButton(isIntersecting: boolean) {
@@ -252,42 +255,12 @@ describe("Services", () => {
     expect(heading).toHaveClass("dark:text-primary-dark");
   });
 
-  it("should render Reach out button with correct classes", () => {
-    render(<Services />);
-
-    const reachOutButton = screen.getByRole("button", { name: /Reach out/i });
-    expect(reachOutButton).toHaveClass("bg-primary");
-    expect(reachOutButton).toHaveClass("hover:bg-highlight");
-    expect(reachOutButton).toHaveClass("text-accent-1");
-    expect(reachOutButton).toHaveClass("font-bold");
-    expect(reachOutButton).toHaveClass("rounded-full");
-  });
-
   it("should not add an arrow to the Reach out button", () => {
     render(<Services />);
 
     expect(screen.getByRole("button", { name: "Reach out" })).toHaveTextContent(
       /^Reach out$/
     );
-  });
-
-  it("should render About link with correct classes", () => {
-    render(<Services />);
-
-    const aboutLink = screen.getByText("About").closest("a");
-    expect(aboutLink).toHaveClass("border-2");
-    expect(aboutLink).toHaveClass("border-primary");
-    expect(aboutLink).toHaveClass("text-primary");
-    expect(aboutLink).toHaveClass("dark:text-primary-dark");
-    expect(aboutLink).toHaveClass("rounded-full");
-  });
-
-  it("should render CTA section with background", () => {
-    const { container } = render(<Services />);
-
-    const ctaSection = container.querySelector(".bg-accent-2.rounded-2xl");
-    expect(ctaSection).toBeInTheDocument();
-    expect(ctaSection).toHaveClass("rounded-2xl");
   });
 
   it("should render max-width container", () => {
@@ -312,45 +285,22 @@ describe("Services", () => {
     expect(challengeTitles.length).toBeGreaterThanOrEqual(6);
   });
 
-  it("should render CTA buttons in flex container", () => {
+  it("should count the picks in the closing section", () => {
+    render(<Services />);
+
+    pick(FIRST_PROBLEM, LAST_PROBLEM);
+
+    expect(
+      within(getClosingBox()).getByText("2 picks in your message")
+    ).toBeInTheDocument();
+  });
+
+  it("should leave the closing section out of the services section", () => {
     const { container } = render(<Services />);
 
-    const buttonContainer = container.querySelector(
-      ".flex.flex-col.sm\\:flex-row"
+    expect(container.querySelector("#services")).not.toContainElement(
+      getClosingBox()
     );
-    expect(buttonContainer).toBeInTheDocument();
-    expect(buttonContainer).toHaveClass("gap-4");
-    expect(buttonContainer).toHaveClass("justify-center");
-  });
-
-  it("should say nothing about the message before a pick", () => {
-    render(<Services />);
-
-    expect(screen.queryByText("Your message will say")).not.toBeInTheDocument();
-  });
-
-  it("should list the picks in the closing box in the order of the page", () => {
-    render(<Services />);
-
-    pick(LAST_PROBLEM, FIRST_PROBLEM);
-
-    expect(
-      within(getClosingBox())
-        .getAllByRole("listitem")
-        .map(({ textContent }) => textContent)
-    ).toEqual([FIRST_PROBLEM, LAST_PROBLEM]);
-  });
-
-  it("should take a problem out of the closing box when it is picked again", () => {
-    render(<Services />);
-
-    pick(FIRST_PROBLEM, LAST_PROBLEM, FIRST_PROBLEM);
-
-    expect(
-      within(getClosingBox())
-        .getAllByRole("listitem")
-        .map(({ textContent }) => textContent)
-    ).toEqual([LAST_PROBLEM]);
   });
 
   it("should remember the picks while the visitor looks at another page", () => {
@@ -410,6 +360,14 @@ describe("Services", () => {
     showClosingButton(false);
 
     expect(getBar()).not.toHaveClass("invisible");
+  });
+
+  it("should keep the bar while the closing button only peeks into the window", () => {
+    render(<Services />);
+
+    expect(ControllableIntersectionObserver.latest.options.rootMargin).toBe(
+      "0px 0px -72px 0px"
+    );
   });
 
   it("should watch the closing button", () => {

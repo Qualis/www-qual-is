@@ -82,6 +82,24 @@ html:has(.post-text) {
   }
 }
 
+.closing-glow {
+  background:
+    radial-gradient(
+      ellipse 36rem 22rem at 8% 0%,
+      rgb(255 204 26 / 0.55),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 36rem 22rem at 92% 100%,
+      rgb(255 204 26 / 0.55),
+      transparent
+    );
+}
+
+.closing-stars {
+  mask-image: radial-gradient(ellipse 42% 75% at center, #0005 45%, #000);
+}
+
 .night-sky-shade {
   background: linear-gradient(
     to bottom,
