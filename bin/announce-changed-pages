@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+
+set -e
+
+trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+
+node --import tsx src/infrastructure/commands/announceChangedPages.ts &
+announcement=$!
+
+npm run build
+./node_modules/.bin/next start &
+
+wait "$announcement"
