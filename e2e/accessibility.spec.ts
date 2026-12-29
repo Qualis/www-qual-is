@@ -37,6 +37,20 @@ test.describe("Accessibility", () => {
     expect(await badLinks.count()).toBe(0);
   });
 
+  for (const path of ["/", "/about", "/blog", "/posts/the-three-day-wait"]) {
+    test(`should end ${path} with a dark footer in the light theme`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: "light" });
+      await page.goto(path);
+
+      await expect(page.locator("footer")).toHaveCSS(
+        "background-color",
+        "rgb(6, 13, 38)"
+      );
+    });
+  }
+
   test("should make the links in the footer large enough to tap on a phone", async ({
     page,
   }) => {

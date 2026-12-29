@@ -58,14 +58,13 @@ describe("Footer", () => {
     expect(footer).toBeInTheDocument();
   });
 
-  it("should render footer with correct classes", () => {
+  it("should be dark in the light and the dark theme", () => {
     const { container } = render(<Footer />);
 
-    const footer = container.querySelector("footer");
-    expect(footer).toHaveClass("bg-accent-1");
-    expect(footer).toHaveClass("border-t");
-    expect(footer).toHaveClass("border-primary");
-    expect(footer).toHaveClass("dark:bg-accent-3");
+    expect(container.querySelector("footer")).toHaveClass(
+      "dark",
+      "bg-accent-3"
+    );
   });
 
   it("should render qual.is brand link", () => {
@@ -192,7 +191,6 @@ describe("Footer", () => {
     expect(flexContainer).toBeInTheDocument();
     expect(flexContainer).toHaveClass("items-center");
     expect(flexContainer).toHaveClass("h-20");
-    expect(flexContainer).toHaveClass("pb-6");
   });
 
   it("should record social link clicks as coming from the footer", () => {
