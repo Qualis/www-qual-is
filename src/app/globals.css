@@ -243,11 +243,19 @@ html:has(.post-text) {
         0px;
     }
 
+    .statement-front,
     .statement-circle {
-      --lag: 30%;
       animation: fall-behind auto linear both;
       animation-timeline: --statement;
       animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+
+    .statement-front {
+      --lag: 12%;
+    }
+
+    .statement-circle {
+      --lag: 45%;
     }
   }
 }
