@@ -306,6 +306,18 @@ test.describe("Homepage", () => {
     expect(await getScrolledDistances(page)).toEqual([90, 210, 300]);
   });
 
+  for (const [name, viewport] of [
+    ["phone", PHONE],
+    ["phone held sideways", { width: 844, height: 390 }],
+  ] as const) {
+    test(`should scroll everything together on a ${name}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/");
+
+      expect(await getScrolledDistances(page)).toEqual([300, 300, 300]);
+    });
+  }
+
   test("should scroll everything together when reduced motion is requested", async ({
     page,
   }) => {
@@ -488,6 +500,44 @@ test.describe("Homepage", () => {
     );
 
     expect(Math.round(bottom)).toBe(900);
+  });
+
+  test("should show SVO and both buttons on the first screen of a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+    const hero = getHero(page);
+
+    await expect(
+      hero.getByRole("button", { name: "Reach out" })
+    ).toBeInViewport({ ratio: 1 });
+    await expect(hero.getByRole("link", { name: "How I help" })).toBeInViewport(
+      { ratio: 1 }
+    );
+    await expect(hero.locator(".night-sky-text + div")).toBeInViewport({
+      ratio: 1,
+    });
+  });
+
+  test("should put the buttons of the hero below each other when the text of a phone is twice as large", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    const hero = getHero(page);
+
+    const reachOut = await hero
+      .getByRole("button", { name: "Reach out" })
+      .boundingBox();
+    const howIHelp = await hero
+      .getByRole("link", { name: "How I help" })
+      .boundingBox();
+
+    expect(howIHelp?.y).toBeGreaterThan(
+      (reachOut?.y ?? 0) + (reachOut?.height ?? 0)
+    );
   });
 
   test("should keep the sky of the hero moving", async ({ page }) => {
