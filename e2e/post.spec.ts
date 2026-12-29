@@ -96,26 +96,30 @@ test.describe("Individual Post Page", () => {
     await expect(twitterCard).toHaveAttribute("content", /.+/);
   });
 
-  test("should show the date in the middle, right above the banner", async ({
+  function getTextPlace(text: Locator) {
+    return text.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getBoundingClientRect().toJSON();
+    });
+  }
+
+  function getBannerPlace(page: Page) {
+    return page
+      .locator("article div", { has: page.locator("h1") })
+      .nth(1)
+      .evaluate((banner) => banner.getBoundingClientRect().toJSON());
+  }
+
+  test("should show the date at the left, right above the banner", async ({
     page,
   }) => {
     await page.goto("/posts/leadership-and-management");
-    const getPlace = (locator: Locator) =>
-      locator.evaluate((element) => element.getBoundingClientRect().toJSON());
 
-    const date = await page.getByText(/^Published on/).evaluate((element) => {
-      const text = document.createRange();
-      text.selectNodeContents(element);
-      return text.getBoundingClientRect().toJSON();
-    });
-    const banner = await getPlace(
-      page.locator("article div", { has: page.locator("h1") }).nth(1)
-    );
+    const date = await getTextPlace(page.getByText(/^Published on/));
+    const banner = await getBannerPlace(page);
 
-    expect((date.left + date.right) / 2).toBeCloseTo(
-      (banner.left + banner.right) / 2,
-      0
-    );
+    expect(date.left).toBeCloseTo(banner.left, 0);
     expect(banner.top - date.bottom).toBeGreaterThanOrEqual(0);
     expect(banner.top - date.bottom).toBeLessThan(date.height);
   });
@@ -133,20 +137,15 @@ test.describe("Individual Post Page", () => {
     expect(date.top).toBeGreaterThanOrEqual(author.bottom);
   });
 
-  test("should keep the author in the middle of the page", async ({ page }) => {
+  test("should show the author at the left, like the date", async ({
+    page,
+  }) => {
     await page.goto("/posts/leadership-and-management");
 
-    const distance = await page
-      .getByRole("link", { name: "Sean Van Osselaer (SVO)" })
-      .first()
-      .evaluate((author) => {
-        const { left, right } = author.getBoundingClientRect();
-        return Math.abs(
-          (left + right) / 2 - document.documentElement.clientWidth / 2
-        );
-      });
+    const author = await getTextPlace(page.getByText(/^By Sean/).first());
+    const date = await getTextPlace(page.getByText(/^Published on/));
 
-    expect(distance).toBeLessThan(20);
+    expect(author.left).toBeCloseTo(date.left, 0);
   });
 });
 
