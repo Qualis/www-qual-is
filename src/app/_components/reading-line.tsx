@@ -3,6 +3,7 @@
 import cn from "classnames";
 import Link from "next/link";
 import React from "react";
+import { goToSection } from "@/lib/glide";
 import {
   delayNextStops,
   getMinutesLeft,
@@ -73,21 +74,6 @@ function measureReading(
   };
 }
 
-function goToSection(id: string) {
-  const target = getSectionStart(id);
-  const { matches: isReducedMotionPreferred } = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  );
-  if (window.location.hash !== `#${id}`) {
-    window.history.pushState(null, "", `#${id}`);
-  }
-  target.tabIndex = -1;
-  target.focus({ preventScroll: true });
-  target.scrollIntoView({
-    behavior: isReducedMotionPreferred ? "auto" : "smooth",
-  });
-}
-
 function keepInViewOfList(node: HTMLDivElement | null) {
   if (node) {
     const list = node.closest("nav") as HTMLElement;
@@ -138,7 +124,7 @@ function LineNode({
         onNavigate={(navigation) => {
           navigation.preventDefault();
           onPick();
-          goToSection(id);
+          goToSection(getSectionStart(id));
         }}
         aria-current={isCurrent ? "location" : undefined}
         className={cn(

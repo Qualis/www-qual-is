@@ -1,8 +1,11 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { glideTo } from "@/lib/glide";
 import { challenges, type Challenge, type ChallengeId } from "./challenges";
 import { ServicePicker } from "./service-picker";
+
+vi.mock("@/lib/glide", () => ({ glideTo: vi.fn() }));
 
 function getChallenge(id: ChallengeId) {
   return challenges.find((challenge) => challenge.id === id) as Challenge;
@@ -46,8 +49,6 @@ class ControllableResizeObserver {
 }
 
 const onReachOut = vi.fn();
-const scrollIntoView = vi.fn();
-let isReducedMotionPreferred = false;
 let canHoverAndMove = false;
 
 function PickerOnPage({
@@ -132,24 +133,20 @@ function getLines(container: HTMLElement) {
 }
 
 beforeEach(() => {
-  isReducedMotionPreferred = false;
   canHoverAndMove = false;
   ControllableIntersectionObserver.latest = undefined;
   vi.stubGlobal("ResizeObserver", ControllableResizeObserver);
   vi.stubGlobal("IntersectionObserver", ControllableIntersectionObserver);
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("hover")
-      ? canHoverAndMove
-      : isReducedMotionPreferred,
+    matches: query.includes("hover") && canHoverAndMove,
   }));
-  Element.prototype.scrollIntoView = scrollIntoView;
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   onReachOut.mockReset();
-  scrollIntoView.mockReset();
+  vi.mocked(glideTo).mockReset();
 });
 
 describe("ServicePicker", () => {
@@ -858,27 +855,12 @@ describe("ServicePicker", () => {
   });
 
   describe("keeping a pick in view", () => {
-    it("should scroll just enough to show the picked problem and its answer", () => {
+    it("should glide just enough to show the picked problem and its answer", () => {
       render(<PickerOnPage />);
 
       pick(SLOW_CHANGES);
 
-      expect(scrollIntoView.mock.contexts).toEqual([getRow(DEBT)]);
-      expect(scrollIntoView).toHaveBeenCalledWith({
-        block: "nearest",
-        behavior: "smooth",
-      });
-    });
-
-    it("should jump instead of scrolling when reduced motion is preferred", () => {
-      isReducedMotionPreferred = true;
-      render(<PickerOnPage />);
-
-      pick(SLOW_CHANGES);
-
-      expect(scrollIntoView).toHaveBeenCalledWith(
-        expect.objectContaining({ behavior: "auto" })
-      );
+      expect(glideTo).toHaveBeenCalledExactlyOnceWith(getRow(DEBT), "nearest");
     });
   });
 });

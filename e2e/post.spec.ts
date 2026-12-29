@@ -450,6 +450,26 @@ test.describe("Reading a post", () => {
       .toBeGreaterThan(2000);
   });
 
+  test("should return to the reader's place when they go back on the way to a section", async ({
+    page,
+  }) => {
+    await page.goto(POST_WITH_SECTIONS);
+    const link = getSectionLinks(page).last();
+    await expect(link).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    const getPlace = () => page.evaluate(() => Math.round(window.scrollY));
+    await expect.poll(getPlace).toBe(1500);
+
+    await link.evaluate(async (element: HTMLAnchorElement) => {
+      element.click();
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      window.history.back();
+    });
+    await page.waitForTimeout(1000);
+
+    expect(await getPlace()).toBe(1500);
+  });
+
   test("should continue from the picked section when the reader uses the keyboard", async ({
     page,
   }) => {
