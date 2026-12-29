@@ -60,6 +60,7 @@ export interface NightSky extends Size {
   readonly dust: readonly DustStar[];
   readonly stars: readonly Star[];
   readonly constellations: readonly (readonly Star[])[];
+  readonly path: readonly Star[];
   readonly letters: readonly Letter[];
 }
 
@@ -166,6 +167,15 @@ const SHORTEST_CONSTELLATION_LINE = 52;
 const LONGEST_CONSTELLATION_LINE = 150;
 const FEWEST_CONSTELLATION_STARS = 3;
 const LINE_DISTANCE_TO_WORD = 10;
+const PATH_START_ABOVE_SLOT = 28;
+const PATH_STOPS = [
+  { along: 0.94, down: 0 },
+  { along: 0.68, down: 0.45 },
+  { along: 0.45, down: 0.2 },
+  { along: 0.21, down: 0.62 },
+];
+const PATH_STOP_REACH = 22;
+
 const STEPS_ALONG_LINE = Array.from({ length: 11 }, (_, step) => step / 10);
 
 export function createRandom(seed: number): Random {
@@ -473,6 +483,40 @@ function createConstellations(
   }).filter(({ length }) => length >= FEWEST_CONSTELLATION_STARS);
 }
 
+function createPathStar(home: Point, random: Random): Star {
+  return {
+    ...home,
+    home,
+    size: 2 + random() * 0.8,
+    rayLength: 0,
+    color: SKY_COLORS.white,
+    twinkleSpeed: 0.4 + random(),
+    twinkleStart: random() * FULL_TURN,
+    depth: 0.7,
+    glow: 0,
+  };
+}
+
+function createPathToWord(
+  slot: Area,
+  letters: readonly Letter[],
+  stars: readonly Star[],
+  random: Random
+): readonly Star[] {
+  const { home: end } = letters.flatMap((letter) => letter.stars).at(0) as Star;
+  const path = PATH_STOPS.map(({ along, down }) => {
+    const stop = {
+      x: mix(end.x, slot.left + slot.width, along),
+      y: mix(slot.top - PATH_START_ABOVE_SLOT, end.y, down),
+    };
+    return (
+      stars.find(({ home }) => getDistance(home, stop) < PATH_STOP_REACH) ??
+      createPathStar(stop, random)
+    );
+  });
+  return [...new Set(path)];
+}
+
 export function createNightSky(size: Size, wordSlot: Area): NightSky {
   const random = createRandom(SEED);
   const word = getWordArea(wordSlot);
@@ -484,5 +528,16 @@ export function createNightSky(size: Size, wordSlot: Area): NightSky {
   const stars = createStars(size, word, random);
   const constellations = createConstellations(size, stars, word, random);
 
-  return { ...size, clouds, specks, dust, stars, constellations, letters };
+  const path = createPathToWord(wordSlot, letters, stars, random);
+
+  return {
+    ...size,
+    clouds,
+    specks,
+    dust,
+    stars,
+    constellations,
+    path,
+    letters,
+  };
 }

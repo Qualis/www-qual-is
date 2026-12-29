@@ -4,6 +4,7 @@ import cn from "classnames";
 import React from "react";
 import { flushSync } from "react-dom";
 import { getConnectionPath, type Point } from "@/lib/connectionPath";
+import { TOUCH_SCREEN } from "@/lib/constants";
 import { glideTo } from "@/lib/glide";
 import { FILLED_BUTTON } from "./button-styles";
 import {
@@ -27,7 +28,6 @@ const EXAMPLE = challenges
   .flatMap(({ problems }) => problems.map(({ text }) => text))
   .slice(0, 1);
 const EXAMPLE_MILLISECONDS = 2800;
-const TOUCH_SCREEN = "(hover: none), (pointer: coarse)";
 const COLUMNS =
   "roomy:grid roomy:grid-cols-[minmax(0,5fr)_minmax(5rem,2.4fr)_minmax(0,8fr)]";
 const TINT =

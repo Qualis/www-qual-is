@@ -55,6 +55,34 @@ function getSkyColor(page: Page, point: { x: number; y: number }) {
     }, point);
 }
 
+function countYellowAboveSvo(page: Page) {
+  return getHero(page).evaluate((hero) => {
+    const canvas = hero.querySelector("canvas") as HTMLCanvasElement;
+    const slot = hero.querySelector(".night-sky-text + div") as HTMLElement;
+    const pixelRatio = canvas.width / canvas.offsetWidth;
+    const slotTop =
+      slot.getBoundingClientRect().top - hero.getBoundingClientRect().top;
+    const { data } = canvas
+      .getContext("2d")
+      ?.getImageData(
+        0,
+        Math.round((slotTop - 30) * pixelRatio),
+        canvas.width,
+        Math.round(45 * pixelRatio)
+      ) as ImageData;
+    return Array.from({ length: data.length / 4 }, (_, pixel) =>
+      data.slice(pixel * 4, pixel * 4 + 3)
+    ).filter(([red = 0, , blue = 0]) => red > 170 && blue < 100).length;
+  });
+}
+
+async function scrollToSvo(page: Page) {
+  await page.setViewportSize(PHONE);
+  await page.goto("/");
+  await expect.poll(() => isSkyMoving(page)).toBe(true);
+  await page.evaluate(() => window.scrollTo({ top: 200, behavior: "instant" }));
+}
+
 function getHoverColors(button: Locator) {
   return button.evaluate((element) => {
     const { backgroundColor, borderTopColor, color } =
@@ -718,8 +746,38 @@ test.describe("Homepage", () => {
     });
   }
 
+  test.describe("with a mouse", () => {
+    test.use({ hasTouch: false, isMobile: false });
+
+    test("should draw no yellow line to SVO when the visitor scrolls", async ({
+      page,
+    }) => {
+      await scrollToSvo(page);
+      await page.waitForTimeout(1200);
+
+      expect(await countYellowAboveSvo(page)).toBeLessThan(40);
+    });
+  });
+
   test.describe("on a touch screen", () => {
     test.use({ hasTouch: true });
+
+    test("should draw a yellow line to SVO when the visitor scrolls", async ({
+      page,
+    }) => {
+      await scrollToSvo(page);
+
+      await expect.poll(() => countYellowAboveSvo(page)).toBeGreaterThan(200);
+    });
+
+    test("should let the yellow line to SVO fade when the visitor stops", async ({
+      page,
+    }) => {
+      await scrollToSvo(page);
+      await expect.poll(() => countYellowAboveSvo(page)).toBeGreaterThan(200);
+
+      await expect.poll(() => countYellowAboveSvo(page)).toBeLessThan(40);
+    });
 
     test("should light up the sky for two seconds where a finger taps", async ({
       page,

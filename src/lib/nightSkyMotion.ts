@@ -41,6 +41,14 @@ export interface Scene {
   readonly shootingStar: Line | null;
 }
 
+interface Step {
+  readonly from: Star;
+  readonly to: Star;
+  readonly isDrawn: boolean;
+  readonly opensAt: number;
+  readonly seconds: number;
+}
+
 interface TrailLine {
   readonly from: Star;
   readonly to: Star;
@@ -81,6 +89,9 @@ const TRAIL_FADE_SECONDS = 1.6;
 const TRAIL_DRAW_SECONDS = 0.25;
 const TRAIL_POINTER_REACH = 90;
 const LONGEST_TRAIL_LINE = 210;
+
+const PATH_STEP_SECONDS = 0.16;
+const LETTER_STEP_SECONDS = 0.055;
 
 function limitToShare(value: number) {
   return Math.max(0, Math.min(1, value));
@@ -177,27 +188,57 @@ function getSettledShare({ settlesAt }: LetterStar, introAge: number) {
   return slowDown(limitToShare((introAge - settlesAt) / SETTLE_SECONDS));
 }
 
+function getSteps(
+  path: readonly Star[],
+  letterStars: readonly LetterStar[]
+): readonly Step[] {
+  const pathEnd = letterStars.slice(0, 1);
+  return [
+    ...[...path, ...pathEnd].map((to, order, stars) => ({
+      from: stars.at(Math.max(0, order - 1)) as Star,
+      to,
+      isDrawn: true,
+      opensAt: 0,
+      seconds: PATH_STEP_SECONDS,
+    })),
+    ...letterStars.map((to) => ({
+      from: to,
+      to,
+      isDrawn: false,
+      opensAt: to.connectsAt,
+      seconds: LETTER_STEP_SECONDS,
+    })),
+  ];
+}
+
 export class NightSkyMotion {
   private readonly random = createRandom(SHOOTING_STAR_SEED);
   private readonly letterStars: readonly LetterStar[];
+  private readonly skyStars: readonly Star[];
   private readonly allStars: readonly Star[];
+  private readonly steps: readonly Step[];
   private lean: Point = { x: 0, y: 0 };
   private pointerStrength = 0;
   private trail: readonly TrailLine[] = [];
   private lastLitStar: Star | null = null;
+  private stepsTaken = 0;
+  private nextStepAt = 0;
   private shootingStar: ShootingStar | null = null;
   private nextShootingStarAt = FIRST_SHOOTING_STAR_AT;
 
   constructor(private readonly sky: NightSky) {
     this.letterStars = sky.letters.flatMap(({ stars }) => stars);
-    this.allStars = [...sky.stars, ...this.letterStars];
+    this.skyStars = [...new Set([...sky.stars, ...sky.path])];
+    this.allStars = [...this.skyStars, ...this.letterStars];
+    this.steps = getSteps(sky.path, this.letterStars);
   }
 
   advance(
     now: number,
     elapsed: number,
     pointer: Pointer | null,
-    introAge: number = now
+    introAge: number = now,
+    scrolledShare: number = 0
   ): Scene {
     this.updatePointerStrength(now, elapsed, pointer);
     this.leanAwayFrom(pointer, elapsed);
@@ -205,6 +246,7 @@ export class NightSkyMotion {
     this.warmStars(pointer, elapsed);
 
     const pointerLines = this.followPointer(now, introAge, pointer);
+    this.followScroll(now, introAge, scrolledShare);
     const trailLines = this.getTrailLines(now);
 
     return {
@@ -219,7 +261,7 @@ export class NightSkyMotion {
         ),
       ],
       stars: [
-        ...this.sky.stars.map((star) => showStar(star, now)),
+        ...this.skyStars.map((star) => showStar(star, now)),
         ...this.letterStars.map((star) => showLetterStar(star, now, introAge)),
       ],
       pointerLight: pointer && this.getPointerLight(pointer),
@@ -255,7 +297,7 @@ export class NightSkyMotion {
   }
 
   private moveStars(now: number, introAge: number) {
-    this.sky.stars.forEach((star) => {
+    this.skyStars.forEach((star) => {
       star.x =
         star.home.x +
         this.lean.x * star.depth +
@@ -285,7 +327,7 @@ export class NightSkyMotion {
       const speed = target > star.glow ? GLOW_SPEED.up : GLOW_SPEED.down;
       star.glow = approach(star.glow, target, elapsed * speed);
     };
-    this.sky.stars.forEach((star) => warm(star, GLOW_REACH.star));
+    this.skyStars.forEach((star) => warm(star, GLOW_REACH.star));
     this.letterStars.forEach((star) => warm(star, GLOW_REACH.letterStar));
   }
 
@@ -336,6 +378,41 @@ export class NightSkyMotion {
       ];
     }
     this.lastLitStar = star;
+  }
+
+  private countStepsTo(scrolledShare: number) {
+    const stepsInWord = this.letterStars.length;
+    const stepsToWord = this.steps.length - stepsInWord;
+    return Math.floor(
+      limitToShare(scrolledShare * 2) * stepsToWord +
+        limitToShare(scrolledShare * 2 - 1) * stepsInWord
+    );
+  }
+
+  private followScroll(now: number, introAge: number, scrolledShare: number) {
+    const direction = Math.sign(
+      this.countStepsTo(scrolledShare) - this.stepsTaken
+    );
+    const isGoingBack = direction < 0;
+    const step = this.steps.at(this.stepsTaken - (isGoingBack ? 1 : 0));
+    if (
+      !step ||
+      direction === 0 ||
+      now < this.nextStepAt ||
+      introAge < step.opensAt
+    ) {
+      return;
+    }
+    this.stepsTaken += direction;
+    this.nextStepAt = now + step.seconds;
+    const [from, to] = isGoingBack
+      ? [step.to, step.from]
+      : [step.from, step.to];
+    if (step.isDrawn) {
+      this.trail = [...this.trail, { from, to, startedAt: now }];
+    } else {
+      to.glow = 1;
+    }
   }
 
   private getTrailLines(now: number): readonly Line[] {

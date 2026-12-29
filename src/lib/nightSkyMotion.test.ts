@@ -55,6 +55,7 @@ function createSky(changes: Partial<NightSky> = {}): NightSky {
     dust: [],
     stars: [],
     constellations: [],
+    path: [],
     letters: [],
     ...changes,
   };
@@ -485,6 +486,140 @@ describe("NightSkyMotion", () => {
       expect(getTrail(play(motion, 5, 5.5, nearSecond), nearSecond)).toEqual(
         []
       );
+    });
+  });
+
+  describe("path to the word", () => {
+    const FIRST_STAR = 0.17;
+    const SECOND_STAR = 0.34;
+    const START_OF_WORD = 0.5;
+    const END_OF_WORD = 1;
+
+    function createSkyWithPath() {
+      return createSky({
+        path: [createStar(500, 50), createStar(300, 50)],
+        letters: [createLetter(false)],
+      });
+    }
+
+    function scroll(
+      motion: NightSkyMotion,
+      { from, to, share }: { from: number; to: number; share: number },
+      introAge?: number
+    ): Scene {
+      let scene = motion.advance(from, 0, null, introAge, share);
+      for (let now = from + FRAME; now <= to; now += FRAME) {
+        scene = motion.advance(now, FRAME, null, introAge, share);
+      }
+      return scene;
+    }
+
+    function getPath({ lines }: Scene) {
+      return lines
+        .filter(({ color }) => color === yellow)
+        .map(({ from, to }) => [from.x, to.x].map((x) => Math.round(x / 50)));
+    }
+
+    it("should draw nothing before the visitor scrolls", () => {
+      const motion = new NightSkyMotion(createSkyWithPath());
+
+      expect(getPath(scroll(motion, { from: 3, to: 5, share: 0 }))).toEqual([]);
+    });
+
+    it("should light the first star when the visitor reaches it", () => {
+      const motion = new NightSkyMotion(createSkyWithPath());
+
+      const star = getFirstStar(
+        scroll(motion, { from: 3, to: 4, share: FIRST_STAR })
+      );
+
+      expect(star.color[2]).toBeLessThan(60);
+    });
+
+    it("should draw a yellow line to the next star that the visitor reaches", () => {
+      const motion = new NightSkyMotion(createSkyWithPath());
+
+      const scene = scroll(motion, { from: 3, to: 4, share: SECOND_STAR });
+
+      expect(getPath(scene).at(-1)).toEqual([10, 6]);
+    });
+
+    it("should lead the line to the first star of the word", () => {
+      const motion = new NightSkyMotion(createSkyWithPath());
+
+      const scene = scroll(motion, { from: 3, to: 4, share: START_OF_WORD });
+
+      expect(getPath(scene).at(-1)).toEqual([6, 2]);
+    });
+
+    it("should draw the lines one after another when the visitor scrolls fast", () => {
+      const motion = new NightSkyMotion(createSkyWithPath());
+
+      const lineCounts = [3.1, 3.2, 3.4].map(
+        (to) =>
+          getPath(scroll(motion, { from: to - 0.1, to, share: END_OF_WORD }))
+            .length
+      );
+
+      expect(lineCounts).toEqual([1, 2, 3]);
+    });
+
+    it("should light the letters when the visitor scrolls on", () => {
+      const motion = new NightSkyMotion(createSkyWithPath());
+
+      const { stars } = scroll(motion, { from: 3, to: 3.7, share: 1 });
+
+      expect(stars.at(-1)?.color[2]).toBeLessThan(100);
+    });
+
+    it("should not light the letters before the visitor reaches them", () => {
+      const motion = new NightSkyMotion(createSkyWithPath());
+
+      const { stars } = scroll(motion, {
+        from: 3,
+        to: 3.7,
+        share: START_OF_WORD,
+      });
+
+      expect(stars.at(-1)?.color[2]).toBeGreaterThan(250);
+    });
+
+    it("should not light a letter before the intro has drawn it", () => {
+      const motion = new NightSkyMotion(createSkyWithPath());
+
+      const { stars } = scroll(motion, { from: 3, to: 5, share: 1 }, 0.9);
+
+      expect(stars.at(-1)?.color[2]).toBeGreaterThan(250);
+    });
+
+    it("should go back along the path when the visitor scrolls up", () => {
+      const motion = new NightSkyMotion(createSkyWithPath());
+      scroll(motion, { from: 3, to: 9, share: START_OF_WORD });
+
+      const scene = scroll(motion, { from: 9, to: 9.5, share: FIRST_STAR });
+
+      expect(getPath(scene)).toEqual([
+        [2, 6],
+        [6, 10],
+      ]);
+    });
+
+    it("should let the path fade when the visitor stops", () => {
+      const motion = new NightSkyMotion(createSkyWithPath());
+      scroll(motion, { from: 3, to: 4, share: START_OF_WORD });
+
+      const scene = scroll(motion, { from: 4, to: 8, share: START_OF_WORD });
+
+      expect(getPath(scene)).toEqual([]);
+    });
+
+    it("should show a star once when it shines both in the sky and on the path", () => {
+      const star = createStar(500, 50);
+      const motion = new NightSkyMotion(
+        createSky({ stars: [star], path: [star] })
+      );
+
+      expect(play(motion, 3, 4).stars).toHaveLength(1);
     });
   });
 
