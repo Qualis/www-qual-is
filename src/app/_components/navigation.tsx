@@ -41,7 +41,7 @@ export function Navigation() {
               href="/#services"
               className="text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors"
             >
-              Services
+              How I help
             </Link>
             <Link
               href="/about"
@@ -95,7 +95,7 @@ export function Navigation() {
                 className="block w-full text-center py-3 px-4 text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 hover:bg-primary/5 rounded-lg transition-all"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Services
+                How I help
               </Link>
               <Link
                 href="/about"
