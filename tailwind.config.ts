@@ -35,10 +35,10 @@ const config: Config = {
         "highlight-dark": palette.yellow,
         emphasis: palette.orange,
         topic: {
-          engineer: "#034878",
-          lead: "#026480",
-          manage: "#114150",
-          think: "#2874ab",
+          engineer: palette.mainBlue,
+          lead: palette.secondaryBlue,
+          manage: palette.lightBlue,
+          think: palette.orange,
         },
       },
       animation: {

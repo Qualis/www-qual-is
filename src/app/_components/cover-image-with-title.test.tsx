@@ -126,6 +126,38 @@ describe("CoverImageWithTitle", () => {
     }
   );
 
+  it.each([
+    ["engineer", "text-accent-1"],
+    ["lead", "text-accent-3"],
+    ["manage", "text-accent-3"],
+    ["think", "text-accent-3"],
+  ])(
+    "should give the title a colour that is easy to read on the cover for %s",
+    (topic, textColor) => {
+      render(<CoverImageWithTitle {...defaultProps} topic={topic} />);
+
+      expect(screen.getByRole("link")).toHaveClass(textColor);
+    }
+  );
+
+  it.each([
+    ["engineer", "stroke-highlight"],
+    ["lead", "stroke-accent-1"],
+    ["manage", "stroke-emphasis"],
+    ["think", "stroke-accent-1"],
+  ])(
+    "should give the last dot a colour that stands out on the cover for %s",
+    (topic, lastDotColor) => {
+      const { container } = render(
+        <CoverImageWithTitle {...defaultProps} topic={topic} />
+      );
+
+      expect(container.querySelector("path[d='M140.5 20h0']")).toHaveClass(
+        lastDotColor
+      );
+    }
+  );
+
   it("should use the main colour for a topic without its own", () => {
     render(<CoverImageWithTitle {...defaultProps} topic="cooking" />);
 
