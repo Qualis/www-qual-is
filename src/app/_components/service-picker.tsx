@@ -93,7 +93,7 @@ function Lines({ connections, dots }: LinesProps) {
       aria-hidden="true"
       fill="none"
       stroke="currentColor"
-      className="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-primary print:hidden dark:text-primary-dark"
+      className="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-emphasis print:hidden"
     >
       {connections.map(({ problem, service, kind }) => {
         const start = dots.get(problem);
