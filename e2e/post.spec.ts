@@ -96,18 +96,50 @@ test.describe("Individual Post Page", () => {
     await expect(twitterCard).toHaveAttribute("content", /.+/);
   });
 
-  test("should show the date on the line right under the author", async ({
+  test("should show the date at the left, right above the banner", async ({
     page,
   }) => {
     await page.goto("/posts/leadership-and-management");
     const getPlace = (locator: Locator) =>
       locator.evaluate((element) => element.getBoundingClientRect().toJSON());
 
-    const byline = await getPlace(page.getByText(/^By Sean/));
+    const date = await getPlace(page.getByText(/^Published on/));
+    const banner = await getPlace(
+      page.locator("article div", { has: page.locator("h1") }).nth(1)
+    );
+
+    expect(date.left).toBeCloseTo(banner.left, 0);
+    expect(banner.top - date.bottom).toBeGreaterThanOrEqual(0);
+    expect(banner.top - date.bottom).toBeLessThan(date.height);
+  });
+
+  test("should show the author on the line above the date", async ({
+    page,
+  }) => {
+    await page.goto("/posts/leadership-and-management");
+    const getPlace = (locator: Locator) =>
+      locator.evaluate((element) => element.getBoundingClientRect().toJSON());
+
+    const author = await getPlace(page.getByText(/^By Sean/));
     const date = await getPlace(page.getByText(/^Published on/));
 
-    expect(date.top).toBeGreaterThanOrEqual(byline.bottom);
-    expect(date.top - byline.bottom).toBeLessThan(byline.height / 2);
+    expect(date.top).toBeGreaterThanOrEqual(author.bottom);
+  });
+
+  test("should keep the author in the middle of the page", async ({ page }) => {
+    await page.goto("/posts/leadership-and-management");
+
+    const distance = await page
+      .getByRole("link", { name: "Sean Van Osselaer (SVO)" })
+      .first()
+      .evaluate((author) => {
+        const { left, right } = author.getBoundingClientRect();
+        return Math.abs(
+          (left + right) / 2 - document.documentElement.clientWidth / 2
+        );
+      });
+
+    expect(distance).toBeLessThan(20);
   });
 });
 
