@@ -17,10 +17,10 @@ function Byline({ authorName }: { authorName: string }) {
   const siteAuthor = findSiteAuthor(authorName);
 
   return (
-    <div>
+    <div className="text-center">
       By{" "}
       {siteAuthor ? (
-        <Link href="/about" rel="author">
+        <Link href="/about" rel="author" className="!text-inherit">
           {siteAuthor.nameWithInitials}
         </Link>
       ) : (
@@ -40,7 +40,7 @@ const BANNER_COLORS = {
 export function PostHeader({ title, cover, topic, date, authorName }: Props) {
   return (
     <div className="w-full">
-      <div className="my-6 md:mb-8 flex flex-col gap-1 text-lg text-primary dark:text-primary-dark text-center">
+      <div className="mb-2 mt-4 text-sm leading-6 text-accent-3 dark:text-accent-1">
         {authorName && <Byline authorName={authorName} />}
         {date && (
           <div>

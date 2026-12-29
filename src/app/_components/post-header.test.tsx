@@ -47,6 +47,15 @@ describe("PostHeader", () => {
     expect(screen.queryByText("Published on")).not.toBeInTheDocument();
   });
 
+  it("should write the author and date small and in the darkest blue", () => {
+    render(<PostHeader {...defaultProps} date="2024-01-01" />);
+
+    expect(screen.getByText("Published on").parentElement).toHaveClass(
+      "text-sm",
+      "text-accent-3"
+    );
+  });
+
   it("should link the site author's full name to the about page", () => {
     render(<PostHeader {...defaultProps} authorName="SVO" />);
 
