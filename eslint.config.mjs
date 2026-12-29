@@ -1,31 +1,26 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
-import { FlatCompat } from "@eslint/eslintrc";
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
+import nextTypescript from "eslint-config-next/typescript";
+import noSecrets from "eslint-plugin-no-secrets";
+import security from "eslint-plugin-security";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
-
-const eslintConfig = [
+const eslintConfig = defineConfig([
+  globalIgnores([
+    ".next/**",
+    "node_modules/**",
+    "out/**",
+    "build/**",
+    "dist/**",
+    "playwright-report/**",
+    "test-results/**",
+    "coverage/**",
+    "next-env.d.ts",
+    "*.config.*",
+    "*.setup.*",
+  ]),
+  ...nextCoreWebVitals,
+  ...nextTypescript,
   {
-    ignores: [
-      ".next/**",
-      "node_modules/**",
-      "out/**",
-      "build/**",
-      "dist/**",
-      "playwright-report/**",
-      "test-results/**",
-      "coverage/**",
-      "*.config.*",
-      "*.setup.*",
-    ],
-  },
-  ...compat.config({
-    extends: ["next/core-web-vitals", "next/typescript"],
     rules: {
       "@typescript-eslint/no-unused-vars": [
         "error",
@@ -50,9 +45,9 @@ const eslintConfig = [
       "prefer-const": "error",
       "no-var": "error",
     },
-  }),
-  ...compat.config({
-    plugins: ["security", "no-secrets"],
+  },
+  {
+    plugins: { security, "no-secrets": noSecrets },
     rules: {
       "no-secrets/no-secrets": "error",
       "security/detect-object-injection": "warn",
@@ -68,7 +63,7 @@ const eslintConfig = [
       "security/detect-possible-timing-attacks": "warn",
       "security/detect-pseudoRandomBytes": "error",
     },
-  }),
-];
+  },
+]);
 
 export default eslintConfig;

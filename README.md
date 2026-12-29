@@ -4,7 +4,7 @@
 
 ## Features
 
-- Built with Next.js 15 and React 19
+- Built with Next.js 16 and React 19
 - Responsive design with Tailwind CSS
 - Dark/Light theme support
 - Markdown-based blog posts with gray-matter
