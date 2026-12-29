@@ -18,6 +18,7 @@ describe("Companies", () => {
       "Aconex",
       "MYOB",
       "Aglet",
+      "Gild",
       "Onlife",
       "Atlassian",
     ]);
@@ -39,6 +40,14 @@ describe("Companies", () => {
     expect(screen.getByRole("img", { name: "Loc8" })).toHaveClass(
       "opacity-50",
       "dark:invert"
+    );
+  });
+
+  it("should centre a logo that is alone on the last row of three", () => {
+    render(<Companies />);
+
+    expect(screen.getAllByRole("listitem").at(-1)).toHaveClass(
+      "last:[&:nth-child(3n+1)]:col-start-2"
     );
   });
 
