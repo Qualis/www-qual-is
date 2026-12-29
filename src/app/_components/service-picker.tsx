@@ -366,9 +366,16 @@ export function ServicePicker({
   const connections = getConnections([...picks, ...lookedAt]);
 
   const keepLinesAttached = React.useCallback((picker: HTMLDivElement) => {
+    let isFirstMeasurement = true;
     const observer = new ResizeObserver(() => {
+      const placeDots = () => setDots(measureDots(picker));
       centreRestingTitles(picker);
-      flushSync(() => setDots(measureDots(picker)));
+      if (isFirstMeasurement) {
+        isFirstMeasurement = false;
+        placeDots();
+      } else {
+        flushSync(placeDots);
+      }
     });
     observer.observe(picker);
     picker.querySelectorAll("li").forEach((row) => observer.observe(row));
