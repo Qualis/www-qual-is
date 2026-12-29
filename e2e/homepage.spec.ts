@@ -316,6 +316,38 @@ test.describe("Homepage", () => {
     expect(await getScrolledDistances(page)).toEqual([300, 300, 300]);
   });
 
+  test("should keep the reader's place when Escape closes the menu", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Toggle menu" }).click();
+    const aboutLink = page.locator("#site-menu").getByRole("link", {
+      name: "About",
+    });
+    await aboutLink.evaluate((link) => {
+      window.scrollTo({ top: 1500, behavior: "instant" });
+      link.focus({ preventScroll: true });
+    });
+    const getPlace = () =>
+      page
+        .locator("#services")
+        .evaluate((services) => services.getBoundingClientRect().top);
+    const menuHeight = await page
+      .locator("#site-menu")
+      .evaluate((menu) => menu.getBoundingClientRect().height);
+    const place = await getPlace();
+
+    await page.keyboard.press("Escape");
+    await expect(aboutLink).toHaveCount(0);
+
+    const distance = Math.abs((await getPlace()) - place);
+    const isOnlyMenuGone = [0, menuHeight].some(
+      (allowed) => Math.abs(distance - allowed) < 2
+    );
+    expect(isOnlyMenuGone).toBe(true);
+  });
+
   test("should display navigation links", async ({ page }) => {
     await page.goto("/");
 
