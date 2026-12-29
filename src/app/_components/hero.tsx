@@ -46,7 +46,7 @@ export function Hero() {
             href="/#services"
             className={`${OUTLINED_BUTTON_ON_DARK} px-8 py-4 text-lg`}
           >
-            Services on offer
+            How I help
           </Link>
         </div>
       </NightSky>

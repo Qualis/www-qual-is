@@ -65,10 +65,10 @@ describe("Hero", () => {
     expect(reachOutButton).toHaveAttribute("data-umami-event-location", "Hero");
   });
 
-  it("should render 'Services on offer' link", () => {
+  it("should render 'How I help' link", () => {
     render(<Hero />);
 
-    const servicesLink = screen.getByText(/Services on offer/i);
+    const servicesLink = screen.getByText("How I help");
     expect(servicesLink).toBeInTheDocument();
     expect(servicesLink.closest("a")).toHaveAttribute("href", "/#services");
   });
