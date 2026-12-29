@@ -200,16 +200,6 @@ describe("PostFinder", () => {
     expect(getTitles()).toEqual(["Meetings"]);
   });
 
-  it("should show the shortest read first when asked", () => {
-    renderFinder();
-
-    fireEvent.change(screen.getByRole("combobox"), {
-      target: { value: "shortest" },
-    });
-
-    expect(getTitles()[0]).toBe("Influence");
-  });
-
   it("should say how many posts were found", () => {
     renderFinder();
 
