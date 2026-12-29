@@ -32,12 +32,12 @@
 }
 
 .modal-dialog::-webkit-scrollbar-thumb {
-  background: rgba(92, 122, 153, 0.5);
+  background: theme("colors.primary / 50%");
   border-radius: 12px;
 }
 
 .modal-dialog::-webkit-scrollbar-thumb:hover {
-  background: rgba(92, 122, 153, 0.7);
+  background: theme("colors.primary / 70%");
 }
 
 @media (max-width: 640px) {

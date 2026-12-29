@@ -86,12 +86,12 @@ export default function RootLayout({
         />
         <link rel="manifest" href="/favicon/site.webmanifest" />
         <link rel="shortcut icon" href="/favicon/favicon.ico" />
-        <meta name="msapplication-TileColor" content="#005FCC" />
+        <meta name="msapplication-TileColor" content="#1D3FC4" />
         <meta
           name="msapplication-config"
           content="/favicon/browserconfig.xml"
         />
-        <meta name="theme-color" content="#005FCC" />
+        <meta name="theme-color" content="#1D3FC4" />
         <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
         <JsonLd
           data={{

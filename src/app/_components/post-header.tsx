@@ -51,11 +51,11 @@ export function PostHeader({
         )}
       </div>
       <div className="flex flex-col items-center w-full">
-        <div className="post-title-wrapper w-full h-24 md:h-32 lg:h-36 flex items-center justify-center bg-black dark:bg-black">
+        <div className="post-title-wrapper w-full h-24 md:h-32 lg:h-36 flex items-center justify-center bg-accent-3">
           <PostTitle>{title}</PostTitle>
         </div>
         {bannerImage && (
-          <div className="bg-black post-banner-image w-full">
+          <div className="bg-accent-3 post-banner-image w-full">
             <OptimizedImage
               src={bannerImage}
               alt={`${topic} banner`}

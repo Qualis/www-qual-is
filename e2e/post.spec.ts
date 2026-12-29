@@ -254,7 +254,7 @@ test.describe("Reading a post", () => {
   }) => {
     await page.setViewportSize(PHONE);
     await page.goto(POST_WITH_SUBHEADINGS);
-    const highlight = "rgb(255, 195, 0)";
+    const highlight = "rgb(255, 204, 26)";
 
     await scrollHeadingTo(
       200,

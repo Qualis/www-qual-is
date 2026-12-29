@@ -228,7 +228,7 @@ describe("Navigation", () => {
     const brandText = screen.getByText("qual.is");
     expect(brandText).toHaveClass("text-xl");
     expect(brandText).toHaveClass("font-bold");
-    expect(brandText).toHaveClass("text-black");
+    expect(brandText).toHaveClass("text-accent-3");
     expect(brandText).toHaveClass("dark:text-white");
     expect(brandText).toHaveClass("relative");
   });
