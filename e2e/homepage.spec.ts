@@ -9,28 +9,39 @@ const NARROW_WINDOW = { width: 300, height: 568 };
 const problems = challenges.flatMap((challenge) => challenge.problems);
 const [cardAbove, cardToRead] = challenges;
 
-function getHeroPicture(page: Page) {
-  return page.locator("section svg").first();
+function getHero(page: Page) {
+  return page.locator("section:has(canvas)");
 }
 
-function scrollToHeroPicture(page: Page) {
-  return getHeroPicture(page).locator("..").scrollIntoViewIfNeeded();
+function getSkyPicture(page: Page) {
+  return getHero(page)
+    .locator("canvas")
+    .evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 }
 
-function getIntroStates(page: Page) {
-  return getHeroPicture(page).evaluate((picture) => [
-    ...new Set(
-      picture
-        .getAnimations({ subtree: true })
-        .map((animation) => animation.playState)
-    ),
-  ]);
+async function isSkyMoving(page: Page) {
+  const before = await getSkyPicture(page);
+  await page.waitForTimeout(300);
+  return before !== (await getSkyPicture(page));
 }
 
-function getFadeDelays(locator: Locator) {
-  return locator.evaluate((element) =>
-    element.getAnimations().map(({ effect }) => effect?.getTiming().delay)
-  );
+function getSkyColor(page: Page, point: { x: number; y: number }) {
+  return getHero(page)
+    .locator("canvas")
+    .evaluate((element, { x, y }) => {
+      const canvas = element as HTMLCanvasElement;
+      const { left, top, width } = canvas.getBoundingClientRect();
+      const pixelRatio = canvas.width / width;
+      const [red = 0, green = 0, blue = 0] = canvas
+        .getContext("2d")
+        ?.getImageData(
+          Math.round((x - left) * pixelRatio),
+          Math.round((y - top) * pixelRatio),
+          1,
+          1
+        ).data as Uint8ClampedArray;
+      return red > 200 && green > 150 && blue < 100 ? "yellow" : "sky";
+    }, point);
 }
 
 function getCentre(locator: Locator) {
@@ -288,131 +299,78 @@ test.describe("Homepage", () => {
     expect(await getWidthAddedByLongWord(page)).toBe(0);
   });
 
-  test("should finish the hero intro within five seconds", async ({ page }) => {
-    await page.goto("/", { waitUntil: "commit" });
-    await scrollToHeroPicture(page);
-    await expect.poll(() => getIntroStates(page)).toContain("running");
-
-    await expect
-      .poll(() => getIntroStates(page), { timeout: 5000 })
-      .toEqual([]);
-  });
-
-  test("should hold the hero intro until the picture is scrolled into view", async ({
+  test("should fill the first screen of a laptop with the hero", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 600 });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await expect.poll(() => getIntroStates(page)).toEqual(["paused"]);
 
-    await scrollToHeroPicture(page);
-
-    await expect.poll(() => getIntroStates(page)).toEqual(["running"]);
-  });
-
-  test("should hide the letter lines while the hero intro is held", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 600 });
-    await page.goto("/");
-    await expect.poll(() => getIntroStates(page)).toEqual(["paused"]);
-
-    const letterLine = page.locator(".hero-letter-line").first();
-    await expect(letterLine).toHaveCSS("stroke-dasharray", "1px");
-    await expect(letterLine).toHaveCSS("stroke-dashoffset", "1px");
-  });
-
-  test("should release the pointer links when a jump scroll starts the held intro", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 700, height: 660 });
-    await page.goto("/");
-    await expect.poll(() => getIntroStates(page)).toEqual(["paused"]);
-    const pointerLinks = page.locator(".hero-pointer-links");
-    await expect(async () => {
-      await page.mouse.move(340, 650);
-      await page.mouse.move(350, 650);
-      await expect(pointerLinks).toHaveCSS("opacity", "1", { timeout: 500 });
-    }).toPass({ timeout: 5000 });
-    await page.waitForTimeout(500);
-
-    await page.evaluate(() =>
-      window.scrollBy({ top: 620, behavior: "instant" })
+    const bottom = await getHero(page).evaluate(
+      (hero) => hero.getBoundingClientRect().bottom
     );
-    await expect.poll(() => getIntroStates(page)).toContain("running");
-    await page.mouse.move(350, 655);
 
-    await expect(pointerLinks).toHaveCSS("opacity", "0");
+    expect(Math.round(bottom)).toBe(900);
   });
 
-  test("should show the finished hero picture when reduced motion is requested", async ({
+  test("should keep the sky of the hero moving", async ({ page }) => {
+    await page.goto("/");
+
+    await expect.poll(() => isSkyMoving(page)).toBe(true);
+  });
+
+  test("should rest the sky while it is out of view", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(() => isSkyMoving(page)).toBe(true);
+
+    await getLatestPosts(page).scrollIntoViewIfNeeded();
+
+    await expect.poll(() => isSkyMoving(page)).toBe(false);
+  });
+
+  test("should show a sky that does not move when reduced motion is requested", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-
     await page.goto("/");
+    await expect(getHero(page)).toHaveAttribute("style", /--word-left/);
 
-    expect(await getIntroStates(page)).toEqual([]);
+    expect(await isSkyMoving(page)).toBe(false);
   });
 
-  test("should hide the pointer links when reduced motion is requested", async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
+  test("should light up the sky under the pointer", async ({ page }) => {
+    await page.setViewportSize(LAPTOP);
     await page.goto("/");
-    await scrollToHeroPicture(page);
-    const pointerLinks = page.locator(".hero-pointer-links");
+    const pointer = { x: 1000, y: 200 };
 
     await expect(async () => {
-      const pictureCentre = await getCentre(getHeroPicture(page));
-      await page.mouse.move(pictureCentre.x - 5, pictureCentre.y);
-      await page.mouse.move(pictureCentre.x, pictureCentre.y);
-      await expect(pointerLinks).toBeAttached({ timeout: 500 });
-    }).toPass({ timeout: 5000 });
-
-    await expect(pointerLinks).toBeHidden();
-  });
-
-  test("should draw a dot under the pointer when it moves over the hero picture", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const picture = getHeroPicture(page);
-    await scrollToHeroPicture(page);
-
-    await expect(async () => {
-      const pictureCentre = await getCentre(picture);
-      const pointer = {
-        x: Math.round(pictureCentre.x + 60),
-        y: Math.round(pictureCentre.y + 40),
-      };
       await page.mouse.move(pointer.x - 5, pointer.y);
       await page.mouse.move(pointer.x, pointer.y);
-      const dot = await getCentre(page.locator(".hero-pointer-links circle"));
-      expect(dot.x).toBeCloseTo(pointer.x, 0);
-      expect(dot.y).toBeCloseTo(pointer.y, 0);
-    }).toPass({ timeout: 5000 });
+      await expect
+        .poll(() => getSkyColor(page, pointer), { timeout: 1000 })
+        .toBe("yellow");
+    }).toPass({ timeout: 8000 });
   });
 
   test.describe("on a touch screen", () => {
     test.use({ hasTouch: true });
 
-    test("should leave the pointer links for two seconds after a tap on the hero picture", async ({
+    test("should light up the sky for two seconds where a finger taps", async ({
       page,
     }) => {
+      await page.setViewportSize(LAPTOP);
       await page.goto("/");
-      await scrollToHeroPicture(page);
-      const pointerLinks = page.locator(".hero-pointer-links");
+      const finger = { x: 1000, y: 200 };
       await expect(async () => {
-        const { x, y } = await getCentre(getHeroPicture(page));
-        await page.touchscreen.tap(x, y);
-        await expect(pointerLinks).toBeAttached({ timeout: 500 });
+        await page.touchscreen.tap(finger.x, finger.y);
         await expect
-          .poll(() => getFadeDelays(pointerLinks), { timeout: 500 })
-          .toEqual([2000]);
-      }).toPass({ timeout: 5000 });
+          .poll(() => getSkyColor(page, finger), { timeout: 1000 })
+          .toBe("yellow");
+      }).toPass({ timeout: 8000 });
 
-      await expect(pointerLinks).toHaveCSS("opacity", "0");
+      await page.waitForTimeout(1000);
+      expect(await getSkyColor(page, finger)).toBe("yellow");
+
+      await expect.poll(() => getSkyColor(page, finger)).toBe("sky");
     });
   });
 
