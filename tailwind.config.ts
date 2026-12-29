@@ -43,12 +43,14 @@ const config: Config = {
       },
       animation: {
         "connect-dots": "connect-dots 0.9s ease-in-out",
+        "reach-dot": "reach-dot 0.25s ease-out 0.42s backwards",
       },
       keyframes: {
         "connect-dots": {
           from: { strokeDasharray: "1", strokeDashoffset: "1" },
           to: { strokeDasharray: "1", strokeDashoffset: "0" },
         },
+        "reach-dot": { from: { transform: "scale(0)" } },
       },
       spacing: {
         28: "7rem",
@@ -111,7 +113,6 @@ const config: Config = {
   plugins: [
     require("@tailwindcss/typography"),
     plugin(({ addVariant }) => {
-      addVariant("paired", "@container picker (min-width: 18rem)");
       addVariant("roomy", "@container picker (min-width: 42rem)");
       addVariant("wide", "@container weeks (min-width: 44rem)");
       addVariant("unscripted", "@media (scripting: none)");

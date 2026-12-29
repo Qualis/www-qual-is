@@ -21,6 +21,19 @@ const SLOW_CHANGES = slowChanges?.text as string;
 const MANY_BUGS = manyBugs?.text as string;
 const CAREFUL_RELEASES = carefulReleases?.text as string;
 
+class ControllableIntersectionObserver {
+  static latest: ControllableIntersectionObserver | undefined;
+
+  readonly observe = vi.fn();
+  readonly disconnect = vi.fn();
+
+  constructor(
+    readonly notify: (entries: readonly { isIntersecting: boolean }[]) => void
+  ) {
+    ControllableIntersectionObserver.latest = this;
+  }
+}
+
 class ControllableResizeObserver {
   static latest: ControllableResizeObserver;
 
@@ -35,9 +48,13 @@ class ControllableResizeObserver {
 const onReachOut = vi.fn();
 const scrollIntoView = vi.fn();
 let isReducedMotionPreferred = false;
+let canHoverAndMove = false;
 
-function PickerOnPage({ isReachOutInView = false }) {
-  const [picks, setPicks] = React.useState<readonly string[]>([]);
+function PickerOnPage({
+  isReachOutInView = false,
+  firstPicks = [] as readonly string[],
+}) {
+  const [picks, setPicks] = React.useState(firstPicks);
 
   function togglePick(problem: string) {
     setPicks(
@@ -65,6 +82,29 @@ function pick(...names: string[]) {
   names.forEach((name) => fireEvent.click(getProblem(name)));
 }
 
+function getAnswer(id: ChallengeId) {
+  return screen.getByText(getChallenge(id).description);
+}
+
+function getIcon(id: ChallengeId) {
+  return document.querySelector(`[data-dot='${id}']`)?.parentElement;
+}
+
+function hover(element: HTMLElement, pointerType = "mouse") {
+  fireEvent.pointerEnter(element, { pointerType });
+}
+
+function focusByKeyboard(element: HTMLElement, isByKeyboard = true) {
+  vi.spyOn(element, "matches").mockReturnValueOnce(isByKeyboard);
+  fireEvent.focus(element);
+}
+
+function reportRowInView(isIntersecting: boolean) {
+  act(() =>
+    ControllableIntersectionObserver.latest?.notify([{ isIntersecting }])
+  );
+}
+
 function getRow(title: string) {
   return screen
     .getByRole("heading", { name: title })
@@ -87,28 +127,20 @@ function finishLayout() {
   act(() => ControllableResizeObserver.latest.notify());
 }
 
-function translatePage(container: HTMLElement) {
-  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-  const texts: Text[] = [];
-  while (walker.nextNode()) {
-    texts.push(walker.currentNode as Text);
-  }
-  texts.forEach((text) => {
-    const translation = document.createElement("font");
-    translation.textContent = text.data;
-    text.replaceWith(translation);
-  });
-}
-
 function getLines(container: HTMLElement) {
   return Array.from(container.querySelectorAll("path[pathLength='1']"));
 }
 
 beforeEach(() => {
   isReducedMotionPreferred = false;
+  canHoverAndMove = false;
+  ControllableIntersectionObserver.latest = undefined;
   vi.stubGlobal("ResizeObserver", ControllableResizeObserver);
+  vi.stubGlobal("IntersectionObserver", ControllableIntersectionObserver);
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("reduce") && isReducedMotionPreferred,
+    matches: query.includes("hover")
+      ? canHoverAndMove
+      : isReducedMotionPreferred,
   }));
   Element.prototype.scrollIntoView = scrollIntoView;
 });
@@ -176,84 +208,87 @@ describe("ServicePicker", () => {
   });
 
   describe("cards", () => {
-    it("should mark the words of the card that match a pick", () => {
-      const { container } = render(<PickerOnPage />);
-
-      pick(SLOW_CHANGES);
-
-      expect(
-        Array.from(
-          container.querySelectorAll("mark"),
-          (mark) => mark.textContent
-        )
-      ).toEqual([slowChanges?.phrase]);
-    });
-
-    it("should keep the text of a card whole when the browser has translated the page", () => {
-      const { container } = render(<PickerOnPage />);
-      translatePage(container);
-
-      pick(SLOW_CHANGES);
-
-      expect(getRow(DEBT)).toHaveTextContent(
-        getChallenge("technical-debt").description
-      );
-    });
-
-    it("should mark nothing before a pick", () => {
-      const { container } = render(<PickerOnPage />);
-
-      expect(container.querySelector("mark")).not.toBeInTheDocument();
-    });
-
-    it("should highlight the card of the main service", () => {
-      const { container } = render(<PickerOnPage />);
-
-      pick(SLOW_FEATURES);
-
-      expect(
-        container.querySelector("[data-dot='growth-bottleneck']")
-      ).toHaveClass("bg-highlight");
-    });
-
-    it("should set the card of a second service apart from the main one", () => {
-      const { container } = render(<PickerOnPage />);
-
-      pick(SLOW_FEATURES);
-
-      const dot = container.querySelector("[data-dot='deployments']");
-      expect(dot).toHaveClass("bg-primary");
-      expect(dot).not.toHaveClass("bg-highlight");
-    });
-
-    it("should highlight a card that is the main service of one pick and the second of another", () => {
-      const { container } = render(<PickerOnPage />);
-
-      pick(SLOW_FEATURES, CAREFUL_RELEASES);
-
-      expect(container.querySelector("[data-dot='deployments']")).toHaveClass(
-        "bg-highlight"
-      );
-    });
-
-    it("should leave the cards of other services as they are", () => {
-      const { container } = render(<PickerOnPage />);
-
-      pick(SLOW_FEATURES);
-
-      const dot = container.querySelector("[data-dot='technical-debt']");
-      expect(dot).not.toHaveClass("bg-primary");
-      expect(dot).not.toHaveClass("bg-highlight");
-    });
-
-    it("should fill the icon of a matching card", () => {
+    it("should colour the icon of the service that helps", () => {
       render(<PickerOnPage />);
 
       pick(SLOW_CHANGES);
 
-      expect(getRow(DEBT).querySelector("svg")?.parentElement).toHaveClass(
-        "bg-highlight"
+      expect(getIcon("technical-debt")).toHaveClass("bg-emphasis");
+    });
+
+    it("should colour the icon of a second service", () => {
+      render(<PickerOnPage />);
+
+      pick(SLOW_FEATURES);
+
+      expect(getIcon("deployments")).toHaveClass("bg-emphasis");
+    });
+
+    it("should leave the icons of other services as they are", () => {
+      render(<PickerOnPage />);
+
+      pick(SLOW_FEATURES);
+
+      expect(getIcon("technical-debt")).not.toHaveClass("bg-emphasis");
+    });
+
+    it("should keep the answer in sight until the page is laid out", () => {
+      render(<PickerOnPage />);
+
+      expect(getAnswer("technical-debt")).not.toHaveClass("roomy:opacity-0");
+    });
+
+    it("should hold the answer back once the page is laid out", () => {
+      render(<PickerOnPage />);
+
+      finishLayout();
+
+      expect(getAnswer("technical-debt")).toHaveClass("roomy:opacity-0");
+    });
+
+    it("should keep the answer to a pick in sight", () => {
+      render(<PickerOnPage />);
+      finishLayout();
+
+      pick(SLOW_CHANGES);
+
+      expect(getAnswer("technical-debt")).not.toHaveClass(
+        "roomy:opacity-0",
+        "hidden"
       );
+    });
+
+    it("should hold back the answer of a service that only helps as well", () => {
+      render(<PickerOnPage />);
+      finishLayout();
+
+      pick(SLOW_FEATURES);
+
+      expect(getAnswer("deployments")).toHaveClass("roomy:opacity-0");
+    });
+
+    it("should show the answer of a service that is the main one of one pick and the second of another", () => {
+      render(<PickerOnPage />);
+      finishLayout();
+
+      pick(SLOW_FEATURES, CAREFUL_RELEASES);
+
+      expect(getAnswer("deployments")).not.toHaveClass("roomy:opacity-0");
+    });
+
+    it("should rest the title halfway down the space of its answer", () => {
+      vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(
+        60
+      );
+      render(<PickerOnPage />);
+
+      finishLayout();
+
+      expect(
+        getAnswer("technical-debt").parentElement?.style.getPropertyValue(
+          "--resting-title"
+        )
+      ).toBe("30px");
     });
 
     it.each(challenges)(
@@ -263,8 +298,7 @@ describe("ServicePicker", () => {
 
         expect(
           within(getRow(title)).getByRole("checkbox", {
-            name: (name) =>
-              name.startsWith("Read more") && name.endsWith(`: ${title}`),
+            name: `Read more: ${title}`,
           })
         ).not.toBeChecked();
       }
@@ -291,16 +325,223 @@ describe("ServicePicker", () => {
     it("should show the text of a card only while it is opened on small screens", () => {
       render(<PickerOnPage />);
 
-      const { nextElementSibling: heading } = within(getRow(DEBT)).getByRole(
-        "checkbox"
-      );
-
-      expect(heading?.nextElementSibling).toHaveClass(
+      expect(getAnswer("technical-debt")).toHaveClass(
         "hidden",
         "peer-checked:block",
         "roomy:block",
         "unscripted:block"
       );
+    });
+
+    it("should offer nothing to open while a pick keeps the text open", () => {
+      render(<PickerOnPage />);
+
+      pick(SLOW_CHANGES);
+
+      expect(within(getRow(DEBT)).getByRole("checkbox")).toHaveClass("hidden");
+    });
+  });
+
+  describe("looking", () => {
+    it("should draw the path of a problem under the mouse", () => {
+      const { container } = render(<PickerOnPage />);
+      finishLayout();
+
+      hover(getProblem(SLOW_CHANGES));
+
+      expect(getLines(container)).toHaveLength(1);
+    });
+
+    it("should show the answer to a problem under the mouse", () => {
+      render(<PickerOnPage />);
+      finishLayout();
+
+      hover(getProblem(SLOW_CHANGES));
+
+      expect(getAnswer("technical-debt")).not.toHaveClass("roomy:opacity-0");
+    });
+
+    it("should turn a problem under the mouse yellow", () => {
+      render(<PickerOnPage />);
+
+      hover(getProblem(SLOW_CHANGES));
+
+      expect(getProblem(SLOW_CHANGES)).toHaveClass("bg-highlight");
+    });
+
+    it("should not pick a problem under the mouse", () => {
+      render(<PickerOnPage />);
+
+      hover(getProblem(SLOW_CHANGES));
+
+      expect(getProblem(SLOW_CHANGES)).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("should fade the other problems", () => {
+      render(<PickerOnPage />);
+
+      hover(getProblem(SLOW_CHANGES));
+
+      expect(getProblem(SLOW_FEATURES)).toHaveClass("roomy:opacity-50");
+      expect(getProblem(MANY_BUGS)).not.toHaveClass("roomy:opacity-50");
+    });
+
+    it("should not fade a problem that is picked", () => {
+      render(<PickerOnPage />);
+      pick(SLOW_FEATURES);
+
+      hover(getProblem(SLOW_CHANGES));
+
+      expect(getProblem(SLOW_FEATURES)).not.toHaveClass("roomy:opacity-50");
+    });
+
+    it("should put everything back when the mouse leaves a problem", () => {
+      const { container } = render(<PickerOnPage />);
+      finishLayout();
+      hover(getProblem(SLOW_CHANGES));
+
+      fireEvent.pointerLeave(getProblem(SLOW_CHANGES));
+
+      expect(getLines(container)).toEqual([]);
+      expect(getAnswer("technical-debt")).toHaveClass("roomy:opacity-0");
+    });
+
+    it("should draw the paths to a service under the mouse", () => {
+      const { container } = render(<PickerOnPage />);
+      finishLayout();
+
+      hover(getAnswer("technical-debt").parentElement as HTMLElement);
+
+      expect(getLines(container)).toHaveLength(2);
+    });
+
+    it("should put everything back when the mouse leaves a service", () => {
+      const { container } = render(<PickerOnPage />);
+      finishLayout();
+      const answer = getAnswer("technical-debt").parentElement as HTMLElement;
+      hover(answer);
+
+      fireEvent.pointerLeave(answer);
+
+      expect(getLines(container)).toEqual([]);
+    });
+
+    it("should wait for a tap when a finger touches a problem or a service", () => {
+      const { container } = render(<PickerOnPage />);
+      finishLayout();
+
+      hover(getProblem(SLOW_CHANGES), "touch");
+      hover(getAnswer("technical-debt").parentElement as HTMLElement, "touch");
+
+      expect(getLines(container)).toEqual([]);
+    });
+
+    it("should draw the path of a problem reached by keyboard", () => {
+      const { container } = render(<PickerOnPage />);
+      finishLayout();
+
+      focusByKeyboard(getProblem(SLOW_CHANGES));
+
+      expect(getLines(container)).toHaveLength(1);
+    });
+
+    it("should put everything back when the keyboard moves on", () => {
+      const { container } = render(<PickerOnPage />);
+      finishLayout();
+      focusByKeyboard(getProblem(SLOW_CHANGES));
+
+      fireEvent.blur(getProblem(SLOW_CHANGES));
+
+      expect(getLines(container)).toEqual([]);
+    });
+
+    it("should not count a click as reaching a problem by keyboard", () => {
+      const { container } = render(<PickerOnPage />);
+      finishLayout();
+
+      focusByKeyboard(getProblem(SLOW_CHANGES), false);
+
+      expect(getLines(container)).toEqual([]);
+    });
+  });
+
+  describe("example", () => {
+    beforeEach(() => {
+      canHoverAndMove = true;
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it("should show the path of the first problem when the problems come into view", () => {
+      render(<PickerOnPage />);
+
+      reportRowInView(true);
+
+      expect(getProblem(SLOW_FEATURES)).toHaveClass("bg-highlight");
+    });
+
+    it("should wait until the problems are in view", () => {
+      render(<PickerOnPage />);
+
+      reportRowInView(false);
+
+      expect(getProblem(SLOW_FEATURES)).not.toHaveClass("bg-highlight");
+    });
+
+    it("should end by itself", () => {
+      render(<PickerOnPage />);
+      reportRowInView(true);
+
+      act(() => vi.advanceTimersByTime(3000));
+
+      expect(getProblem(SLOW_FEATURES)).not.toHaveClass("bg-highlight");
+    });
+
+    it("should make way for a problem under the mouse", () => {
+      render(<PickerOnPage />);
+      reportRowInView(true);
+      hover(getProblem(SLOW_CHANGES));
+
+      act(() => vi.advanceTimersByTime(3000));
+
+      expect(getProblem(SLOW_FEATURES)).not.toHaveClass("bg-highlight");
+      expect(getProblem(SLOW_CHANGES)).toHaveClass("bg-highlight");
+    });
+
+    it("should stay away when the visitor was faster", () => {
+      render(<PickerOnPage />);
+      hover(getProblem(SLOW_CHANGES));
+
+      reportRowInView(true);
+
+      expect(getProblem(SLOW_FEATURES)).not.toHaveClass("bg-highlight");
+    });
+
+    it("should stay away when the visitor comes back with picks", () => {
+      render(<PickerOnPage firstPicks={[SLOW_CHANGES]} />);
+
+      reportRowInView(true);
+
+      expect(getProblem(SLOW_FEATURES)).not.toHaveClass("bg-highlight");
+    });
+
+    it("should stay away on touch screens and with reduced motion", () => {
+      canHoverAndMove = false;
+
+      render(<PickerOnPage />);
+
+      expect(ControllableIntersectionObserver.latest).toBeUndefined();
+    });
+
+    it("should stop waiting when it leaves the page", () => {
+      const { unmount } = render(<PickerOnPage />);
+
+      unmount();
+
+      expect(
+        ControllableIntersectionObserver.latest?.disconnect
+      ).toHaveBeenCalled();
     });
   });
 
@@ -317,7 +558,7 @@ describe("ServicePicker", () => {
       pick(SLOW_CHANGES);
 
       expect(getLines(container).map((line) => line.getAttribute("d"))).toEqual(
-        ["M205 55L305 95"]
+        ["M205 55C260 55 250 95 305 95"]
       );
     });
 
@@ -369,7 +610,9 @@ describe("ServicePicker", () => {
       placeDots({ "technical-debt": { left: 200, top: 0 } });
       finishLayout();
 
-      expect(getLines(container)[0]).toHaveAttribute("d", "M5 5L205 5");
+      expect(getLines(container)[0]?.getAttribute("d")).toMatch(
+        /^M5 5C.* 205 5$/
+      );
     });
 
     it("should move the lines before the new layout is painted", () => {
@@ -382,7 +625,9 @@ describe("ServicePicker", () => {
       placeDots({ "technical-debt": { left: 200, top: 0 } });
       ControllableResizeObserver.latest.notify();
 
-      expect(getLines(container)[0]).toHaveAttribute("d", "M5 5L205 5");
+      expect(getLines(container)[0]?.getAttribute("d")).toMatch(
+        /^M5 5C.* 205 5$/
+      );
     });
 
     it("should keep the same line when the layout changes so that it is not drawn again", () => {
@@ -397,20 +642,15 @@ describe("ServicePicker", () => {
       expect(getLines(container)[0]).toBe(line);
     });
 
-    it("should follow the size of everything a line is attached to", () => {
-      const { container } = render(<PickerOnPage />);
+    it("should follow the size of every row", () => {
+      render(<PickerOnPage />);
 
       const observed = ControllableResizeObserver.latest.observe.mock.calls.map(
         ([element]) => element
       );
 
       expect(observed).toEqual(
-        expect.arrayContaining(
-          Array.from(
-            container.querySelectorAll("[data-dot]"),
-            (dot) => dot.parentElement
-          )
-        )
+        expect.arrayContaining(challenges.map(({ title }) => getRow(title)))
       );
     });
 
@@ -431,6 +671,30 @@ describe("ServicePicker", () => {
       expect(getLines(container)[0]?.getAttribute("class")).toMatch(
         /^motion-safe:animate-/
       );
+    });
+
+    it("should leave the line to a second service out on small screens", () => {
+      const { container } = render(<PickerOnPage />);
+      finishLayout();
+
+      pick(SLOW_FEATURES);
+
+      expect(getLines(container)[1]?.parentElement).toHaveClass(
+        "hidden",
+        "roomy:inline"
+      );
+    });
+
+    it("should end every line in a dot", () => {
+      placeDots({ "technical-debt": { left: 400, top: 90 } });
+      const { container } = render(<PickerOnPage />);
+      finishLayout();
+
+      pick(SLOW_CHANGES);
+
+      const dot = container.querySelector("circle");
+      expect(dot).toHaveAttribute("cx", "405");
+      expect(dot).toHaveAttribute("cy", "95");
     });
 
     it("should hide the lines from screen readers", () => {
@@ -594,12 +858,12 @@ describe("ServicePicker", () => {
   });
 
   describe("keeping a pick in view", () => {
-    it("should scroll just enough to show the picked problem", () => {
+    it("should scroll just enough to show the picked problem and its answer", () => {
       render(<PickerOnPage />);
 
       pick(SLOW_CHANGES);
 
-      expect(scrollIntoView.mock.contexts).toEqual([getProblem(SLOW_CHANGES)]);
+      expect(scrollIntoView.mock.contexts).toEqual([getRow(DEBT)]);
       expect(scrollIntoView).toHaveBeenCalledWith({
         block: "nearest",
         behavior: "smooth",

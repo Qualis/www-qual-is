@@ -6,13 +6,6 @@ const problems = challenges.flatMap((challenge) =>
 );
 
 describe("challenges", () => {
-  it.each(problems)(
-    "should find the words behind '$text' in its card",
-    ({ phrase, challenge }) => {
-      expect(challenge.description).toContain(phrase);
-    }
-  );
-
   it("should give every service two problems to pick", () => {
     expect(challenges.map((challenge) => challenge.problems.length)).toEqual(
       challenges.map(() => 2)

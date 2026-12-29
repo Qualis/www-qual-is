@@ -90,9 +90,7 @@ function getCardText(page: Page) {
 }
 
 function getReadMore(page: Page, title: string) {
-  return page
-    .locator("#services label", { hasText: title })
-    .getByText("Read more");
+  return page.getByRole("checkbox", { name: `Read more: ${title}` });
 }
 
 async function openCard(page: Page, title: string) {
@@ -235,7 +233,7 @@ test.describe("Homepage", () => {
     await page.goto("/");
 
     const servicesHeading = page.getByRole("heading", {
-      name: "Fractional CTO Services",
+      name: "How I help as your fractional CTO",
     });
     await expect(servicesHeading).toBeVisible();
   });
@@ -475,7 +473,11 @@ test.describe("Homepage", () => {
     const PROBLEM_WITH_TWO_SERVICES = problems.find(
       ({ alsoHelps }) => alsoHelps
     )?.text as string;
-    const { id: SERVICE, problems: serviceProblems } = challenges.find(
+    const {
+      id: SERVICE,
+      problems: serviceProblems,
+      description: serviceAnswer,
+    } = challenges.find(
       ({ id }) => id === "technical-debt"
     ) as (typeof challenges)[number];
     const PROBLEM = serviceProblems[0]?.text as string;
@@ -513,6 +515,7 @@ test.describe("Homepage", () => {
       await expect(getServiceLines(page)).toHaveCount(1);
 
       await openCard(page, cardAbove?.title as string);
+      await page.mouse.move(0, 0);
 
       await expect(
         page.getByText(cardAbove?.description as string)
@@ -522,32 +525,128 @@ test.describe("Homepage", () => {
         .toEqual([0, 0]);
     });
 
-    for (const [name, size] of Object.entries({
-      phone: PHONE,
-      laptop: LAPTOP,
-    })) {
-      test(`should show each service beside its problems on a ${name}`, async ({
-        page,
-      }) => {
+    for (const [name, size, side, edge] of [
+      ["below its problems on a phone", PHONE, "top", "bottom"],
+      ["beside its problems on a laptop", LAPTOP, "left", "right"],
+    ] as const) {
+      test(`should show each service ${name}`, async ({ page }) => {
         await page.setViewportSize(size);
         await page.goto("/");
 
-        const gaps = await page.locator("#services li").evaluateAll((rows) =>
-          rows.flatMap((row) => {
-            const group = row.querySelector("[role='group']");
-            const title = row.querySelector("h3");
-            return group && title
-              ? [
-                  title.getBoundingClientRect().left -
-                    group.getBoundingClientRect().right,
-                ]
-              : [];
-          })
+        const gaps = await page.locator("#services li").evaluateAll(
+          (rows, [start, end]) =>
+            rows.flatMap((row) => {
+              const group = row.querySelector("[role='group']");
+              const title = row.querySelector("h3");
+              return group && title
+                ? [
+                    title.getBoundingClientRect()[start] -
+                      group.getBoundingClientRect()[end],
+                  ]
+                : [];
+            }),
+          [side, edge] as const
         );
 
         expect(gaps.filter((gap) => gap > 0)).toHaveLength(challenges.length);
       });
     }
+
+    test("should show the path and the answer only while the mouse is on a problem", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/");
+      const answer = page.getByText(serviceAnswer);
+      await expect(answer).toHaveCSS("opacity", "0");
+
+      await getProblem(page, PROBLEM).hover();
+      await expect(getServiceLines(page)).toHaveCount(1);
+      await expect(answer).toHaveCSS("opacity", "1");
+
+      await page.getByRole("heading", { name: "sounds familiar" }).hover();
+      await expect(getServiceLines(page)).toHaveCount(0);
+      await expect(answer).toHaveCSS("opacity", "0");
+    });
+
+    test("should show the path and the answer of a problem reached by keyboard", async ({
+      page,
+      browserName,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/");
+      const answer = page.getByText(serviceAnswer);
+      await expect(answer).toHaveCSS("opacity", "0");
+      await getProblem(page, PROBLEM).focus();
+      await page.keyboard.press(getTabKey(browserName));
+
+      await page.keyboard.press(`Shift+${getTabKey(browserName)}`);
+
+      await expect(getServiceLines(page)).toHaveCount(1);
+      await expect(answer).toHaveCSS("opacity", "1");
+    });
+
+    test("should not move the services when an answer shows on a laptop", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/");
+      const list = page.locator("#services ul").first();
+      const heightBefore = (await list.boundingBox())?.height;
+
+      await getProblem(page, PROBLEM).hover();
+      await expect(getServiceLines(page)).toHaveCount(1);
+
+      expect((await list.boundingBox())?.height).toBe(heightBefore);
+    });
+
+    test("should show an example once when the problems come into view", async ({
+      page,
+    }) => {
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/");
+      const canHover = await page.evaluate(
+        () => window.matchMedia("(hover: hover)").matches
+      );
+      test.skip(!canHover, "Touch screens show no example");
+
+      await getProblem(page, problems[0]?.text as string).evaluate((problem) =>
+        problem.scrollIntoView({ block: "center", behavior: "instant" })
+      );
+
+      await expect(getServiceLines(page)).not.toHaveCount(0);
+      await expect(getServiceLines(page)).toHaveCount(0);
+    });
+
+    test("should show the answer above the bar after a tap low on a phone", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(PHONE);
+      await page.goto("/");
+      const problem = getProblem(page, PROBLEM);
+      await expect(getServiceLines(page).locator("..")).toHaveCount(0);
+      await expect(async () => {
+        await scrollToWindowBottom(problem, 4);
+        await tap(page, problem);
+        await expect(problem).toHaveAttribute("aria-pressed", "true", {
+          timeout: 500,
+        });
+      }).toPass({ timeout: 5000 });
+
+      await expect
+        .poll(async () => {
+          const answerBox = await page.getByText(serviceAnswer).boundingBox();
+          const barBox = await getPicksBar(page).boundingBox();
+          return (
+            (barBox?.y ?? 0) - (answerBox?.y ?? 0) - (answerBox?.height ?? 0)
+          );
+        })
+        .toBeGreaterThan(0);
+    });
 
     test("should give the text of a service more room than its problems on a laptop", async ({
       page,
@@ -814,7 +913,7 @@ test.describe("Homepage", () => {
       await expect(text).toBeVisible();
     });
 
-    test("should show the text of every card on a wide screen", async ({
+    test("should keep the text of every card on the page on a wide screen", async ({
       page,
     }) => {
       await page.setViewportSize(LAPTOP);
@@ -827,9 +926,7 @@ test.describe("Homepage", () => {
       await page.setViewportSize(LAPTOP);
       await page.goto("/");
 
-      await expect(
-        page.locator("#services li :is(input, label):visible")
-      ).toHaveCount(0);
+      await expect(page.locator("#services li input:visible")).toHaveCount(0);
     });
 
     test("should print the text of every card", async ({ page }) => {
@@ -851,7 +948,9 @@ test.describe("Homepage", () => {
       await page.emulateMedia({ media: "print" });
 
       await expect(getPicksBar(page)).toBeHidden();
-      await expect(getServiceLines(page).locator("..")).toBeHidden();
+      await expect(
+        page.locator("#services svg:has(path[pathLength='1'])")
+      ).toBeHidden();
     });
 
     test("should open the text of a card on a phone even when scripts do not load", async ({
@@ -944,7 +1043,7 @@ test.describe("Homepage", () => {
       await page.goto("/");
 
       await expect(page.getByText("What sounds familiar?")).toBeHidden();
-      await expect(page.locator("#services label:visible")).toHaveCount(0);
+      await expect(page.locator("#services li input:visible")).toHaveCount(0);
     });
   });
 });
