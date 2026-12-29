@@ -1,11 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import React from "react";
 import { FILLED_BUTTON } from "../_components/button-styles";
+import Container from "../_components/container";
 import { Milestones } from "../_components/milestones";
 import { ContactModal } from "../_components/modal/contact-modal";
 import { faqs } from "./faqs";
+import { Statement } from "./statement";
 
 interface ReachOutButtonProps {
   readonly location: string;
@@ -39,25 +40,14 @@ export default function AboutPage() {
   return (
     <>
       <main className="[overflow-wrap:anywhere]">
-        <section className="pt-20 pb-4">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center">
-              <div className="mb-8">
-                <Image
-                  src="/assets/blog/authors/svo.png"
-                  alt="Sean Van Osselaer (SVO)"
-                  width={192}
-                  height={192}
-                  className="w-48 h-48 rounded-full mx-auto shadow-lg"
-                />
-              </div>
-              <h1 className="text-4xl md:text-5xl font-bold text-primary dark:text-primary-dark mb-4">
-                Sean Van Osselaer (SVO) - Fractional CTO
-              </h1>
-              <p className="text-2xl text-accent-3 dark:text-accent-1 mb-8">
+        <section className="pb-4 pt-8 md:pt-12">
+          <Container>
+            <Statement />
+            <div className="mt-10 grid gap-8 md:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
+              <p className="text-balance text-2xl font-bold leading-snug text-primary dark:text-primary-dark md:text-3xl md:leading-snug">
                 Technical Strategy & Team Scaling
               </p>
-              <div className="mx-auto mb-10 max-w-[40rem] space-y-6 text-left">
+              <div className="max-w-[44rem] space-y-6">
                 <p className="text-lg text-accent-3 dark:text-accent-1 leading-relaxed">
                   Growing companies face challenges when scaling their
                   engineering capabilities - from startups moving beyond their
@@ -82,13 +72,13 @@ export default function AboutPage() {
                   into competitive advantages through proven methodologies and
                   data-driven approaches.
                 </p>
+                <ReachOutButton
+                  location="About introduction"
+                  onReachOut={openContactModal}
+                />
               </div>
-              <ReachOutButton
-                location="About introduction"
-                onReachOut={openContactModal}
-              />
             </div>
-          </div>
+          </Container>
         </section>
 
         <Milestones />
