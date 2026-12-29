@@ -58,7 +58,7 @@ describe("Navigation", () => {
   it("should render desktop navigation links", () => {
     render(<Navigation />);
 
-    const servicesLink = screen.getByText("Services");
+    const servicesLink = screen.getByText("How I help");
     const aboutLink = screen.getByText("About");
     const blogLink = screen.getByText("Blog");
 
@@ -67,10 +67,10 @@ describe("Navigation", () => {
     expect(blogLink).toBeInTheDocument();
   });
 
-  it("should render Services link with correct href", () => {
+  it("should render How I help link with correct href", () => {
     render(<Navigation />);
 
-    const servicesLinks = screen.getAllByText("Services");
+    const servicesLinks = screen.getAllByText("How I help");
     const desktopServicesLink = servicesLinks[0]?.closest("a");
     expect(desktopServicesLink).toHaveAttribute("href", "/#services");
   });
@@ -162,13 +162,13 @@ describe("Navigation", () => {
     expect(closePath).toBeInTheDocument();
   });
 
-  it("should close mobile menu when mobile Services link is clicked", () => {
+  it("should close mobile menu when mobile How I help link is clicked", () => {
     const { container } = render(<Navigation />);
 
     const menuButton = screen.getByLabelText("Toggle menu");
     fireEvent.click(menuButton);
 
-    const servicesLinks = screen.getAllByText("Services");
+    const servicesLinks = screen.getAllByText("How I help");
     const mobileServicesLink = servicesLinks[1];
     fireEvent.click(mobileServicesLink!);
 
@@ -327,7 +327,7 @@ describe("Navigation", () => {
     render(<Navigation />);
 
     expect(screen.getByText("qual.is")).toBeInTheDocument();
-    expect(screen.getByText("Services")).toBeInTheDocument();
+    expect(screen.getByText("How I help")).toBeInTheDocument();
     expect(screen.getByText("About")).toBeInTheDocument();
     expect(screen.getByText("Blog")).toBeInTheDocument();
     expect(screen.getByTestId("theme-switcher")).toBeInTheDocument();

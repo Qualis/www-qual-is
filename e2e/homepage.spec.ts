@@ -418,7 +418,9 @@ test.describe("Homepage", () => {
       await page.goto("/");
       const buttons = [
         page.locator("[data-umami-event-location='Hero']"),
-        page.getByRole("link", { name: "How I help", exact: true }),
+        page
+          .getByRole("main")
+          .getByRole("link", { name: "How I help", exact: true }),
         getClosingReachOut(page),
         getClosingSection(page).getByRole("link", { name: "About" }),
         page.getByRole("link", { name: "All posts" }),
