@@ -1,4 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { getTabKey } from "./keyboard";
+
+const PHONE = { width: 390, height: 664 };
+const CONTROLS = ":is(nav, main, footer) :is(a[href], button, input):visible";
 
 test.describe("Accessibility", () => {
   test("should have proper heading hierarchy on homepage", async ({ page }) => {
@@ -33,16 +37,36 @@ test.describe("Accessibility", () => {
     expect(await badLinks.count()).toBe(0);
   });
 
-  test("should be keyboard navigable", async ({ page }) => {
+  test("should reach every control on the homepage with the Tab key", async ({
+    page,
+    browserName,
+  }) => {
     await page.goto("/");
 
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
+    for (const control of await page.locator(CONTROLS).all()) {
+      await page.keyboard.press(getTabKey(browserName));
+      await expect(control).toBeFocused();
+    }
+  });
 
-    const links = page.locator("a, button");
-    const linkCount = await links.count();
+  test("should open a page from the phone menu by keyboard", async ({
+    page,
+    browserName,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+    const about = page
+      .getByRole("navigation")
+      .getByRole("link", { name: "About" });
 
-    expect(linkCount).toBeGreaterThan(0);
+    await page.getByRole("button", { name: "Toggle menu" }).focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press(getTabKey(browserName));
+    await page.keyboard.press(getTabKey(browserName));
+    await expect(about).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(page).toHaveURL("/about");
   });
 
   test("should have lang attribute on html element", async ({ page }) => {

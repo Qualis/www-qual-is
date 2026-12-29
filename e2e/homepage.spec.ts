@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { challenges } from "../src/app/_components/challenges";
+import { getTabKey } from "./keyboard";
 
 const LAPTOP = { width: 1280, height: 720 };
 const PHONE = { width: 390, height: 664 };
@@ -102,12 +103,6 @@ async function openCard(page: Page, title: string) {
 
 function getControls(page: Page) {
   return page.locator("#services li :is(button, input):visible");
-}
-
-function getTabKey(browserName: string) {
-  const tabReachesOnlyTextFields =
-    browserName === "webkit" && process.platform === "darwin";
-  return tabReachesOnlyTextFields ? "Alt+Tab" : "Tab";
 }
 
 function getClosingReachOut(page: Page) {
