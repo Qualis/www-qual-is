@@ -137,7 +137,7 @@ test.describe("About Page", () => {
     ["laptop", LAPTOP],
     ["phone", PHONE],
   ] as const) {
-    test(`should scroll the circle slower than the page on a ${name}`, async ({
+    test(`should scroll the circle slowest and the heading a little slower than the page on a ${name}`, async ({
       page,
       browserName,
     }) => {
@@ -148,11 +148,12 @@ test.describe("About Page", () => {
       await page.setViewportSize(viewport);
       await page.goto("/about");
 
-      const [circle, heading, text] = await getScrolledDistances(page);
+      const [circle = 0, heading = 0, text] = await getScrolledDistances(page);
 
-      expect(circle).toBeGreaterThan(130);
-      expect(circle).toBeLessThan(160);
-      expect([heading, text]).toEqual([200, 200]);
+      expect(circle).toBeLessThan(120);
+      expect(heading).toBeGreaterThan(165);
+      expect(heading).toBeLessThan(185);
+      expect(text).toBe(200);
     });
   }
 

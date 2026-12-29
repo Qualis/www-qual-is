@@ -11,7 +11,7 @@ const LINES = [
 export function Statement() {
   return (
     <div className="statement [container-type:inline-size]">
-      <div className="relative isolate flex flex-col justify-center pt-[54cqw] text-accent-3 dark:text-accent-1 md:min-h-[44cqw] md:pt-0">
+      <div className="statement-front relative isolate flex flex-col justify-center pt-[54cqw] text-accent-3 dark:text-accent-1 md:min-h-[44cqw] md:pt-0">
         <div className="absolute right-0 top-0 -z-10 aspect-square w-[80cqw] md:h-full md:w-auto">
           <div className="statement-circle absolute inset-0 rounded-full bg-accent-2 [print-color-adjust:exact] dark:bg-primary" />
           <Image
