@@ -180,7 +180,7 @@ html:has(.post-text) {
 }
 
 @supports (animation-timeline: --hero) {
-  @media screen and (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) and ((min-width: 1024px) or ((min-width: 640px) and (min-height: 48rem))) {
     .night-sky {
       view-timeline: --hero block;
       view-timeline-inset: var(--header-height) 0px;
