@@ -115,9 +115,9 @@ export default function AboutPage() {
                     Languages & Frameworks
                   </h3>
                   <ul className="space-y-1 text-accent-3 dark:text-accent-1">
-                    <li>Python, TypeScript, Clojure, ...</li>
-                    <li>React, Angular, Node.js, ...</li>
-                    <li>React Native, Flutter, ...</li>
+                    <li>Python, TypeScript, Clojure</li>
+                    <li>React, Angular, Node.js</li>
+                    <li>React Native, Flutter</li>
                   </ul>
                 </div>
                 <div>
@@ -125,9 +125,9 @@ export default function AboutPage() {
                     Cloud & Infrastructure
                   </h3>
                   <ul className="space-y-1 text-accent-3 dark:text-accent-1">
-                    <li>AWS, GCP, Azure, ...</li>
-                    <li>Terraform, Ansible, ...</li>
-                    <li>Docker, Kubernetes, ...</li>
+                    <li>AWS, GCP, Azure</li>
+                    <li>Terraform, Ansible</li>
+                    <li>Docker, Kubernetes</li>
                   </ul>
                 </div>
                 <div>
@@ -135,9 +135,9 @@ export default function AboutPage() {
                     Architecture & Systems
                   </h3>
                   <ul className="space-y-1 text-accent-3 dark:text-accent-1">
-                    <li>Microservices, APIs, ...</li>
-                    <li>Distributed Systems, ...</li>
-                    <li>Event-Driven Architecture, ...</li>
+                    <li>Microservices, APIs</li>
+                    <li>Distributed Systems</li>
+                    <li>Event-Driven Architecture</li>
                   </ul>
                 </div>
                 <div>
@@ -145,9 +145,9 @@ export default function AboutPage() {
                     Process & Leadership
                   </h3>
                   <ul className="space-y-1 text-accent-3 dark:text-accent-1">
-                    <li>Agile, Lean, DevOps, ...</li>
-                    <li>CI/CD, Monitoring, ...</li>
-                    <li>Team Scaling, Mentoring, ...</li>
+                    <li>Agile, Lean, DevOps</li>
+                    <li>CI/CD, Monitoring</li>
+                    <li>Team Scaling, Mentoring</li>
                   </ul>
                 </div>
               </div>
