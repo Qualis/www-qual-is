@@ -76,10 +76,10 @@ export default function AboutPage() {
                 </p>
 
                 <p className="text-lg text-accent-3 dark:text-accent-1 leading-relaxed">
-                  With extensive experience building high-performing engineering
-                  teams, I help companies transform their technical challenges
-                  into competitive advantages through proven methodologies and
-                  data-driven approaches.
+                  Teams I have led show what that means: 10 people in-house took
+                  over from 20 contractors, changes reached production in half
+                  the time or less, and engagement rose from 40–50% to 78% in
+                  one quarter.
                 </p>
                 <ReachOutButton
                   location="About introduction"
