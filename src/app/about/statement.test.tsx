@@ -14,14 +14,15 @@ describe("Statement", () => {
     ).toBeInTheDocument();
   });
 
-  it("should indent every second line", () => {
+  it("should give every line of the sentence its own row", () => {
     render(<Statement />);
 
-    const lines = Array.from(
-      screen.getByRole("heading", { level: 1 }).children,
-      (line) => line.className.includes("pl-")
-    );
-    expect(lines).toEqual([false, true, false, true, false]);
+    expect(
+      Array.from(
+        screen.getByRole("heading", { level: 1 }).children,
+        ({ className }) => className
+      )
+    ).toEqual(["block", "block", "block", "block", "block"]);
   });
 
   it("should place the portrait on the circle", () => {
@@ -29,6 +30,6 @@ describe("Statement", () => {
 
     expect(
       screen.getByRole("img", { name: "Sean Van Osselaer (SVO)" }).parentElement
-    ).toHaveClass("rounded-full", "bg-highlight");
+    ).toHaveClass("rounded-full", "bg-accent-2");
   });
 });

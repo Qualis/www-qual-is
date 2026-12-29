@@ -118,6 +118,23 @@ test.describe("About Page", () => {
     await expect(profileImage).toBeVisible();
   });
 
+  test("should show the logo of every company", async ({ page }) => {
+    await page.goto("/about");
+    const logos = page
+      .getByRole("region", { name: "Companies I've worked for and with" })
+      .getByRole("img");
+
+    await expect(logos).toHaveCount(9);
+    for (const logo of await logos.all()) {
+      await logo.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() =>
+          logo.evaluate((image: HTMLImageElement) => image.naturalWidth)
+        )
+        .toBeGreaterThan(0);
+    }
+  });
+
   test("should display subtitle", async ({ page }) => {
     await page.goto("/about");
 
@@ -631,20 +648,43 @@ test.describe("About Page", () => {
       }
     });
 
-    test("should show every answer on a laptop", async ({ page }) => {
+    test("should hide every answer on a laptop at first", async ({ page }) => {
       await page.setViewportSize(LAPTOP);
       await page.goto("/about");
 
       for (const { answer } of faqs) {
-        await expect(page.getByText(answer)).toBeVisible();
+        await expect(page.getByText(answer)).toBeHidden();
       }
     });
 
-    test("should offer nothing to open on a laptop", async ({ page }) => {
+    test("should open an answer on a laptop when its question is clicked", async ({
+      page,
+    }) => {
       await page.setViewportSize(LAPTOP);
       await page.goto("/about");
 
-      await expect(page.locator("input:visible")).toHaveCount(0);
+      await getAnswerSwitch(page).click();
+      await page.mouse.move(0, 0);
+
+      await expect(page.getByText(ANSWER)).toBeVisible();
+    });
+
+    test("should show an answer only while the mouse is on the questions", async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, "Phones have no mouse");
+      await page.setViewportSize(LAPTOP);
+      await page.goto("/about");
+
+      await expect(async () => {
+        await page.mouse.move(0, 0);
+        await getAnswerSwitch(page).hover();
+        await expect(page.getByText(ANSWER)).toBeVisible({ timeout: 1000 });
+      }).toPass();
+      await page.mouse.move(0, 0);
+
+      await expect(page.getByText(ANSWER)).toBeHidden();
     });
 
     test("should print every answer", async ({ page }) => {
