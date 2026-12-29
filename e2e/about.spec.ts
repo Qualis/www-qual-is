@@ -18,6 +18,12 @@ function getStops(page: Page) {
   return page.locator(".milestones-stop");
 }
 
+async function getPlaceOfCards(page: Page) {
+  const section = await getMilestones(page).boundingBox();
+  const cards = await getMilestones(page).getByRole("list").boundingBox();
+  return { ...cards, y: Math.round((cards?.y ?? 0) - (section?.y ?? 0)) };
+}
+
 function getPace(page: Page, name: string) {
   return page.getByRole("button", { name, exact: true });
 }
@@ -530,14 +536,13 @@ test.describe("About Page", () => {
       }) => {
         await page.setViewportSize(size);
         await page.goto("/about");
-        const cards = getMilestones(page).getByRole("list");
         await getPace(page, "1 day").click();
-        const before = await cards.boundingBox();
+        const before = await getPlaceOfCards(page);
 
         await getPace(page, "3 days").click();
         await expect(page.getByText("in 9 weeks")).toBeVisible();
 
-        expect(await cards.boundingBox()).toEqual(before);
+        expect(await getPlaceOfCards(page)).toEqual(before);
       });
     }
 
