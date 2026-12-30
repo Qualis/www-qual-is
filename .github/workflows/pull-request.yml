@@ -1,0 +1,129 @@
+name: Test Pull Request
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Code
+    runs-on: [ubuntu-latest]
+    timeout-minutes: 15
+
+    steps:
+      - id: checkout
+        name: Checkout
+        uses: actions/checkout@v7
+
+      - id: node
+        name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - id: install
+        name: Install
+        run: |
+          npm ci --ignore-scripts
+
+      - id: audit
+        name: Audit
+        run: |
+          npm audit --audit-level=high
+
+      - id: quality
+        name: Quality
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          npm run quality
+
+      - id: eslint
+        name: ESLint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          npm run lint:eslint
+
+      - id: architecture
+        name: Architecture
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          npm run test:architecture
+
+      - id: unit
+        name: Unit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          npm run test:coverage
+
+  browser:
+    name: Browser (${{ matrix.project }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, browser: chromium }
+          - { project: firefox, browser: firefox }
+          - { project: webkit, browser: webkit }
+          - { project: Mobile Chrome, browser: chromium }
+          - { project: Mobile Safari, browser: webkit }
+
+    runs-on: [ubuntu-latest]
+    timeout-minutes: 30
+
+    steps:
+      - id: checkout
+        name: Checkout
+        uses: actions/checkout@v7
+
+      - id: node
+        name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - id: install
+        name: Install
+        run: |
+          npm ci --ignore-scripts
+
+      - id: playwright-install
+        name: Playwright:Install
+        run: |
+          npx playwright install --with-deps ${{ matrix.browser }}
+
+      - id: test
+        name: Test
+        run: |
+          npm run test:e2e -- --project="${{ matrix.project }}" --workers=2
+
+      - id: playwright-upload
+        name: Playwright:Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright ${{ matrix.project }}
+          path: test-results
+          if-no-files-found: ignore
+        if: ${{ always() }}
+
+  infrastructure:
+    name: Infrastructure
+    runs-on: [ubuntu-latest]
+    timeout-minutes: 15
+
+    steps:
+      - id: checkout
+        name: Checkout
+        uses: actions/checkout@v7
+
+      - id: lint
+        name: Lint
+        run: |
+          docker run --rm -v "$(pwd)":/working-dir --entrypoint bash svanosselaer/www-qual-is-builder:latest -c "ansible-lint -p infrastructure/ansible/playbook-*.yml && shellcheck -x ./*.sh bin/*"
