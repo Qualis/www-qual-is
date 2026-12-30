@@ -3,13 +3,14 @@ import { describe, it, expect } from "vitest";
 import { POST_DRAWINGS } from "./postDrawings";
 
 const drawings = [...POST_DRAWINGS];
+const posts = readdirSync("_posts").map((file) => file.replace(/\.md$/, ""));
 
 describe("POST_DRAWINGS", () => {
-  it("should only hold drawings of posts that exist", () => {
-    const posts = readdirSync("_posts").map((file) =>
-      file.replace(/\.md$/, "")
-    );
+  it.each(posts)("should hold a drawing for %s", (post) => {
+    expect([...POST_DRAWINGS.keys()]).toContain(post);
+  });
 
+  it("should only hold drawings of posts that exist", () => {
     expect([...POST_DRAWINGS.keys()].filter((s) => !posts.includes(s))).toEqual(
       []
     );

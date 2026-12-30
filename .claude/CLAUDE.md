@@ -289,6 +289,31 @@ Before completing any work, code MUST pass:
 - Prefer `interface` for object shapes, `type` for unions/intersections
 - Use `readonly` for immutable properties
 
+## Blog Post Covers
+
+Every new blog post MUST come with its own animated drawing, in the same change as the post. `src/lib/postDrawings.test.ts` fails for a post without one.
+
+Add the drawing to `DRAWINGS` in `src/lib/postDrawings.ts`, under the slug of the post. The preview card and the banner at the top of the post both use it. Do NOT create an image file.
+
+### Style
+
+- Show the main idea of the post as one simple picture (e.g., a ladder with missing rungs for `the-apprenticeship-gap`)
+- Use thin outlines and flat shapes, with no words
+- Highlight the part that matters most with one `accent`
+- Stay inside `COVER_SIZE`, and keep the top right corner free, because a badge covers it on hover
+- Build shapes with `circles` and `boxes` from `src/lib/coverShapes.ts`, and use the existing part kinds
+- The topic of the post sets the colours
+
+### Animation
+
+- Only `line` and `accentLine` parts are redrawn, so use them for the lines that carry the idea
+- Redraw enough of the picture for the movement to be obvious at the size of a card
+- NEVER put a redrawn line on top of the same outline, because the movement cannot be seen
+
+### Checking
+
+Compare the start, middle and end of the animation in a browser, on the card (hover over it) and on the banner (reload the post). The tests only check that every post has a drawing with a line to redraw, and that no identical outline hides that line, not that the movement is easy to see.
+
 ## Development Workflow
 
 ### Before Starting Work
@@ -380,4 +405,5 @@ Work is complete when:
 - [ ] No comments exist in code
 - [ ] Layer boundaries are respected
 - [ ] Dependency injection is used throughout
+- [ ] Every new blog post has its own animated drawing
 - [ ] No secrets are committed
