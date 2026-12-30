@@ -36,6 +36,7 @@ export type CoverPartKind =
   | "glass"
   | "ink"
   | "white"
+  | "plainWhite"
   | "yellow"
   | "lightBlue"
   | "blue"

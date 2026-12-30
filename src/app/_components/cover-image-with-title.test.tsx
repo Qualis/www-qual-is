@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, act } from "@testing-library/react";
 import { CoverPartKind } from "@/interfaces/post";
+import { POST_DRAWINGS } from "@/lib/postDrawings";
 import CoverImageWithTitle from "./cover-image-with-title";
 
 vi.mock("next/link", () => ({
@@ -32,6 +33,12 @@ function scrollDrawingTo(visibleRatio: number) {
 
 function getLine(container: HTMLElement) {
   return container.querySelector("path[pathLength='1']");
+}
+
+function getPaths(container: HTMLElement, selector: string) {
+  return Array.from(container.querySelectorAll(selector), (path) =>
+    path.getAttribute("d")
+  );
 }
 
 beforeEach(() => {
@@ -84,12 +91,30 @@ describe("CoverImageWithTitle", () => {
   it("should draw every part of the cover from back to front", () => {
     const { container } = render(<CoverImageWithTitle {...defaultProps} />);
 
-    expect(
-      Array.from(container.querySelectorAll("path"), (path) =>
-        path.getAttribute("d")
-      )
-    ).toEqual(["M1 1Z", "M20 30L80 60", "M140 20Z"]);
+    expect(getPaths(container, "path")).toEqual([
+      "M1 1Z",
+      "M20 30L80 60",
+      "M140 20Z",
+    ]);
   });
+
+  it.each([...POST_DRAWINGS])(
+    "should not hide the redrawn lines of %s behind the same outline",
+    (_, cover) => {
+      const { container } = render(
+        <CoverImageWithTitle {...defaultProps} cover={cover} />
+      );
+
+      const outlines = getPaths(
+        container,
+        "path:not([pathLength], .stroke-none)"
+      );
+      const hiddenLines = getPaths(container, "path[pathLength]").filter(
+        (line) => outlines.includes(line)
+      );
+      expect(hiddenLines).toEqual([]);
+    }
+  );
 
   it("should hide the drawing from screen readers", () => {
     const { container } = render(<CoverImageWithTitle {...defaultProps} />);
