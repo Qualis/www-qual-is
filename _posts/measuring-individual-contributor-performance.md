@@ -1,7 +1,13 @@
 ---
 title: "Measuring Individual Contributor Performance with Accelerate Metrics"
 excerpt: "Adopt a structured, data-driven approach to evaluating software engineer performance using the Accelerate Metrics. Capture meaningful insights to foster transparent and effective performance conversations."
+searchTitle: "Accelerate Metrics for Individual Performance"
+searchDescription: "How to apply the four Accelerate metrics to individual engineers fairly, adjusting for seniority and leaving room for a manager's judgment."
 topic: "manage"
+related:
+  - 1-on-1-structure
+  - epic-story-and-bug-templates
+  - running-a-successful-pir
 date: "2023-04-21"
 author:
   name: SVO
@@ -81,7 +87,7 @@ The Accelerate Metrics:
 
 ## Integrating Metrics into Performance Conversations
 
-These metrics serve as quantitative input into structured Performance Conversations.
+These metrics serve as quantitative input into [structured Performance Conversations](/posts/1-on-1-structure).
 
 - Provides clear, data-informed suggestions for individual performance.
 - Allow managers to override suggested ratings with contextual insights.
@@ -97,7 +103,7 @@ These metrics serve as quantitative input into structured Performance Conversati
 
 ## Task Management Integration
 
-Incorporate Accelerate Metrics seamlessly within existing task management workflows:
+Incorporate Accelerate Metrics seamlessly within existing [task management workflows](/posts/epic-story-and-bug-templates):
 
 - **Stories:** Track Lead Time and Deployment Frequency.
 - **Bugs:** Track Mean Time to Restore and Change Failure Rate.

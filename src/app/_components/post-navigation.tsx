@@ -1,11 +1,20 @@
+import cn from "classnames";
 import Link from "next/link";
 import { PostNavigation } from "@/interfaces/postNavigation";
 
 type Props = {
   navigation: PostNavigation;
+  showTitles?: boolean;
 };
 
-export function PostNavigationComponent({ navigation }: Props) {
+function PostTitle({ children }: { children: string }) {
+  return <span className="text-sm leading-snug md:text-base">{children}</span>;
+}
+
+export function PostNavigationComponent({
+  navigation,
+  showTitles = false,
+}: Props) {
   return (
     <nav
       className="flex justify-between items-center"
@@ -15,12 +24,12 @@ export function PostNavigationComponent({ navigation }: Props) {
         {navigation.previous ? (
           <Link
             href={`/posts/${navigation.previous.slug}`}
-            className="inline-flex items-center text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors"
+            className="inline-flex items-center gap-1 align-middle text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors"
             aria-label={`Previous post: ${navigation.previous.title}`}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6"
+              className="h-6 w-6 shrink-0"
               viewBox="0 0 20 20"
               fill="currentColor"
             >
@@ -30,16 +39,17 @@ export function PostNavigationComponent({ navigation }: Props) {
                 clipRule="evenodd"
               />
             </svg>
+            {showTitles && <PostTitle>{navigation.previous.title}</PostTitle>}
           </Link>
         ) : (
           <span aria-hidden="true"></span>
         )}
       </div>
 
-      <div className="flex-1 text-center">
+      <div className={cn("text-center", showTitles ? "px-3" : "flex-1")}>
         <Link
           href="/blog"
-          className="inline-flex items-center text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors"
+          className="inline-flex items-center gap-1 align-middle text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors"
           aria-label="Back to blog"
         >
           <svg
@@ -57,12 +67,13 @@ export function PostNavigationComponent({ navigation }: Props) {
         {navigation.next ? (
           <Link
             href={`/posts/${navigation.next.slug}`}
-            className="inline-flex items-center text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors"
+            className="inline-flex items-center gap-1 align-middle text-primary dark:text-primary-dark hover:text-accent-3 dark:hover:text-accent-1 transition-colors"
             aria-label={`Next post: ${navigation.next.title}`}
           >
+            {showTitles && <PostTitle>{navigation.next.title}</PostTitle>}
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6"
+              className="h-6 w-6 shrink-0"
               viewBox="0 0 20 20"
               fill="currentColor"
             >

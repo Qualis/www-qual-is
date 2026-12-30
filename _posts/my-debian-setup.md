@@ -1,7 +1,11 @@
 ---
 title: "Make Your Debian Setup Testable and Repeatable"
 excerpt: "Automate your Debian setup with Ansible to ensure a consistent, repeatable, and testable system configuration. This approach saves time, reduces errors, and keeps your setup version-controlled."
+searchDescription: "Set up Debian the same way every time with Ansible. Includes a repository to fork, an example playbook and how to test your setup."
 topic: "engineer"
+related:
+  - my-macos-setup
+  - command-line-tools
 date: "2022-03-13"
 author:
   name: SVO
@@ -49,12 +53,12 @@ If you want to inspect what each role does, you can browse the **roles** directo
 
 Here's what these roles do:
 
-- **cli-tools** - Installs command-line utilities (e.g., **htop**, **curl**).
+- **cli-tools** - Installs [command-line utilities](/posts/command-line-tools) (e.g., **htop**, **curl**).
 - **development** - Sets up development tools like **git**, **docker**, and programming languages.
 
 **NOTE:** This is not best practice as roles should be singularly purposed. I have gone this route to limit the number of roles and make it easier to maintain the setup.
 
-## Customizing Your Setup
+## Customizing and Testing Your Setup
 
 1. **Fork the Repository** - Clone your own version and modify as needed.
 2. **Modify playbook.yml** - Add or remove roles to fit your setup.
@@ -65,9 +69,7 @@ Here's what these roles do:
    ./prepare.sh && ./build.sh
    ```
 
-## Testing Your Setup
-
-- Utilize [GitHub Workflow](https://github.com/svo/my-debian-setup/blob/main/.github/workflows/main.yml)
+5. **Test Your Setup** - Utilize [GitHub Workflow](https://github.com/svo/my-debian-setup/blob/main/.github/workflows/main.yml)
 
 ## Conclusion
 

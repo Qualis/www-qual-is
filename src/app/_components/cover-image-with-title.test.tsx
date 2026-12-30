@@ -1,261 +1,271 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, act } from "@testing-library/react";
+import { CoverPartKind } from "@/interfaces/post";
+import { POST_DRAWINGS } from "@/lib/postDrawings";
 import CoverImageWithTitle from "./cover-image-with-title";
 
-vi.mock("./optimized-image", () => ({
-  OptimizedImage: ({
-    src,
-    alt,
-    className,
-    width,
-    height,
-    priority,
-  }: {
-    src: string;
-    alt: string;
-    className: string;
-    width: number;
-    height: number;
-    priority: boolean;
-  }) => (
-    <img
-      src={src}
-      alt={alt}
-      className={className}
-      width={width}
-      height={height}
-      data-priority={priority}
-    />
-  ),
+vi.mock("next/link", () => ({
+  default: (props: React.ComponentProps<"a">) => <a {...props} />,
 }));
 
-vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-    "aria-label": ariaLabel,
-    className,
-  }: {
-    href: string;
-    children: React.ReactNode;
-    "aria-label": string;
-    className?: string;
-  }) => (
-    <a href={href} aria-label={ariaLabel} className={className}>
-      {children}
-    </a>
-  ),
-}));
+class ControllableIntersectionObserver {
+  static latest: ControllableIntersectionObserver;
+
+  readonly observe = vi.fn();
+  readonly disconnect = vi.fn();
+
+  constructor(
+    private readonly notify: (
+      entries: readonly Pick<IntersectionObserverEntry, "intersectionRatio">[]
+    ) => void
+  ) {
+    ControllableIntersectionObserver.latest = this;
+  }
+
+  report(intersectionRatio: number) {
+    act(() => this.notify([{ intersectionRatio }]));
+  }
+}
+
+function scrollDrawingTo(visibleRatio: number) {
+  ControllableIntersectionObserver.latest.report(visibleRatio);
+}
+
+function getLine(container: HTMLElement) {
+  return container.querySelector("path[pathLength='1']");
+}
+
+function getPaths(container: HTMLElement, selector: string) {
+  return Array.from(container.querySelectorAll(selector), (path) =>
+    path.getAttribute("d")
+  );
+}
+
+beforeEach(() => {
+  vi.stubGlobal("IntersectionObserver", ControllableIntersectionObserver);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("CoverImageWithTitle", () => {
   const defaultProps = {
+    slug: "test-post",
     title: "Test Post Title",
-    src: "/test-image.jpg",
-  };
+    topic: "engineer",
+    cover: [
+      ["shape", "M1 1Z"],
+      ["line", "M20 30L80 60"],
+      ["accent", "M140 20Z"],
+    ],
+  } satisfies React.ComponentProps<typeof CoverImageWithTitle>;
 
-  it("should render image with correct props", () => {
-    render(<CoverImageWithTitle {...defaultProps} />);
-
-    const img = screen.getByAltText("Cover Image for Test Post Title");
-    expect(img).toBeInTheDocument();
-    expect(img).toHaveAttribute("src", "/test-image.jpg");
-    expect(img).toHaveAttribute("width", "1300");
-    expect(img).toHaveAttribute("height", "630");
-  });
-
-  it("should render title overlay", () => {
-    render(<CoverImageWithTitle {...defaultProps} />);
-
-    const title = screen.getByText("Test Post Title");
-    expect(title).toBeInTheDocument();
-    expect(title.tagName).toBe("H3");
-  });
-
-  it("should render without link when slug is not provided", () => {
-    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
-
-    const link = container.querySelector("a");
-    expect(link).not.toBeInTheDocument();
-  });
-
-  it("should render with link when slug is provided", () => {
-    render(<CoverImageWithTitle {...defaultProps} slug="test-post" />);
-
-    const link = screen.getByRole("link", { name: "Test Post Title" });
-    expect(link).toBeInTheDocument();
-    expect(link).toHaveAttribute("href", "/posts/test-post");
-    expect(link).toHaveClass("block");
-  });
-
-  it("should render emoji indicator when slug is provided", () => {
-    render(<CoverImageWithTitle {...defaultProps} slug="test-post" />);
-
-    const emoji = screen.getByText("👀");
-    expect(emoji).toBeInTheDocument();
-
-    const emojiContainer = emoji.parentElement;
-    expect(emojiContainer?.className).toContain("opacity-0");
-    expect(emojiContainer?.className).toContain("group-hover:opacity-100");
-  });
-
-  it("should not render emoji indicator when slug is not provided", () => {
-    render(<CoverImageWithTitle {...defaultProps} />);
-
-    const emoji = screen.queryByText("👀");
-    expect(emoji).not.toBeInTheDocument();
-  });
-
-  it("should apply hover classes to outer div when slug is provided", () => {
+  function renderPart(kind: CoverPartKind, topic = "engineer") {
     const { container } = render(
-      <CoverImageWithTitle {...defaultProps} slug="test-post" />
+      <CoverImageWithTitle
+        {...defaultProps}
+        topic={topic}
+        cover={[[kind, "M1 2L3 4"]]}
+      />
     );
+    return container.querySelector("path");
+  }
 
-    const outerDiv = container.querySelector(".group");
-    expect(outerDiv?.className).toContain("cursor-pointer");
-    expect(outerDiv?.className).toContain("transform");
-    expect(outerDiv?.className).toContain("hover:scale-[1.02]");
-    expect(outerDiv?.className).toContain("hover:shadow-xl");
-  });
-
-  it("should not apply hover classes to outer div when slug is not provided", () => {
-    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
-
-    const outerDiv = container.querySelector(".group");
-    expect(outerDiv?.className).not.toContain("cursor-pointer");
-    expect(outerDiv?.className).not.toContain("hover:scale-[1.02]");
-  });
-
-  it("should apply group-hover classes to overlay when slug is provided", () => {
-    const { container } = render(
-      <CoverImageWithTitle {...defaultProps} slug="test-post" />
-    );
-
-    const overlays = container.querySelectorAll(".absolute.inset-0");
-    const firstOverlay = overlays[0];
-    expect(firstOverlay?.className).toContain("group-hover:shadow-inner");
-  });
-
-  it("should not apply group-hover classes to overlay when slug is not provided", () => {
-    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
-
-    const overlays = container.querySelectorAll(".absolute.inset-0");
-    const firstOverlay = overlays[0];
-    expect(firstOverlay?.className).not.toContain("group-hover:shadow-inner");
-  });
-
-  it("should render with priority prop set to true", () => {
-    render(<CoverImageWithTitle {...defaultProps} priority={true} />);
-
-    const img = screen.getByAltText("Cover Image for Test Post Title");
-    expect(img).toHaveAttribute("data-priority", "true");
-  });
-
-  it("should render with priority prop set to false by default", () => {
+  it("should link to the post", () => {
     render(<CoverImageWithTitle {...defaultProps} />);
 
-    const img = screen.getByAltText("Cover Image for Test Post Title");
-    expect(img).toHaveAttribute("data-priority", "false");
+    expect(
+      screen.getByRole("link", { name: "Test Post Title" })
+    ).toHaveAttribute("href", "/posts/test-post");
   });
 
-  it("should apply correct image classes", () => {
+  it("should show the title as a heading", () => {
     render(<CoverImageWithTitle {...defaultProps} />);
 
-    const img = screen.getByAltText("Cover Image for Test Post Title");
-    expect(img.className).toContain("w-full");
-    expect(img.className).toContain("transition-transform");
-    expect(img.className).toContain("duration-500");
-    expect(img.className).toContain("group-hover:scale-105");
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Test Post Title" })
+    ).toBeInTheDocument();
   });
 
-  it("should apply base classes to outer container", () => {
+  it("should draw every part of the cover from back to front", () => {
     const { container } = render(<CoverImageWithTitle {...defaultProps} />);
 
-    const outerDiv = container.querySelector(".group");
-    expect(outerDiv?.className).toContain("relative");
-    expect(outerDiv?.className).toContain("overflow-hidden");
-    expect(outerDiv?.className).toContain("rounded-lg");
-    expect(outerDiv?.className).toContain("shadow-md");
-    expect(outerDiv?.className).toContain("transition-all");
-    expect(outerDiv?.className).toContain("duration-300");
+    expect(getPaths(container, "path")).toEqual([
+      "M1 1Z",
+      "M20 30L80 60",
+      "M140 20Z",
+    ]);
   });
 
-  it("should render container wrapper with correct classes", () => {
+  it.each([...POST_DRAWINGS])(
+    "should not hide the redrawn lines of %s behind the same outline",
+    (_, cover) => {
+      const { container } = render(
+        <CoverImageWithTitle {...defaultProps} cover={cover} />
+      );
+
+      const outlines = getPaths(
+        container,
+        "path:not([pathLength], .stroke-none)"
+      );
+      const hiddenLines = getPaths(container, "path[pathLength]").filter(
+        (line) => outlines.includes(line)
+      );
+      expect(hiddenLines).toEqual([]);
+    }
+  );
+
+  it("should hide the drawing from screen readers", () => {
     const { container } = render(<CoverImageWithTitle {...defaultProps} />);
 
-    const wrapper = container.firstChild;
-    expect(wrapper).toHaveClass("sm:mx-0");
-    expect(wrapper).toHaveClass("md:max-w-5xl");
-    expect(wrapper).toHaveClass("lg:max-w-4xl");
-    expect(wrapper).toHaveClass("xl:max-w-3xl");
-    expect(wrapper).toHaveClass("md:mx-auto");
+    expect(container.querySelector("svg")).toHaveAttribute(
+      "aria-hidden",
+      "true"
+    );
   });
 
-  it("should apply correct title styling classes", () => {
+  it.each(["engineer", "lead", "manage", "think"])(
+    "should use the colour of the topic for %s",
+    (topic) => {
+      render(<CoverImageWithTitle {...defaultProps} topic={topic} />);
+
+      expect(screen.getByRole("link")).toHaveClass(`bg-topic-${topic}`);
+    }
+  );
+
+  it.each([
+    ["engineer", "text-accent-1"],
+    ["lead", "text-accent-3"],
+    ["manage", "text-accent-3"],
+    ["think", "text-accent-3"],
+  ])(
+    "should give the title a colour that is easy to read on the cover for %s",
+    (topic, textColor) => {
+      render(<CoverImageWithTitle {...defaultProps} topic={topic} />);
+
+      expect(screen.getByRole("link")).toHaveClass(textColor);
+    }
+  );
+
+  it.each([
+    ["engineer", "highlight"],
+    ["lead", "primary"],
+    ["manage", "emphasis"],
+    ["think", "accent-1"],
+  ])(
+    "should give the accent a colour that stands out on the cover for %s",
+    (topic, color) => {
+      expect(renderPart("accent", topic)).toHaveClass(`fill-${color}`);
+      expect(renderPart("accentLine", topic)).toHaveClass(`stroke-${color}`);
+    }
+  );
+
+  it.each([
+    ["engineer", "stroke-accent-3"],
+    ["lead", "stroke-accent-1"],
+    ["manage", "stroke-accent-1"],
+    ["think", "stroke-accent-3"],
+  ])(
+    "should give a tick a colour that shows on the accent for %s",
+    (topic, color) => {
+      expect(renderPart("tick", topic)).toHaveClass(color);
+    }
+  );
+
+  it.each(["engineer", "lead", "manage", "think"])(
+    "should fill a shape with the colour of the cover for %s",
+    (topic) => {
+      expect(renderPart("shape", topic)).toHaveClass(`fill-topic-${topic}`);
+    }
+  );
+
+  it("should use the main colour for a topic without its own", () => {
+    render(<CoverImageWithTitle {...defaultProps} topic="cooking" />);
+
+    expect(screen.getByRole("link")).toHaveClass("bg-primary");
+  });
+
+  it.each<CoverPartKind>(["shape", "solid", "accent", "dash"])(
+    "should keep still what is not a line: %s",
+    (kind) => {
+      expect(renderPart(kind)).not.toHaveClass(
+        "motion-safe:group-hover:animate-connect-dots"
+      );
+    }
+  );
+
+  it.each(["group-hover", "group-focus-visible"])(
+    "should redraw the line on %s unless reduced motion is preferred",
+    (state) => {
+      const { container } = render(<CoverImageWithTitle {...defaultProps} />);
+
+      expect(container.querySelector("path[pathLength='1']")).toHaveClass(
+        `motion-safe:${state}:animate-connect-dots`
+      );
+      expect(screen.getByRole("link")).toHaveClass("group");
+    }
+  );
+
+  it("should draw the line without waiting for scripts on a screen that cannot hover", () => {
+    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
+
+    expect(getLine(container)).toHaveClass(
+      "motion-safe:hoverless:animate-connect-dots"
+    );
+  });
+
+  it("should watch the drawing rather than the title below it", () => {
+    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
+
+    expect(
+      ControllableIntersectionObserver.latest.observe
+    ).toHaveBeenCalledWith(container.querySelector("svg"));
+  });
+
+  it.each([0, 0.29])(
+    "should hold the line on a screen that cannot hover while %s of the drawing is in view",
+    (visibleRatio) => {
+      const { container } = render(<CoverImageWithTitle {...defaultProps} />);
+
+      scrollDrawingTo(visibleRatio);
+
+      expect(getLine(container)).toHaveClass("motion-safe:hoverless:invisible");
+      expect(getLine(container)).not.toHaveClass(
+        "motion-safe:hoverless:animate-connect-dots"
+      );
+    }
+  );
+
+  it("should draw a line that was held when the drawing is scrolled into view", () => {
+    const { container } = render(<CoverImageWithTitle {...defaultProps} />);
+
+    scrollDrawingTo(0);
+    scrollDrawingTo(0.3);
+
+    expect(getLine(container)).toHaveClass(
+      "motion-safe:hoverless:animate-connect-dots"
+    );
+    expect(getLine(container)).not.toHaveClass(
+      "motion-safe:hoverless:invisible"
+    );
+  });
+
+  it("should show the eyes only while the cover is hovered", () => {
     render(<CoverImageWithTitle {...defaultProps} />);
 
-    const title = screen.getByText("Test Post Title");
-    expect(title.className).toContain("text-lg");
-    expect(title.className).toContain("md:text-xl");
-    expect(title.className).toContain("lg:text-2xl");
-    expect(title.className).toContain("text-accent-1");
-    expect(title.className).toContain("font-bold");
-    expect(title.className).toContain("text-center");
-    expect(title.className).toContain("drop-shadow-lg");
+    expect(screen.getByText("👀")).toHaveClass(
+      "opacity-0",
+      "group-hover:opacity-100"
+    );
   });
 
-  it("should apply correct emoji container classes", () => {
-    const { container } = render(
-      <CoverImageWithTitle {...defaultProps} slug="test-post" />
+  it("should lift the cover while it is hovered", () => {
+    render(<CoverImageWithTitle {...defaultProps} />);
+
+    expect(screen.getByRole("link")).toHaveClass(
+      "hover:scale-[1.02]",
+      "hover:shadow-xl"
     );
-
-    const emojiSpan = container.querySelector(".bg-white");
-
-    expect(emojiSpan?.className).toContain("bg-white");
-    expect(emojiSpan?.className).toContain("text-black");
-    expect(emojiSpan?.className).toContain("text-sm");
-    expect(emojiSpan?.className).toContain("py-1");
-    expect(emojiSpan?.className).toContain("px-3");
-    expect(emojiSpan?.className).toContain("rounded-full");
-  });
-
-  it("should handle different title values", () => {
-    const { rerender } = render(
-      <CoverImageWithTitle {...defaultProps} title="First Title" />
-    );
-
-    expect(screen.getByText("First Title")).toBeInTheDocument();
-
-    rerender(<CoverImageWithTitle {...defaultProps} title="Second Title" />);
-
-    expect(screen.getByText("Second Title")).toBeInTheDocument();
-  });
-
-  it("should handle different src values", () => {
-    const { rerender } = render(
-      <CoverImageWithTitle {...defaultProps} src="/image1.jpg" />
-    );
-
-    let img = screen.getByAltText("Cover Image for Test Post Title");
-    expect(img).toHaveAttribute("src", "/image1.jpg");
-
-    rerender(<CoverImageWithTitle {...defaultProps} src="/image2.jpg" />);
-
-    img = screen.getByAltText("Cover Image for Test Post Title");
-    expect(img).toHaveAttribute("src", "/image2.jpg");
-  });
-
-  it("should position emoji at bottom with correct classes", () => {
-    const { container } = render(
-      <CoverImageWithTitle {...defaultProps} slug="test-post" />
-    );
-
-    const emojiContainer = container.querySelector(".bottom-4");
-
-    expect(emojiContainer?.className).toContain("absolute");
-    expect(emojiContainer?.className).toContain("bottom-4");
-    expect(emojiContainer?.className).toContain("opacity-0");
-    expect(emojiContainer?.className).toContain("group-hover:opacity-100");
-    expect(emojiContainer?.className).toContain("transition-opacity");
-    expect(emojiContainer?.className).toContain("duration-300");
   });
 });

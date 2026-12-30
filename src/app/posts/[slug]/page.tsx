@@ -1,12 +1,26 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getAllPosts, getPostBySlug, getPostNavigation } from "@/app/lib/api";
+import {
+  getAllPosts,
+  getPostBySlug,
+  getPostNavigation,
+  getRelatedPosts,
+} from "@/app/lib/api";
 import markdownToHtml from "@/lib/markdownToHtml";
+import { getPostSections } from "@/lib/readingProgress";
+import { summarizePost } from "@/lib/transformers";
+import { AuthorBox } from "@/app/_components/author-box";
 import Container from "@/app/_components/container";
+import { InBrief } from "@/app/_components/in-brief";
 import { PostBody } from "@/app/_components/post-body";
 import { PostHeader } from "@/app/_components/post-header";
 import { PostNavigationComponent } from "@/app/_components/post-navigation";
-import Script from "next/script";
+import { ReadingLine } from "@/app/_components/reading-line";
+import { RelatedPosts } from "@/app/_components/related-posts";
+import { JsonLd } from "@/app/_components/json-ld";
+import { SITE_OPEN_GRAPH } from "@/lib/constants";
+import { findSiteAuthor } from "@/lib/siteAuthor";
+import { buildBlogPosting } from "@/lib/structuredData";
 
 export default async function Post(props: Params) {
   const params = await props.params;
@@ -18,52 +32,36 @@ export default async function Post(props: Params) {
 
   const navigation = getPostNavigation(params.slug);
   const content = await markdownToHtml(post.content || "");
+  const { cover } = await summarizePost(post);
 
   return (
     <main>
       <Container>
-        <article className="prose dark:prose-invert lg:prose-xl md:text-4xl items-center">
+        <article
+          data-topic={post.topic}
+          className="topic-colors prose dark:prose-invert lg:prose-xl max-w-none"
+        >
           <PostHeader
             title={post.title}
-            coverImage={post.coverImage}
-            date={post.date}
+            cover={cover}
             topic={post.topic}
+            date={post.date}
+            authorName={post.author.name}
           />
           <div className="mt-6 pb-4 mb-4 border-b border-primary/10">
             <PostNavigationComponent navigation={navigation} />
           </div>
-          <PostBody content={content} />
+          <ReadingLine sections={getPostSections(content)}>
+            <InBrief text={post.inBrief} />
+            <PostBody content={content} />
+          </ReadingLine>
         </article>
+        <RelatedPosts posts={getRelatedPosts(params.slug)} topic={post.topic} />
+        <AuthorBox author={post.author} />
         <div className="mb-6 mt-6">
-          <PostNavigationComponent navigation={navigation} />
+          <PostNavigationComponent navigation={navigation} showTitles />
         </div>
-        <Script id="blogpost-schema" type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            headline: post.title,
-            datePublished: post.date,
-            dateModified: post.lastModified ?? post.date,
-            author: {
-              "@type": "Person",
-              name: post.author.name,
-            },
-            description: post.excerpt,
-            image: post.coverImage,
-            mainEntityOfPage: {
-              "@type": "WebPage",
-              "@id": `https://www.qual.is/posts/${post.slug}`,
-            },
-            publisher: {
-              "@type": "Organization",
-              name: "Qualis",
-              logo: {
-                "@type": "ImageObject",
-                url: "https://www.qual.is/favicon/android-icon-192x192.png",
-              },
-            },
-          })}
-        </Script>
+        <JsonLd data={buildBlogPosting(post)} />
       </Container>
     </main>
   );
@@ -83,21 +81,26 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
     return notFound();
   }
 
-  const title = `${post.title} | The quality of quality`;
+  const siteAuthor = findSiteAuthor(post.author.name);
+  const author = siteAuthor
+    ? { name: siteAuthor.name, url: siteAuthor.url }
+    : { name: post.author.name };
   const keywords = `${post.topic}, software development, engineering, tech leadership`;
 
   return {
-    title,
-    description: post.excerpt,
+    title: post.searchTitle ?? post.title,
+    description: post.searchDescription ?? post.excerpt,
     keywords,
-    authors: [{ name: post.author.name }],
+    authors: [author],
     openGraph: {
-      title,
+      ...SITE_OPEN_GRAPH,
+      title: post.title,
       description: post.excerpt,
       type: "article",
       url: `https://www.qual.is/posts/${post.slug}`,
       publishedTime: post.date,
-      authors: [post.author.name],
+      ...(post.lastModified && { modifiedTime: post.lastModified }),
+      authors: [author.name],
       tags: [
         post.topic,
         "software development",
@@ -107,7 +110,7 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: post.title,
       description: post.excerpt,
     },
     alternates: {

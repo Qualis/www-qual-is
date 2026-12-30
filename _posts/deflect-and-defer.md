@@ -1,59 +1,65 @@
 ---
 title: "Deflect and Defer: A Leadership Technique to Avoid Conflict and Achieve Better Results"
-excerpt: "Deflect and Defer is a leadership technique for managing requests without causing unnecessary conflict. Instead of making immediate decisions, it redirects discussions to the right stakeholders and allows time for proper evaluation. This approach ensures informed decision-making, protects prioritization processes, and fosters a collaborative leadership culture."
+excerpt: "Deflect and Defer is a leadership technique for managing requests without causing unnecessary conflict. Instead of making immediate decisions, it redirects discussions to the right stakeholders and allows time for proper evaluation. This approach ensures informed decision-making, protects prioritisation processes, and fosters a collaborative leadership culture."
+searchTitle: "Deflect and Defer: Handling Surprise Requests"
+searchDescription: "Pressed for a yes on the spot? Deflect and Defer sends the request to the right people and buys time to weigh it up, without causing conflict."
 topic: "lead"
+related:
+  - agree-and-adjust
+  - leadership-and-management
+  - epic-story-and-bug-templates
 date: "2022-02-27"
+lastModified: "2026-12-30"
 author:
   name: SVO
   picture: "/assets/blog/authors/svo.png"
 ---
 
-**Deflect and Defer** is a leadership technique I have found invaluable in avoiding unnecessary conflict and ensuring that decision-making involves the appropriate stakeholders. This approach is particularly useful in situations where a request is made outside standard prioritization processes or when immediate action may not be in the best interest of the broader organization.
+**Deflect and Defer** is the name I give to a leadership technique I have found useful. It is a way to avoid unnecessary conflict, and to make sure the right people are involved in a decision.
 
-## When to Use This Technique
+## When to Use It
 
-This method is effective when:
+- Someone asks for something without going through the normal prioritisation process.
+- There is something about the request that concerns you.
+- You are expected to give an answer on the spot.
 
-- Someone requests an action outside of the normal prioritization or decision-making process.
-- There are concerns about the request, such as misalignment with strategic goals, potential conflicts, or incomplete information.
-- You are put in a position where you are expected to make an immediate decision without proper evaluation.
+## Why It Helps
 
-## Why It Matters
+The request puts you in the position of both being the decision maker and making the decision in the moment. Neither of the quick answers is a good one:
 
-When faced with an impromptu request, leaders can feel pressured to provide an immediate response. However, saying "no" outright can create unnecessary conflict, particularly if the request holds value to the individual making it. Conversely, saying "yes" without full consideration can lead to misaligned priorities, improper resource allocation, and unintended consequences. The Deflect and Defer technique helps navigate these challenges by creating space for thoughtful decision-making.
+- **"No"** can cause conflict, as the request may be of value to the person making it.
+- **"Yes"** can push aside work that was prioritised for a reason, before anybody has thought about what that means.
 
-## The Core Concept
+It is not unlike the advice to turn your tongue seven times before speaking. You are giving yourself time to think.
 
-Rather than immediately rejecting or accepting a request, this technique involves:
+## How It Works
 
-1. **Deflecting** responsibility to a broader audience or a more appropriate decision-making group.
-2. **Deferring** the decision to a later time, ensuring that it undergoes proper evaluation and prioritization.
+1. **Deflect** the decision to somebody else, or to a broader audience.
+2. **Defer** the decision to a later time, when it can be looked at properly.
 
-This approach prevents emotional reactions, ensures that decisions are aligned with organizational priorities, and involves the right people in the process.
+## An Example
 
-## How to Implement Deflect and Defer
+Somebody stops you on the way to a meeting and asks for a change. You could say:
 
-1. **Deflect to the Right Stakeholders**
-   - Identify who else should be involved in the decision and mention their role in the process.
-   - Example: _"This sounds like something Bob and Jane should be across, so we should include them in the conversation before deciding."_
-   - By doing this, you remove yourself as the sole decision-maker while ensuring proper oversight.
+> No problem, but we will likely want to involve Bob and Jane so they are across the change.
 
-2. **Defer to Allow for Proper Evaluation**
-   - Avoid committing to an immediate answer by setting a future discussion or review.
-   - Example: _"Let's bring this up in next week's prioritization meeting to make sure we're aligned with our goals."_
-   - This shifts the focus from an immediate response to a structured decision-making process.
+You are **deflecting**, because the decision now belongs at least in part to Bob and Jane. You are also **deferring**, because it cannot be made until they have been involved. And you have not said "no" to anybody.
 
-3. **Ensure Follow-Through**
-   - If deflecting and deferring, it is important to track the request and ensure it is revisited at the right time.
-   - Acknowledge the person's request and provide a clear next step so they feel heard rather than dismissed.
+If you already have a regular place for these decisions, you can point to that instead:
 
-## The Benefits of Deflect and Defer
+> Let's bring this up in next week's prioritisation meeting, so we can look at it next to everything else.
 
-- **Reduces Unnecessary Conflict:** Prevents immediate rejection that could escalate into tension.
-- **Ensures Informed Decision-Making:** Provides time for deeper analysis and involvement of key stakeholders.
-- **Protects Prioritization Processes:** Keeps decisions aligned with strategic goals rather than being dictated by ad-hoc requests.
-- **Enhances Leadership Credibility:** Demonstrates thoughtfulness and strategic thinking rather than reactive decision-making.
+## Follow Through
 
-## Final Thoughts
+Deferring a decision is not the same as avoiding it. To keep people's trust:
 
-Deflect and Defer is an essential leadership tool that helps manage requests without causing friction. By redirecting decisions to the right people and allowing time for proper evaluation, leaders can maintain alignment with strategic goals while fostering a collaborative and well-structured decision-making culture. Rather than making rushed choices or engaging in unnecessary conflict, this approach ensures that decisions are made with clarity, purpose, and the right level of oversight.
+- **Say what happens next**, so the person feels heard rather than dismissed.
+- **Keep track of the request**, and make sure it comes up when you said it would.
+- **Let them know the outcome**, even when it turns out to be "no".
+
+If nothing ever happens after you defer something, people learn that it is just a slow way of saying "no".
+
+## When to Simply Answer
+
+- **It is urgent.** If something is broken, make the decision.
+- **It really is yours to decide**, and you know enough to do it. Involving Bob and Jane would only take up their time.

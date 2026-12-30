@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { HeroPost } from "./hero-post";
+import { PostSummary } from "@/interfaces/post";
 
 vi.mock("./date-formatter", () => ({
   default: ({ dateString }: { dateString: string }) => (
@@ -13,38 +14,38 @@ vi.mock("./cover-image-with-title", () => ({
 }));
 
 describe("HeroPost", () => {
-  const defaultProps = {
+  const post: PostSummary = {
     title: "Test Post Title",
-    coverImage: "/test-image.jpg",
     date: "2024-01-01",
     excerpt: "This is a test excerpt",
-    author: { name: "John Doe", picture: "/author.jpg" },
     slug: "test-post",
     topic: "technology",
+    minutes: 7,
+    cover: [],
   };
 
   it("should render the post title", () => {
-    render(<HeroPost {...defaultProps} />);
+    render(<HeroPost post={post} />);
     expect(screen.getByText("Test Post Title")).toBeInTheDocument();
   });
 
   it("should render the excerpt", () => {
-    render(<HeroPost {...defaultProps} />);
+    render(<HeroPost post={post} />);
     expect(screen.getByText("This is a test excerpt")).toBeInTheDocument();
   });
 
   it("should render the date", () => {
-    render(<HeroPost {...defaultProps} />);
+    render(<HeroPost post={post} />);
     expect(screen.getByText("2024-01-01")).toBeInTheDocument();
   });
 
   it("should render the topic", () => {
-    render(<HeroPost {...defaultProps} />);
+    render(<HeroPost post={post} />);
     expect(screen.getByText("technology")).toBeInTheDocument();
   });
 
   it("should capitalize and style the topic", () => {
-    render(<HeroPost {...defaultProps} />);
+    render(<HeroPost post={post} />);
     const topic = screen.getByText("technology");
     expect(topic).toHaveClass(
       "capitalize",
@@ -55,13 +56,25 @@ describe("HeroPost", () => {
   });
 
   it("should render in a section element", () => {
-    const { container } = render(<HeroPost {...defaultProps} />);
+    const { container } = render(<HeroPost post={post} />);
     expect(container.querySelector("section")).toBeInTheDocument();
   });
 
   it("should apply correct classes to excerpt", () => {
-    render(<HeroPost {...defaultProps} />);
+    render(<HeroPost post={post} />);
     const excerpt = screen.getByText("This is a test excerpt");
     expect(excerpt).toHaveClass("text-lg", "leading-relaxed", "mb-4");
+  });
+
+  it("should say how long the post takes to read", () => {
+    render(<HeroPost post={post} />);
+    expect(screen.getByText("7 min read")).toBeInTheDocument();
+  });
+
+  it("should be able to slide to a new place", () => {
+    const { container } = render(<HeroPost post={post} />);
+    expect(container.querySelector("section > div")).toHaveStyle({
+      viewTransitionName: "post-test-post",
+    });
   });
 });

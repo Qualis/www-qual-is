@@ -2,18 +2,26 @@
 
 import React from "react";
 import Modal from "react-modal";
+import { getContactEmail } from "@/lib/contactEmail";
+import { FILLED_BUTTON } from "../button-styles";
 
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
+  picks?: readonly string[];
 }
+
+const NO_PICKS: readonly string[] = [];
 
 export function ContactModal({
   isOpen,
   onClose,
   title = "Reach out",
+  picks = NO_PICKS,
 }: ContactModalProps) {
+  const email = getContactEmail(picks);
+
   React.useEffect(() => {
     const appElement = document.querySelector("#__next");
     if (appElement) {
@@ -24,6 +32,7 @@ export function ContactModal({
     <Modal
       isOpen={isOpen}
       onRequestClose={onClose}
+      preventScroll
       onAfterOpen={() => {
         document.body.style.overflow = "hidden";
       }}
@@ -32,7 +41,7 @@ export function ContactModal({
       }}
       className="modal-dialog"
       contentLabel="Contact"
-      overlayClassName="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50"
+      overlayClassName="fixed inset-0 bg-accent-3/50 backdrop-blur-sm flex items-center justify-center z-50"
     >
       <div className="p-6 rounded-lg bg-accent-1 dark:bg-accent-3 shadow-xl w-full">
         <div className="flex justify-between items-center mb-6">
@@ -63,11 +72,12 @@ export function ContactModal({
         </div>
 
         <div className="space-y-6">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-primary">
+          <div className="bg-white dark:bg-accent-1/5 p-6 rounded-lg border border-primary">
             <div className="grid gap-4">
               <a
-                href="mailto:svo@qual.is"
-                className="flex items-center text-accent-3 dark:text-accent-1 hover:text-primary px-4 py-3 rounded-md border border-gray-200 dark:border-gray-700 hover:border-primary transition-colors"
+                href={email.href}
+                data-umami-event="Email"
+                className="flex items-center text-accent-3 dark:text-accent-1 hover:text-primary dark:hover:text-primary-dark px-4 py-3 rounded-md border border-primary/20 dark:border-primary-dark/40 hover:border-primary transition-colors"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -90,7 +100,9 @@ export function ContactModal({
                 href="https://www.linkedin.com/in/5v0/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center text-accent-3 dark:text-accent-1 hover:text-primary px-4 py-3 rounded-md border border-gray-200 dark:border-gray-700 hover:border-primary transition-colors"
+                data-umami-event="LinkedIn"
+                data-umami-event-location="Contact modal"
+                className="flex items-center text-accent-3 dark:text-accent-1 hover:text-primary dark:hover:text-primary-dark px-4 py-3 rounded-md border border-primary/20 dark:border-primary-dark/40 hover:border-primary transition-colors"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -102,6 +114,17 @@ export function ContactModal({
                 </svg>
                 Connect on LinkedIn
               </a>
+
+              {picks.length > 0 && (
+                <div className="border-l-2 border-primary pl-4 text-sm text-accent-3 dark:border-primary-dark dark:text-accent-1">
+                  <p className="mb-2 font-semibold">
+                    Your email will start like this. Change anything before you
+                    send it.
+                  </p>
+                  <p>Subject: {email.subject}</p>
+                  <p className="mt-2 whitespace-pre-line">{email.body}</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -110,7 +133,7 @@ export function ContactModal({
           <button
             type="button"
             onClick={onClose}
-            className="bg-primary hover:bg-highlight dark:hover:bg-highlight-dark hover:text-accent-3 text-white font-medium py-2 px-6 rounded-lg border border-primary transition-colors"
+            className={`${FILLED_BUTTON} px-6 py-2`}
           >
             Close
           </button>

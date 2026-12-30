@@ -24,10 +24,9 @@ describe("PostBody", () => {
     expect(section).toBeInTheDocument();
   });
 
-  it("should have schema.org Article itemType", () => {
+  it("should not declare an empty schema.org item", () => {
     const { container } = render(<PostBody content="<p>Test</p>" />);
-    const section = container.querySelector("section[itemscope]");
-    expect(section).toHaveAttribute("itemtype", "https://schema.org/Article");
+    expect(container.querySelector("[itemscope]")).toBeNull();
   });
 
   it("should apply markdown styles class", () => {
@@ -52,5 +51,11 @@ describe("PostBody", () => {
     const { container } = render(<PostBody content="<p>Test</p>" />);
     const wrapper = container.firstChild;
     expect(wrapper).toHaveClass("w-full");
+  });
+
+  it("should give its headings the colour of the topic", () => {
+    const { container } = render(<PostBody content="<h2>Part</h2>" />);
+
+    expect(container.firstChild).toHaveClass("topic-headings");
   });
 });

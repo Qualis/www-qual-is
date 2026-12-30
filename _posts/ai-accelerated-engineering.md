@@ -1,7 +1,13 @@
 ---
 title: "From AI Potential to Engineering Reality: A Practical Guide to Accelerated Development"
 excerpt: "Proven patterns for AI-accelerated engineering, spanning project scaffolding, testing, legacy modernisation, multi-service orchestration, infrastructure automation, and architectural governance. Each pattern is backed by working repositories you can work with today."
+searchTitle: "AI-Accelerated Engineering: A Practical Guide"
+searchDescription: "Working patterns for AI-accelerated engineering, from sprint zero and testing to legacy modernisation, backed by repositories you can use today."
 topic: "engineer"
+related:
+  - architecture-for-ai-driven-development
+  - the-three-day-wait
+  - generative-ai-for-research-development-and-documentation
 date: "2026-03-27"
 author:
   name: SVO
@@ -10,7 +16,7 @@ author:
 
 The AI engineering landscape is saturated with proof-of-concepts and aspirational blog posts, but engineering teams face a stark reality: how do you actually implement AI-accelerated workflows in production? The gap between "AI could transform development" and "here's how we transformed our development process" remains wide. Most content either stays too theoretical or presents toy examples that collapse.
 
-The [AI-Accelerated Engineering](https://github.com/svo/ai-accelerated-engineering) repository takes a different approach: it documents distinct patterns for applying AI to software engineering, each grounded in implementations that have been tested across real projects. These patterns span the full engineering lifecycle - from project inception and testing discipline, through legacy modernisation and multi-service orchestration, to infrastructure automation and architectural governance. A common design thread runs through all of them: hexagonal architecture as the structural backbone, enforced through automated validation at every layer. This is a guide of working solutions, complete with reference implementations you can examine, adapt, and deploy.
+The [AI-Accelerated Engineering](https://github.com/svo/ai-accelerated-engineering) repository takes a different approach: it documents distinct patterns for applying AI to software engineering, each grounded in implementations that have been tested across real projects. These patterns span the full engineering lifecycle - from project inception and testing discipline, through legacy modernisation and multi-service orchestration, to infrastructure automation and architectural governance. A common design thread runs through all of them: [hexagonal architecture as the structural backbone](/posts/architecture-for-ai-driven-development), enforced through automated validation at every layer. This is a guide of working solutions, complete with reference implementations you can examine, adapt, and deploy.
 
 ---
 
@@ -80,7 +86,7 @@ The pattern supports progressive build-out: services start with in-memory reposi
 
 ---
 
-## And More...
+## Research, Productivity, DevOps, and Governance
 
 The repository also includes:
 
@@ -90,7 +96,7 @@ The repository also includes:
 
 **Infrastructure & DevOps Automation** - Describe infrastructure needs in plain language and AI generates corresponding Terraform modules, Terragrunt environment wrappers, and Ansible playbooks. Demonstrated through [**python-sprint-zero**](https://github.com/svo/python-sprint-zero) (Vagrant, Ansible, Packer, multi-stage Docker builds) with Terraform/Terragrunt applied in production for AWS provisioning with reusable modules. The same configuration management pattern extends to developer workstations via [**my-debian-setup**](https://github.com/svo/my-debian-setup) and [**my-macos-setup**](https://github.com/svo/my-macos-setup), avoiding the "works on my machine" problem.
 
-**Architecture Governance** - This pattern combines Architecture Decision Records, static analysis for boundary enforcement ([pytest-archon](https://github.com/jwbargsten/pytest-archon), [dependency-cruiser](https://github.com/sverweij/dependency-cruiser), [bandit](https://github.com/PyCQA/bandit), [semgrep](https://semgrep.dev)), and structured decision frameworks. The [**organisation-template**](https://github.com/svo/organisation-template) provides team topologies, RACI/RAPID frameworks, and DORA metrics templates. Continuous drift detection - periodically running AI analysis against the intended architecture - catches new dependencies that violate boundaries and patterns that have diverged across services.
+**Architecture Governance** - This pattern combines [Architecture Decision Records](/posts/making-better-decisions-with-adr), static analysis for boundary enforcement ([pytest-archon](https://github.com/jwbargsten/pytest-archon), [dependency-cruiser](https://github.com/sverweij/dependency-cruiser), [bandit](https://github.com/PyCQA/bandit), [semgrep](https://semgrep.dev)), and structured decision frameworks. The [**organisation-template**](https://github.com/svo/organisation-template) provides team topologies, RACI/RAPID frameworks, and DORA metrics templates. Continuous drift detection - periodically running AI analysis against the intended architecture - catches new dependencies that violate boundaries and patterns that have diverged across services.
 
 ---
 

@@ -1,53 +1,53 @@
 ---
 title: "Agree and Adjust: A Leadership Technique for Collaboration and Balanced Decisions"
 excerpt: "Agree and Adjust is a leadership technique that fosters collaboration by first finding common ground before guiding discussions toward balanced decisions. This method defuses tension, encourages open dialogue, and ensures reasoned outcomes, making it a powerful tool for constructive problem-solving in any setting."
+searchTitle: "Agree and Adjust: A Way Through Disagreement"
+searchDescription: "When a discussion turns defensive, start with what you agree on, then adjust from there. When to use Agree and Adjust, and how to do it."
 topic: "lead"
+related:
+  - deflect-and-defer
+  - leadership-and-management
+  - making-better-decisions-with-adr
 date: "2022-03-11"
+lastModified: "2026-12-30"
 author:
   name: SVO
   picture: "/assets/blog/authors/svo.png"
 ---
 
-**Agree and Adjust** is a leadership technique I have found particularly effective in fostering collaboration and facilitating balanced decision-making. This method serves as a structured approach to navigating discussions where conflicting viewpoints emerge, ensuring that conversations remain constructive rather than devolving into emotional stand-offs.
+**Agree and Adjust** is the name I give to a leadership technique I have found useful. It is a way to promote collaboration and make balanced decisions when a discussion has stopped being about the topic.
 
-## When to Use This Technique
+## When to Use It
 
-This technique is especially useful in discussions where individuals hold disparate views, and where at least one participant exhibits signs of defensiveness or aggression. In such cases, emotions can overshadow rational discourse, making it difficult to arrive at well-reasoned decisions.
+There is a discussion between people with different views, and one or more of them is showing signs of being defensive or aggressive.
 
-## Why It Matters
+## Why It Helps
 
-In emotionally charged discussions, individuals often become fixated on defending their stance rather than engaging in open-minded dialogue. This can lead to decisions driven by personality dominance or emotional intensity rather than by the merit of arguments. The Agree and Adjust technique helps shift the focus back to the topic at hand, encouraging more balanced and collaborative outcomes.
+In these situations, people can end up focused on the emotions rather than the topic. The outcome is then based on the strength of a personality or a feeling, rather than the validity of an argument.
 
-## The Core Concept
+## How It Works
 
-The essence of this approach lies in finding and acknowledging common ground before gradually introducing adjustments to differing viewpoints. By starting with agreement, you help neutralize emotional resistance, making it easier to steer the conversation toward a mutually acceptable resolution.
+1. **Agree.** Find some common ground between the views and say that you agree with it. Ideally, it is something you all think is important. Putting the focus there can defuse the emotional response.
+2. **Adjust.** Once things have settled, start to adjust other aspects of the views, one small step at a time.
 
-## How to Implement Agree and Adjust
+## An Example
 
-1. **Identify Common Ground**
-   - Begin by recognizing and articulating a shared belief or priority within the discussion.
-   - This should be an aspect that all parties can agree upon, which helps to establish a foundation for constructive dialogue.
+Say you find yourself arguing about whether a black room should be repainted grey or blue. Rather than pushing harder for your own choice, try something like:
 
-2. **Express Agreement Openly**
-   - Verbally affirm the commonality to create a sense of alignment.
-   - For example, if two individuals are debating the colour of a room-whether it should be painted grey or blue-one could say: _"We both seem to agree that black is not the right colour for this room."_
+> So I think we both don't like the room being painted black. Do you think it needs to be a shade, or could it be a colour?
 
-3. **Gradually Introduce Adjustments**
-   - Once agreement is established, gently guide the conversation toward broader possibilities.
-   - Using the same example: _"Since we both agree black is not ideal, do you think the new colour should be a shade (grey) or a hue (blue)?"_
-   - This encourages the other party to engage in a more flexible discussion, reducing defensiveness and opening the door for compromise.
+The first sentence is the **agree**. Neither of you wants the room to stay black, and now you have both heard that you are on the same side of something.
 
-4. **Encourage Collaborative Decision-Making**
-   - Frame the discussion as a problem-solving exercise rather than a debate.
-   - By focusing on incremental adjustments rather than immediate opposition, participants are more likely to feel heard and less likely to resist new ideas.
+The second is the **adjust**. It does not ask the other person to give up their choice. It asks a smaller question that you can both answer, and you can work towards a decision together from there.
 
-## The Benefits of Agree and Adjust
+The same shape works for a team that is arguing about whether to rewrite a service or keep fixing it:
 
-- **Defuses Emotional Tension:** Shifts the focus from emotional responses to logical problem-solving.
-- **Encourages Constructive Dialogue:** Helps participants feel acknowledged and valued, fostering a more collaborative atmosphere.
-- **Promotes Balanced Decision-Making:** Reduces the influence of dominant personalities and ensures decisions are based on reasoned discussion rather than emotional force.
-- **Strengthens Team Dynamics:** Encourages a culture of agreement-seeking and adaptability, enhancing teamwork and communication.
+> It sounds like we are all tired of it breaking. Which part of it causes the most trouble?
 
-## Final Thoughts
+## What to Watch For
 
-By integrating the Agree and Adjust technique into leadership and communication strategies, you can cultivate a more cooperative and open-minded approach to decision-making. Rather than allowing discussions to become polarized, this method ensures that all voices are heard, agreements are built upon, and resolutions are reached through mutual understanding. Whether in the workplace or in everyday interactions, mastering this technique can significantly improve the way you navigate complex conversations and lead collaborative efforts.
+- **The agreement has to be real.** If you say you agree with something and you do not, people will notice, and the technique becomes a trick.
+- **"I agree, but" is not agreeing.** Everything before the "but" is forgotten. Stop after the part you agree on, and ask a question instead.
+- **Take your time.** If people are still defensive, stay on the common ground a little longer before you adjust anything.
+
+If the pressure comes from somebody wanting an answer from you on the spot, rather than from a disagreement, [Deflect and Defer](/posts/deflect-and-defer) may be a better fit.

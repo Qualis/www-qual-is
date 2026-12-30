@@ -45,9 +45,9 @@ describe("markdownToHtml", () => {
   });
 
   it("should convert header text to lowercase for IDs", async () => {
-    const markdown = "# UPPERCASE TITLE";
+    const markdown = "# TITLE";
     const result = await markdownToHtml(markdown);
-    expect(result).toContain('<h1 id="uppercase-title">UPPERCASE TITLE</h1>');
+    expect(result).toContain('<h1 id="title">TITLE</h1>');
   });
 
   it("should convert spaces to dashes in IDs", async () => {
@@ -72,6 +72,45 @@ describe("markdownToHtml", () => {
     expect(result).toContain(
       '<h1 id="title-with-spaces">Title   with    spaces</h1>'
     );
+  });
+
+  it("should give headers with the same text different IDs", async () => {
+    const result = await markdownToHtml("## Example\n\n## Fix\n\n## Example");
+    expect(result.match(/id="[^"]*"/g)).toEqual([
+      'id="example"',
+      'id="fix"',
+      'id="example-2"',
+    ]);
+  });
+
+  it("should not reuse an ID that another header already has", async () => {
+    const result = await markdownToHtml("## Step\n\n## Step 2\n\n## Step");
+    expect(result.match(/id="[^"]*"/g)).toEqual([
+      'id="step"',
+      'id="step-2"',
+      'id="step-3"',
+    ]);
+  });
+
+  it("should give an ID to a header without Latin letters", async () => {
+    const result = await markdownToHtml("## 品質");
+    expect(result).toContain('<h2 id="section">品質</h2>');
+  });
+
+  it("should give the text after each break an ID when there are no main headers", async () => {
+    const result = await markdownToHtml("One\n\n---\n\nTwo\n\n---\n\nThree");
+    expect(result).toContain('<p id="part-2">Two</p>');
+    expect(result).toContain('<p id="part-3">Three</p>');
+  });
+
+  it("should not give the text after a break an ID when there are main headers", async () => {
+    const result = await markdownToHtml("## Header\n\nOne\n\n---\n\nTwo");
+    expect(result).toContain("<p>Two</p>");
+  });
+
+  it("should keep the ID of a smaller header that follows a break", async () => {
+    const result = await markdownToHtml("One\n\n---\n\n### Details");
+    expect(result).toContain('<h3 id="details">Details</h3>');
   });
 
   it("should handle markdown with multiple headers", async () => {

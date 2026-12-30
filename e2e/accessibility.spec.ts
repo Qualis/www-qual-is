@@ -1,4 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { getTabKey } from "./keyboard";
+
+const PHONE = { width: 390, height: 664 };
+const CONTROLS = ":is(nav, main, footer) :is(a[href], button, input):visible";
 
 test.describe("Accessibility", () => {
   test("should have proper heading hierarchy on homepage", async ({ page }) => {
@@ -29,22 +33,85 @@ test.describe("Accessibility", () => {
   test("should have proper link text (no 'click here')", async ({ page }) => {
     await page.goto("/");
 
-    const badLinks = page.locator(
-      'a:has-text("click here"), a:has-text("here")'
-    );
+    const badLinks = page.getByRole("link", { name: /\bclick here\b|^here$/i });
     expect(await badLinks.count()).toBe(0);
   });
 
-  test("should be keyboard navigable", async ({ page }) => {
+  for (const path of ["/", "/about", "/blog", "/posts/the-three-day-wait"]) {
+    test(`should end ${path} with a dark footer in the light theme`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: "light" });
+      await page.goto(path);
+
+      await expect(page.locator("footer")).toHaveCSS(
+        "background-color",
+        "rgb(6, 13, 38)"
+      );
+    });
+  }
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`should show everything in the footer in one quiet blue in the ${colorScheme} theme`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+
+      const colors = await page
+        .locator("footer :is(a, a > span, svg)")
+        .evaluateAll((elements) =>
+          elements.map((element) => getComputedStyle(element).color)
+        );
+
+      expect([...new Set(colors)]).toEqual(["rgba(44, 148, 238, 0.85)"]);
+    });
+  }
+
+  test("should make the links in the footer large enough to tap on a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+    const footer = page.locator("footer");
+
+    for (const name of ["About", "LinkedIn Profile", "GitHub Profile"]) {
+      const box = await footer.getByRole("link", { name }).boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test("should reach every control on the homepage with the Tab key", async ({
+    page,
+    browserName,
+  }) => {
     await page.goto("/");
 
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
+    for (const control of await page.locator(CONTROLS).all()) {
+      await page.keyboard.press(getTabKey(browserName));
+      await expect(control).toBeFocused();
+    }
+  });
 
-    const links = page.locator("a, button");
-    const linkCount = await links.count();
+  test("should open a page from the phone menu by keyboard", async ({
+    page,
+    browserName,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/");
+    const about = page
+      .getByRole("navigation")
+      .getByRole("link", { name: "About" });
 
-    expect(linkCount).toBeGreaterThan(0);
+    await page.getByRole("button", { name: "Toggle menu" }).focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press(getTabKey(browserName));
+    await page.keyboard.press(getTabKey(browserName));
+    await expect(about).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(page).toHaveURL("/about");
   });
 
   test("should have lang attribute on html element", async ({ page }) => {
@@ -54,7 +121,7 @@ test.describe("Accessibility", () => {
     const lang = await html.getAttribute("lang");
 
     expect(lang).toBeTruthy();
-    expect(lang).toMatch(/^[a-z]{2}(-[A-Z]{2})?$/);
+    expect(lang).toMatch(/^[a-z]{2}(-[A-Z][A-Z])?$/);
   });
 
   test("should have proper viewport meta tag", async ({ page }) => {

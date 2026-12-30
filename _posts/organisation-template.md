@@ -1,7 +1,13 @@
 ---
 title: "Organise Your Teams for Combined Health, Happiness, and Success"
 excerpt: "Create a thriving organisation with this Organisation Template, a structured template for defining teams, decision-making, and governance. Whether you're scaling a startup or refining an existing structure, this template provides a sample set of best practices."
+searchTitle: "An Organisation Template for Healthy, Happy Teams"
+searchDescription: "A template to fork for defining teams, roles, decision-making and governance, drawing on Team Topologies. For startups and established companies."
 topic: "manage"
+related:
+  - making-better-decisions-with-adr
+  - smaller-flatter-hollower
+  - running-a-successful-pir
 date: "2022-02-20"
 author:
   name: SVO
@@ -38,7 +44,7 @@ This template provides a structured approach to organisational design, combining
 ### Decision-Making & Governance
 
 - **[Thoughtworks Technology Radar](https://www.thoughtworks.com/radar)** - Assessing and adopting new technology stacks in engineering and architecture, providing insights on best practices and emerging trends.
-- **Sensible Defaults** - Organisational guidelines for adopting, maintaining, trialing, or removing technology decisions using an Architectural Decision Record (**ADR**) process.
+- **Sensible Defaults** - Organisational guidelines for adopting, maintaining, trialing, or removing technology decisions using an [Architectural Decision Record (**ADR**) process](/posts/making-better-decisions-with-adr).
 - **Decision Management Mechanisms**:
   - **[Architecture Decision Records (ADR)](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)** - A structured method for documenting architectural decisions and the reasoning behind them, ensuring transparency and consistency.
   - **[RAPID Model](https://www.bain.com/insights/rapid-tool-to-clarify-decision-accountability/)** - A decision-making framework that helps teams clarify roles in decision-making processes by defining who Recommends, Agrees, Performs, Inputs, and ultimately Decides.
@@ -47,12 +53,12 @@ This template provides a structured approach to organisational design, combining
 ### Planning & Execution
 
 - **Task Management Frameworks**:
-  - **[RACI Model](https://racichart.org/the-raci-model/)** - A responsibility assignment matrix that clarifies who is Responsible, Accountable, Consulted, and Informed for each task or project.
+  - **[RACI Model](https://en.wikipedia.org/wiki/Responsibility_assignment_matrix)** - A responsibility assignment matrix that clarifies who is Responsible, Accountable, Consulted, and Informed for each task or project.
   - **Decision & Risk Mitigation Strategies** - Guidelines for handling decisions effectively, avoiding blind spots, and ensuring cross-functional alignment.
 - **Outdated Design Management**:
   - **Deliberate Outdated Design Register** - A structured approach to tracking intentional outdated design.
   - **Bit Rot & Outdated Design Reviews** - Strategies for preventing long-term architectural degradation.
-- **Incident Management & Response**:
+- **[Incident Management & Response](/posts/running-a-successful-pir)**:
   - **Incident Ownership & RACI Model** - A structured approach for defining responsibilities during outages.
 
 ### Cost, Profitability & Scaling

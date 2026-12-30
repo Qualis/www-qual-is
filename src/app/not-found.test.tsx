@@ -28,6 +28,6 @@ describe("NotFound", () => {
   });
 
   it("should export metadata with the correct title", () => {
-    expect(metadata.title).toBe("404 - Page Not Found | qual.is");
+    expect(metadata.title).toBe("404 - Page Not Found");
   });
 });

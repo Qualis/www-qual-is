@@ -1,7 +1,13 @@
 ---
 title: "Leveraging Generative AI for Research, Development, and Documentation"
 excerpt: "Enhance productivity with generative AI in research, development, and documentation. From AI-assisted coding and debugging to architectural decisions and sprint planning, this structured approach streamlines workflows and improves efficiency."
+searchTitle: "Generative AI for Research, Code and Documentation"
+searchDescription: "An engineering leader's generative AI workflow, tool by tool: coding, debugging, architecture decisions, research, documentation and planning."
 topic: "engineer"
+related:
+  - ai-accelerated-engineering
+  - industrial-revolution-of-software
+  - making-better-decisions-with-adr
 date: "2025-03-14"
 author:
   name: SVO
@@ -53,7 +59,7 @@ I utilize multiple AI tools, each serving a distinct role in my workflow:
 ### **Researching Emerging Technologies & Sprint Zero Activities**
 
 - **Tool:** [ChatGPT - 4.5](https://openai.com/index/chatgpt/)
-- **Use Case:** Exploring new patterns and technologies in-depth to stay ahead in the field and facilitating sprint zero activities.
+- **Use Case:** Exploring new patterns and technologies in-depth to stay ahead in the field and facilitating [sprint zero activities](/posts/architecture-for-ai-driven-development).
 - **Benefits:** Faster knowledge acquisition, deeper technical understanding, and improved early-stage planning. Sprint zero activities, such as defining technical spikes, mapping system dependencies, and validating feasibility of proposed solutions, are streamlined using AI to rapidly prototype ideas, suggest best practices, and identify potential blockers before development begins.
 
 ### **Documentation & Summarization**

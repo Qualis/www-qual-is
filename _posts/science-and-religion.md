@@ -1,7 +1,14 @@
 ---
 title: "How We Build Truth: Patterns Across Science and Religion"
 excerpt: "Looking at how we construct knowledge, intriguing patterns emerge across seemingly different domains. Science extends our senses with instruments, religion builds meaning through ritual and tradition, and AI processes reality through data and algorithms. Through the lens of philosophy, we can explore whether these different approaches to truth-making might share more fundamental similarities than we typically recognize."
+searchTitle: "How Science and Religion Build Truth"
+searchDescription: "Science has its own rituals and shared beliefs. A philosophical look at how science, religion and AI each build truth, and what they share."
+inBrief: "Science and religion both build truth through tools, rituals and institutions, and neither shows reality as it is. Science is better at prediction and control, religion at meaning and community. AI continues the same pattern, so the truths it helps us find will be provisional too."
 topic: "think"
+related:
+  - colors-of-meaning
+  - the-signal-and-the-silence
+  - the-knowledge-that-disappears
 date: "2024-08-25"
 author:
   name: SVO
@@ -99,7 +106,7 @@ This reflects AI's foundation in the rituals of data collection, training, testi
 
 From Heidegger's perspective, AI is simply another mode of unconcealment, another way the world shows itself through tools and contexts. It does not escape the interpretive circle; it deepens it. Yet as AI develops its own forms of interpretation and mediation, we might ask whether it too participates in a distinct unconcealment. If so, then we are not outside its horizon but within it, serving as part of its tools and contexts, the human data, language, and experience through which its world becomes disclosed. In this sense, AI's understanding of reality is inseparable from our own, just as our technological understanding has always been shaped by the instruments through which we encounter the world.
 
-But what if AI develops new modes of disclosure that extend human Dasein into previously inaccessible domains?
+But what if AI develops [new modes of disclosure](/posts/colors-of-meaning) that extend human Dasein into previously inaccessible domains?
 
 - Imagine AI with sensors tuned to quantum fluctuations, gravitational waves, or microbial communication; not as autonomous observers, but as extensions of human world-disclosure.
 - Imagine models trained on raw cosmic or geological data streams, translating these into forms that expand human understanding.

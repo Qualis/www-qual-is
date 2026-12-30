@@ -1,7 +1,3 @@
-const withBundleAnalyzer = require("@next/bundle-analyzer")({
-  enabled: process.env.ANALYZE === "true",
-});
-
 const isDev = process.env.NODE_ENV === "development";
 
 const contentSecurityPolicy = `
@@ -10,7 +6,7 @@ const contentSecurityPolicy = `
   style-src 'self' 'unsafe-inline';
   img-src 'self' data: blob:;
   font-src 'self';
-  connect-src 'self' cloud.umami.is api-gateway.umami.dev;
+  connect-src 'self' cloud.umami.is gateway.umami.is api-gateway.umami.dev;
   object-src 'none';
   base-uri 'self';
   form-action 'self';
@@ -41,13 +37,14 @@ const securityHeaders = [
   },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    value: "camera=(), microphone=(), geolocation=()",
   },
 ];
 
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
   },
   images: {
     disableStaticImages: false,
@@ -72,15 +69,6 @@ const nextConfig = {
       },
     ];
   },
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      config.resolve.fallback = {
-        fs: false,
-        path: false,
-      };
-    }
-    return config;
-  },
 };
 
-module.exports = withBundleAnalyzer(nextConfig);
+module.exports = nextConfig;

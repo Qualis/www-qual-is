@@ -1,13 +1,14 @@
 "use client";
 
 import styles from "./switch.module.css";
-import { memo, useEffect, useState } from "react";
-
-declare global {
-  var updateDOM: () => void;
-}
+import { memo, useEffect, useState, useSyncExternalStore } from "react";
+import { readSetting, saveSetting } from "@/lib/siteStorage";
 
 type ColorSchemePreference = "system" | "dark" | "light";
+
+declare global {
+  var updateDOM: (mode?: ColorSchemePreference) => void;
+}
 
 const STORAGE_KEY = "qualis-theme";
 const modes: ColorSchemePreference[] = ["system", "dark", "light"];
@@ -25,10 +26,19 @@ export const NoFOUCScript = (storageKey: string) => {
     };
   };
 
+  const readSavedMode = () => {
+    try {
+      return localStorage.getItem(storageKey);
+    } catch {
+      return null;
+    }
+  };
+
   const media = matchMedia(`(prefers-color-scheme: ${DARK})`);
-  window.updateDOM = () => {
+  let mode = (readSavedMode() ?? SYSTEM) as ColorSchemePreference;
+  window.updateDOM = (chosenMode = mode) => {
+    mode = chosenMode;
     const restoreTransitions = modifyTransition();
-    const mode = localStorage.getItem(storageKey) ?? SYSTEM;
     const systemMode = media.matches ? DARK : LIGHT;
     const resolvedMode = mode === SYSTEM ? systemMode : mode;
     const classList = document.documentElement.classList;
@@ -38,16 +48,22 @@ export const NoFOUCScript = (storageKey: string) => {
     restoreTransitions();
   };
   window.updateDOM();
-  media.addEventListener("change", window.updateDOM);
+  media.addEventListener("change", () => window.updateDOM());
 };
+
+const neverChange = () => () => {};
 
 const Switch = () => {
   const [mode, setMode] = useState<ColorSchemePreference>(
-    () =>
-      ((typeof localStorage !== "undefined" &&
-        localStorage.getItem(STORAGE_KEY)) ??
-        "system") as ColorSchemePreference
+    () => (readSetting(STORAGE_KEY) ?? "system") as ColorSchemePreference
   );
+  const isSavedModeKnown = useSyncExternalStore(
+    neverChange,
+    () => true,
+    () => false
+  );
+  const modesAfterCurrent = modes.slice(modes.indexOf(mode) + 1);
+  const [nextMode = "system"] = modesAfterCurrent;
 
   useEffect(() => {
     addEventListener("storage", (e: StorageEvent): void => {
@@ -56,13 +72,11 @@ const Switch = () => {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, mode);
-    window.updateDOM?.();
+    saveSetting(STORAGE_KEY, mode);
+    window.updateDOM?.(mode);
   }, [mode]);
 
   const handleModeSwitch = () => {
-    const modesAfterCurrent = modes.slice(modes.indexOf(mode) + 1);
-    const [nextMode = "system"] = modesAfterCurrent;
     setMode(nextMode);
   };
   return (
@@ -70,19 +84,25 @@ const Switch = () => {
       suppressHydrationWarning
       className={styles.switch}
       onClick={handleModeSwitch}
-      aria-label="Toggle theme"
+      aria-label={
+        isSavedModeKnown
+          ? `Theme: ${mode}. Switch to ${nextMode}`
+          : "Toggle theme"
+      }
     />
   );
 };
 
-const Script = memo(() => (
-  <script
-    suppressHydrationWarning
-    dangerouslySetInnerHTML={{
-      __html: `(${NoFOUCScript.toString()})('${STORAGE_KEY}')`,
-    }}
-  />
-));
+const Script = memo(function Script() {
+  return (
+    <script
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{
+        __html: `(${NoFOUCScript.toString()})('${STORAGE_KEY}')`,
+      }}
+    />
+  );
+});
 
 export const ThemeSwitcher = () => {
   return (

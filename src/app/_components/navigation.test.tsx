@@ -7,7 +7,11 @@ vi.mock("./theme-switcher", () => ({
 }));
 
 vi.mock("./social-links", () => ({
-  default: () => <div data-testid="social-links">Social Links</div>,
+  default: ({ location }: { location: string }) => (
+    <div data-testid="social-links" data-location={location}>
+      Social Links
+    </div>
+  ),
 }));
 
 vi.mock("next/link", () => ({
@@ -54,7 +58,7 @@ describe("Navigation", () => {
   it("should render desktop navigation links", () => {
     render(<Navigation />);
 
-    const servicesLink = screen.getByText("Services");
+    const servicesLink = screen.getByText("How I help");
     const aboutLink = screen.getByText("About");
     const blogLink = screen.getByText("Blog");
 
@@ -63,10 +67,10 @@ describe("Navigation", () => {
     expect(blogLink).toBeInTheDocument();
   });
 
-  it("should render Services link with correct href", () => {
+  it("should render How I help link with correct href", () => {
     render(<Navigation />);
 
-    const servicesLinks = screen.getAllByText("Services");
+    const servicesLinks = screen.getAllByText("How I help");
     const desktopServicesLink = servicesLinks[0]?.closest("a");
     expect(desktopServicesLink).toHaveAttribute("href", "/#services");
   });
@@ -158,13 +162,13 @@ describe("Navigation", () => {
     expect(closePath).toBeInTheDocument();
   });
 
-  it("should close mobile menu when mobile Services link is clicked", () => {
+  it("should close mobile menu when mobile How I help link is clicked", () => {
     const { container } = render(<Navigation />);
 
     const menuButton = screen.getByLabelText("Toggle menu");
     fireEvent.click(menuButton);
 
-    const servicesLinks = screen.getAllByText("Services");
+    const servicesLinks = screen.getAllByText("How I help");
     const mobileServicesLink = servicesLinks[1];
     fireEvent.click(mobileServicesLink!);
 
@@ -200,6 +204,73 @@ describe("Navigation", () => {
     expect(mobileMenu).not.toBeInTheDocument();
   });
 
+  it("should tell screen readers whether the menu is open", () => {
+    render(<Navigation />);
+    const menuButton = screen.getByLabelText("Toggle menu");
+
+    const states = [0, 1, 2].map(() => {
+      const isExpanded = menuButton.getAttribute("aria-expanded");
+      fireEvent.click(menuButton);
+      return isExpanded;
+    });
+
+    expect(states).toEqual(["false", "true", "false"]);
+  });
+
+  it("should point the toggle button to the menu that it opens", () => {
+    render(<Navigation />);
+    const menuButton = screen.getByLabelText("Toggle menu");
+
+    fireEvent.click(menuButton);
+
+    expect(
+      document.getElementById(
+        menuButton.getAttribute("aria-controls") as string
+      )
+    ).toContainElement(screen.getAllByText("About").at(-1) as HTMLElement);
+  });
+
+  it("should close the menu and return to its button when Escape is pressed", () => {
+    render(<Navigation />);
+    const menuButton = screen.getByLabelText("Toggle menu");
+    fireEvent.click(menuButton);
+    const mobileAboutLink = screen.getAllByText("About").at(-1) as HTMLElement;
+    mobileAboutLink.focus();
+
+    fireEvent.keyDown(mobileAboutLink, { key: "Escape" });
+
+    expect(mobileAboutLink).not.toBeInTheDocument();
+    expect(menuButton).toHaveFocus();
+  });
+
+  it("should not scroll the page when Escape returns to the button of the menu", () => {
+    render(<Navigation />);
+    const menuButton = screen.getByLabelText("Toggle menu");
+    fireEvent.click(menuButton);
+    const focus = vi.spyOn(menuButton, "focus");
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+  });
+
+  it("should keep the menu open when another key is pressed", () => {
+    render(<Navigation />);
+    fireEvent.click(screen.getByLabelText("Toggle menu"));
+
+    fireEvent.keyDown(document.body, { key: "ArrowDown" });
+
+    expect(screen.getAllByText("About")).toHaveLength(2);
+  });
+
+  it("should leave the focus alone when Escape is pressed while the menu is closed", () => {
+    render(<Navigation />);
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    expect(screen.getByLabelText("Toggle menu")).not.toHaveFocus();
+  });
+
   it("should apply sticky nav classes", () => {
     const { container } = render(<Navigation />);
 
@@ -224,7 +295,7 @@ describe("Navigation", () => {
     const brandText = screen.getByText("qual.is");
     expect(brandText).toHaveClass("text-xl");
     expect(brandText).toHaveClass("font-bold");
-    expect(brandText).toHaveClass("text-black");
+    expect(brandText).toHaveClass("text-accent-3");
     expect(brandText).toHaveClass("dark:text-white");
     expect(brandText).toHaveClass("relative");
   });
@@ -284,10 +355,10 @@ describe("Navigation", () => {
     const { container } = render(<Navigation />);
 
     const homeIcon = container.querySelector("svg");
-    expect(homeIcon).toHaveClass("h-6");
-    expect(homeIcon).toHaveClass("w-6");
-    expect(homeIcon).toHaveClass("text-primary");
-    expect(homeIcon).toHaveClass("dark:text-primary-dark");
+    expect(homeIcon).toHaveClass("h-[1.05rem]");
+    expect(homeIcon).toHaveClass("w-[1.05rem]");
+    expect(homeIcon?.closest("a")).toHaveClass("text-primary");
+    expect(homeIcon?.closest("a")).toHaveClass("dark:text-primary-dark");
   });
 
   it("should render mobile social links in menu", () => {
@@ -298,6 +369,17 @@ describe("Navigation", () => {
 
     const socialLinks = screen.getAllByTestId("social-links");
     expect(socialLinks.length).toBe(2);
+  });
+
+  it("should record social link clicks as coming from the navigation", () => {
+    render(<Navigation />);
+
+    fireEvent.click(screen.getByLabelText("Toggle menu"));
+
+    const locations = screen
+      .getAllByTestId("social-links")
+      .map((socialLinks) => socialLinks.dataset.location);
+    expect(locations).toEqual(["Navigation", "Navigation"]);
   });
 
   it("should render desktop social links with hidden class", () => {
@@ -312,10 +394,17 @@ describe("Navigation", () => {
     render(<Navigation />);
 
     expect(screen.getByText("qual.is")).toBeInTheDocument();
-    expect(screen.getByText("Services")).toBeInTheDocument();
+    expect(screen.getByText("How I help")).toBeInTheDocument();
     expect(screen.getByText("About")).toBeInTheDocument();
     expect(screen.getByText("Blog")).toBeInTheDocument();
     expect(screen.getByTestId("theme-switcher")).toBeInTheDocument();
     expect(screen.getByLabelText("Toggle menu")).toBeInTheDocument();
+  });
+
+  it("should take part in slides so that it stays in front of them", () => {
+    render(<Navigation />);
+    expect(screen.getByRole("navigation")).toHaveClass(
+      "[view-transition-name:site-header]"
+    );
   });
 });

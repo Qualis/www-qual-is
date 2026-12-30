@@ -1,7 +1,13 @@
 ---
 title: "The Industrial Revolution of Software: How Generative AI Continues a Long Arc of Automation"
 excerpt: "Generative AI is transforming the role of software engineers, much like the industrial revolution transformed automotive mechanics and craftsmen, moving the work from manual creation to automation and oversight. This post explores parallels in automation, workforce impact, and the evolving role of the engineer."
+searchTitle: "The Industrial Revolution of Software"
+searchDescription: "Generative AI is changing software engineering the way factories changed craft work. The parallels, the effect on jobs, and how to adapt."
 topic: "think"
+related:
+  - ai-accelerated-engineering
+  - after-the-artifact
+  - smaller-flatter-hollower
 date: "2025-05-06"
 author:
   name: SVO
@@ -54,7 +60,7 @@ The question remains though, will this democratization **reduce demand for skill
 
 ## Impact Predictions
 
-I have generated the following back-of-napkin projections using data from [Evans Data](https://evansdata.com/reports/viewRelease.php?reportID=9) and [Octoverse](https://octoverse.github.com/) for two potential scenarios.
+I have generated the following back-of-napkin projections using data from Evans Data ([2013](https://sdtimes.com/worldwide-developer-population-to-top-26-million-by-2019-new-evans-data-study-shows/), [2018](https://www.prnewswire.com/news-releases/worldwide-developer-population-growth-rate-to-peak-in-2020-then-plateau-300757349.html), [2023](https://www.pr.com/press-release/893926)) and [Octoverse](https://octoverse.github.com/) for two potential scenarios.
 
 - **Scenario A** – Augmentation: AI increases demand for software across industries, with engineers focusing on integration, supervision, research, and complex system design.
 - **Scenario B** – Automation: broader automation reduces demand for existing generalist roles, while growing specialized AI-related positions.

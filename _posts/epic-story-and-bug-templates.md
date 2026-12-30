@@ -1,7 +1,13 @@
 ---
 title: "Epic, Story, and Bug Templates for Task Management Software"
 excerpt: "Create a streamlined and efficient task management workflow with this Epic, Story, and Bug Template. Whether you're leading a development team, managing a project, or improving an existing workflow, this structured approach helps teams maintain clarity, reduce friction, and improve collaboration across all work items."
+searchTitle: "Epic, Story, and Bug Templates with Examples"
+searchDescription: "Lightweight epic, story and bug templates with examples, clear statuses and work-in-progress limits, for any task management tool."
 topic: "manage"
+related:
+  - measuring-individual-contributor-performance
+  - engineering-manager-first-90-day-okr
+  - running-a-successful-pir
 date: "2025-01-17"
 author:
   name: SVO
@@ -28,7 +34,7 @@ Represents the different stages of the workflow, and are represented on a **Kanb
 - **In Development:**
   - Limit to **1 Epic, and 1 Story or Bug per person**.
   - Track time spent in development to monitor progress and detect potential blockers, gold-plating, or inefficiencies in the system of work.
-  - **For Stories**, time in development contributes to tracking **Lead Time for Changes**.
+  - **For Stories**, time in development contributes to tracking [**Lead Time for Changes**](/posts/measuring-individual-contributor-performance).
   - **For Bugs**, time in development contributes to tracking **Mean Time to Restore**.
 - **Blocked:**
   - Task is blocked due to a dependency (e.g., cross-functional, vendor).
@@ -65,7 +71,7 @@ Assigned at the last responsible moment to prevent the concentration of certain 
 A Discrete Visual Analog Scale representing business value:
 
 - **Tactical:** Often short-term efforts representing a **side quest** that can be deprioritized unless the effort is low. Tactical items may provide incremental value but should be assessed carefully to avoid distracting from strategic goals.
-- **Strategic:** Often medium-term efforts focused on **committed OKR**. These are objectives that must be achieved within the defined period, aligning with key business priorities.
+- **Strategic:** Often medium-term efforts focused on [**committed OKR**](/posts/engineering-manager-first-90-day-okr). These are objectives that must be achieved within the defined period, aligning with key business priorities.
 - **Transformational:** Often long-term efforts focused on **aspirational OKR**. Transformational efforts should be evaluated carefully to avoid a **YAGNI (You Ain't Gonna Need It)** moments, where premature optimization leads to wasted effort. If a transformational task is not clearly tied to long-term value, it may not be worth prioritizing.
 
 ### Delivery Effort

@@ -1,14 +1,32 @@
+import cn from "classnames";
 import Link from "next/link";
 
-export default function SocialLinks() {
+interface SocialLinksProps {
+  readonly location: string;
+  readonly hasLargeTargets?: boolean;
+}
+
+export default function SocialLinks({
+  location,
+  hasLargeTargets = false,
+}: SocialLinksProps) {
+  const linkClassName = cn("transition-colors", hasLargeTargets && "p-3");
+
   return (
-    <div className="flex items-center space-x-4">
+    <div
+      className={cn(
+        "flex items-center",
+        hasLargeTargets ? "-mr-3" : "space-x-4"
+      )}
+    >
       <Link
         href="https://www.linkedin.com/in/5v0/"
         target="_blank"
         rel="noopener noreferrer"
-        className="text-primary dark:text-primary-dark transition-colors"
+        className={linkClassName}
         aria-label="LinkedIn Profile"
+        data-umami-event="LinkedIn"
+        data-umami-event-location={location}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -24,7 +42,7 @@ export default function SocialLinks() {
         href="https://github.com/svo"
         target="_blank"
         rel="noopener noreferrer"
-        className="text-primary dark:text-primary-dark transition-colors"
+        className={linkClassName}
         aria-label="GitHub Profile"
       >
         <svg

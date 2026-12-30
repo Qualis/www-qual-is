@@ -1,12 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { CoverPartKind } from "@/interfaces/post";
 import { PostHeader } from "./post-header";
-
-vi.mock("./post-title", () => ({
-  PostTitle: ({ children }: { children: React.ReactNode }) => (
-    <h1>{children}</h1>
-  ),
-}));
 
 vi.mock("./date-formatter", () => ({
   default: ({ dateString }: { dateString: string }) => (
@@ -14,78 +9,114 @@ vi.mock("./date-formatter", () => ({
   ),
 }));
 
-vi.mock("./optimized-image", () => ({
-  OptimizedImage: ({ alt }: { alt: string }) => <img alt={alt} />,
-}));
-
 describe("PostHeader", () => {
-  it("should render the title", () => {
-    render(<PostHeader title="Test Title" coverImage="/test.jpg" />);
-    expect(screen.getByText("Test Title")).toBeInTheDocument();
+  const defaultProps: React.ComponentProps<typeof PostHeader> = {
+    title: "Test Title",
+    topic: "think",
+    cover: [
+      ["shape", "M1 1Z"],
+      ["line", "M20 30L80 60"],
+    ],
+  };
+
+  function renderPart(kind: CoverPartKind) {
+    const { container } = render(
+      <PostHeader {...defaultProps} cover={[[kind, "M1 2L3 4"]]} />
+    );
+    return container.querySelector("path");
+  }
+
+  it("should show the title as the main heading", () => {
+    render(<PostHeader {...defaultProps} />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Test Title" })
+    ).toBeInTheDocument();
   });
 
   it("should render the date when provided", () => {
-    render(
-      <PostHeader title="Test Title" coverImage="/test.jpg" date="2024-01-01" />
-    );
+    render(<PostHeader {...defaultProps} date="2024-01-01" />);
+
     expect(screen.getByText("Published on")).toBeInTheDocument();
     expect(screen.getByText("2024-01-01")).toBeInTheDocument();
   });
 
   it("should not render date section when date is not provided", () => {
-    render(<PostHeader title="Test Title" coverImage="/test.jpg" />);
+    render(<PostHeader {...defaultProps} />);
+
     expect(screen.queryByText("Published on")).not.toBeInTheDocument();
   });
 
-  it("should render banner image when topic is provided", () => {
-    render(
-      <PostHeader
-        title="Test Title"
-        coverImage="/test.jpg"
-        topic="technology"
-      />
+  it("should write the author and date small and in the darkest blue", () => {
+    render(<PostHeader {...defaultProps} date="2024-01-01" />);
+
+    expect(screen.getByText("Published on").parentElement).toHaveClass(
+      "text-sm",
+      "text-accent-3"
     );
-    const bannerImage = screen.getByAltText("technology banner");
-    expect(bannerImage).toBeInTheDocument();
   });
 
-  it("should not render banner image when topic is not provided", () => {
-    render(<PostHeader title="Test Title" coverImage="/test.jpg" />);
-    const bannerImages = screen.queryByRole("img");
-    expect(bannerImages).not.toBeInTheDocument();
+  it("should link the site author's full name to the about page", () => {
+    render(<PostHeader {...defaultProps} authorName="SVO" />);
+
+    expect(
+      screen.getByRole("link", { name: "Sean Van Osselaer (SVO)" })
+    ).toHaveAttribute("href", "/about");
   });
 
-  it("should use correct banner path for topic", () => {
-    render(
-      <PostHeader title="Test Title" coverImage="/test.jpg" topic="science" />
-    );
-    expect(screen.getByAltText("science banner")).toBeInTheDocument();
+  it("should name a guest author without a link", () => {
+    render(<PostHeader {...defaultProps} authorName="Guest Writer" />);
+
+    expect(screen.getByText("By Guest Writer")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
-  it("should wrap everything in a full-width div", () => {
-    const { container } = render(
-      <PostHeader title="Test Title" coverImage="/test.jpg" />
-    );
-    const wrapper = container.firstChild;
-    expect(wrapper).toHaveClass("w-full");
+  it("should not render a byline when the author is not provided", () => {
+    render(<PostHeader {...defaultProps} />);
+
+    expect(screen.queryByText(/^By/)).not.toBeInTheDocument();
   });
 
-  it("should render title in post-title-wrapper", () => {
-    const { container } = render(
-      <PostHeader title="Test Title" coverImage="/test.jpg" />
+  it("should label the post with its topic in the colour of the topic", () => {
+    render(<PostHeader {...defaultProps} />);
+
+    expect(screen.getByText("think")).toHaveClass(
+      "bg-[var(--topic)]",
+      "text-[var(--on-topic)]"
     );
-    const titleWrapper = container.querySelector(".post-title-wrapper");
-    expect(titleWrapper).toBeInTheDocument();
-    expect(titleWrapper).toHaveClass("w-full");
   });
 
-  it("should render date with correct styling when present", () => {
-    const { container } = render(
-      <PostHeader title="Test Title" coverImage="/test.jpg" date="2024-01-01" />
+  it("should show the drawing of the post", () => {
+    const { container } = render(<PostHeader {...defaultProps} />);
+
+    expect(
+      Array.from(container.querySelectorAll("path"), (path) =>
+        path.getAttribute("d")
+      )
+    ).toEqual(["M1 1Z", "M20 30L80 60"]);
+  });
+
+  it("should hide the drawing from screen readers", () => {
+    const { container } = render(<PostHeader {...defaultProps} />);
+
+    expect(container.querySelector("svg")).toHaveAttribute(
+      "aria-hidden",
+      "true"
     );
-    const dateDiv = container.querySelector(
-      ".text-primary.dark\\:text-primary-dark"
+  });
+
+  it("should draw the lines once unless reduced motion is preferred", () => {
+    expect(renderPart("line")).toHaveClass("motion-safe:animate-connect-dots");
+  });
+
+  it("should fill a shape with the colour of the banner", () => {
+    expect(renderPart("shape")).toHaveClass(
+      "fill-quiet",
+      "dark:fill-quiet-dark"
     );
-    expect(dateDiv).toBeInTheDocument();
+  });
+
+  it("should give the accent the colour of the topic", () => {
+    expect(renderPart("accent")).toHaveClass("fill-[var(--topic-mark)]");
   });
 });

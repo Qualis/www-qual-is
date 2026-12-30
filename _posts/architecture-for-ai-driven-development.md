@@ -1,7 +1,13 @@
 ---
 title: "Foundations of Quality: Architecture for AI-Driven Development and Easier Maintenance"
 excerpt: "Prepare your software projects for the generative AI era by embedding quality deeply into your architecture from day one. By using Domain-Driven Design (DDD), Hexagonal Architecture, and rigorous automation standards, this structured Sprint Zero approach enhances maintainability, security, and clarity. These guidelines significantly reduce long-term maintenance overhead and help generative AI tools deliver accurate, reliable code."
+searchTitle: "Architecture for AI-Driven Development"
+searchDescription: "Structure a project so AI tools write better code: a Sprint Zero setup using Domain-Driven Design, Hexagonal Architecture and automated checks."
 topic: "engineer"
+related:
+  - ai-accelerated-engineering
+  - intent-versus-crud-restful-api
+  - the-three-day-wait
 date: "2025-03-30"
 author:
   name: SVO
@@ -14,7 +20,7 @@ In this post, I'll introduce a robust, practical project structure designed spec
 
 ---
 
-### Key Components
+## Key Components
 
 **Domain Layer**
 
@@ -43,7 +49,7 @@ In this post, I'll introduce a robust, practical project structure designed spec
 
 ---
 
-### Quality Assurance Automation
+## Quality Assurance Automation
 
 I'm currently working on a [Python](https://www.python.org/) version of the Sprint Zero project structure, and the examples below reflect the specific tools and standards being implemented. This structure is designed to maximize quality outcomes while ensuring ease of maintainability and alignment with architectural principles.
 
@@ -55,14 +61,14 @@ I'm currently working on a [Python](https://www.python.org/) version of the Spri
 - Performing Consumer Driven Contract Testing with [**schemathesis**](https://pypi.org/project/schemathesis/) ensures robust and accurate integrations by validating **API** behavior against **OpenAPI** specifications, significantly reducing integration issues and enabling the creation of external mocks.
 - Using [**xenon**](https://pypi.org/project/xenon/) to enforce complexity limits ensures high maintainability, reducing cognitive load and simplifying future enhancements.
 - Employing [**semgrep**](https://pypi.org/project/semgrep/) for static analysis detects problematic patterns and potential security flaws early, minimizing security risks.
-- Integrating [**pip-audit**](https://github.com/pypa/pip-audit) scans project dependencies for known vulnerabilities, preventing potential security breaches and improving reliability.
+- Integrating [**pip-audit**](https://github.com/pypa/pip-audit) scans [project dependencies for known vulnerabilities](/posts/the-three-day-wait), preventing potential security breaches and improving reliability.
 
 You can follow along with the implementation progress on the [Python Sprint Zero](https://github.com/svo/python-sprint-zero) project. I'm actively working on the content and will be publishing an initial implementation shortly.
 
 ---
 
-### Future Activities: File System Migrations as Schema Management
+## Future Activities: File System Migrations as Schema Management
 
 A future enhancement I have been considering involves creating a migrations mechanism analogous to database schema management tools like [Liquibase](https://www.liquibase.com/) or [Flyway](https://www.red-gate.com/products/flyway/). By introducing **filesystem** versioning, Sprint Zero projects could serve as dynamic base templates from which users can fork, rename, and modify files confidently. This would enable ongoing alignment with evolving architectural guidelines, allowing updates from the foundational project to seamlessly integrate into customized implementations. Such a mechanism could further streamline generative AI interactions, providing clearer structural expectations and further reducing the risk of AI-generated inaccuracies.
 
-Exploring this concept could lead to an innovative approach to software project management, combining the flexibility of personalized project structures with the systematic approach and clarity needed to scale AI-assisted development effectively.
+Exploring this concept could lead to an innovative approach to software project management, combining the flexibility of personalized project structures with the systematic approach and clarity needed to scale [AI-assisted development](/posts/ai-accelerated-engineering) effectively.

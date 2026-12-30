@@ -1,7 +1,14 @@
 ---
 title: "The Apprenticeship Gap"
 excerpt: "The flattening of engineering organizations is sold as efficiency. But the coordination layer was also the apprenticeship layer, and nobody has a plan for what replaces it."
+searchTitle: "The Apprenticeship Gap in Flat Engineering Teams"
+searchDescription: "Flattening engineering teams also removes the managers who taught junior engineers. What breaks when that layer goes, and how to replace it."
+inBrief: "Cutting middle managers removes coordination work that AI can absorb, but it also removes the people who taught early-career engineers judgment. Neither version of the new manager role replaces that teaching. Someone has to own it on purpose: give senior engineers time to mentor, write down why decisions were made, and spend 1:1 time where it is needed most."
 topic: "manage"
+related:
+  - the-fork-in-the-org-chart
+  - after-the-artifact
+  - 1-on-1-structure
 date: "2026-12-07"
 author:
   name: SVO

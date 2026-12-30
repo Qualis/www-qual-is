@@ -5,11 +5,18 @@ import { getPostBySlug, getAllPosts } from "@/app/lib/api";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const TOPIC_COLORS: Record<string, string> = {
-  engineer: "#3B82F6",
-  lead: "#8B5CF6",
-  manage: "#10B981",
-  think: "#F59E0B",
+interface LabelColors {
+  readonly background: string;
+  readonly text: string;
+}
+
+const DEFAULT_COLORS: LabelColors = { background: "#1D3FC4", text: "#FFFFFF" };
+
+const TOPIC_COLORS: Record<string, LabelColors> = {
+  engineer: DEFAULT_COLORS,
+  lead: { background: "#FFCC1A", text: "#060D26" },
+  manage: { background: "#E0F0FF", text: "#060D26" },
+  think: { background: "#F56A1D", text: "#060D26" },
 };
 
 export default async function OgImage(props: {
@@ -22,7 +29,7 @@ export default async function OgImage(props: {
     return notFound();
   }
 
-  const topicColor = TOPIC_COLORS[post.topic] ?? "#1E40AF";
+  const label = TOPIC_COLORS[post.topic] ?? DEFAULT_COLORS;
 
   return new ImageResponse(
     (
@@ -34,7 +41,7 @@ export default async function OgImage(props: {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "60px",
-          background: "#0F172A",
+          background: "#060D26",
           fontFamily: "sans-serif",
         }}
       >
@@ -45,25 +52,14 @@ export default async function OgImage(props: {
             gap: "24px",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-            }}
-          >
-            <div
-              style={{
-                width: "12px",
-                height: "12px",
-                borderRadius: "50%",
-                background: topicColor,
-              }}
-            />
+          <div style={{ display: "flex" }}>
             <span
               style={{
+                padding: "8px 20px",
+                borderRadius: "999px",
                 fontSize: "20px",
-                color: topicColor,
+                background: label.background,
+                color: label.text,
                 textTransform: "uppercase",
                 letterSpacing: "2px",
               }}
@@ -93,7 +89,7 @@ export default async function OgImage(props: {
           <span
             style={{
               fontSize: "24px",
-              color: "#94A3B8",
+              color: "#E0F0FF",
             }}
           >
             qual.is
@@ -101,7 +97,7 @@ export default async function OgImage(props: {
           <span
             style={{
               fontSize: "20px",
-              color: "#64748B",
+              color: "#2C94EE",
             }}
           >
             {post.author.name}

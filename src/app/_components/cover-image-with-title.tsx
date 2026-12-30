@@ -1,62 +1,103 @@
+"use client";
+
 import cn from "classnames";
 import Link from "next/link";
-import { OptimizedImage } from "./optimized-image";
+import { PostSummary } from "@/interfaces/post";
+import { CoverDrawing, DrawingColors } from "./cover-drawing";
+import { useHoldUntilInView } from "./use-hold-until-in-view";
 
-type Props = {
-  title: string;
-  src: string;
-  slug?: string;
-  priority?: boolean;
+type Props = Pick<PostSummary, "slug" | "title" | "topic" | "cover">;
+
+interface CoverColors extends DrawingColors {
+  readonly cover: string;
+}
+
+const DEFAULT_COLORS: CoverColors = {
+  cover: "bg-primary text-accent-1",
+  paper: "fill-primary",
+  accent: "fill-highlight stroke-none",
+  accentLine: "stroke-highlight",
+  tick: "stroke-accent-3",
 };
 
-const CoverImageWithTitle = ({ title, src, slug, priority = false }: Props) => {
-  const image = (
-    <div
-      className={cn(
-        "relative group overflow-hidden rounded-lg shadow-md transition-all duration-300",
-        { "cursor-pointer transform hover:scale-[1.02] hover:shadow-xl": slug }
-      )}
-    >
-      <OptimizedImage
-        src={src}
-        alt={`Cover Image for ${title}`}
-        className="w-full transition-transform duration-500 group-hover:scale-105"
-        width={1300}
-        height={630}
-        priority={priority}
-      />
-      <div
-        className={cn(
-          "absolute inset-0 flex items-center justify-center transition-all duration-300",
-          { "group-hover:shadow-inner": slug }
-        )}
-      >
-        <div className="absolute inset-0 flex items-center justify-center w-full">
-          <h3 className="text-lg md:text-xl lg:text-2xl text-accent-1 font-bold text-center px-4 max-w-[90%] drop-shadow-lg">
-            {title}
-          </h3>
-          {slug && (
-            <div className="absolute bottom-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-              <span className="bg-white text-black text-sm py-1 px-3 rounded-full inline-flex items-center">
-                👀
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+const WHITE_ACCENT = {
+  accent: "fill-accent-1 stroke-none",
+  accentLine: "stroke-accent-1",
+  tick: "stroke-accent-3",
+};
+
+const TOPIC_COLORS = new Map<string, CoverColors>([
+  [
+    "engineer",
+    {
+      ...DEFAULT_COLORS,
+      cover: "bg-topic-engineer text-accent-1",
+      paper: "fill-topic-engineer",
+    },
+  ],
+  [
+    "lead",
+    {
+      cover: "bg-topic-lead text-accent-3",
+      paper: "fill-topic-lead",
+      accent: "fill-primary stroke-none",
+      accentLine: "stroke-primary",
+      tick: "stroke-accent-1",
+    },
+  ],
+  [
+    "manage",
+    {
+      cover: "bg-topic-manage text-accent-3",
+      paper: "fill-topic-manage",
+      accent: "fill-emphasis stroke-none",
+      accentLine: "stroke-emphasis",
+      tick: "stroke-accent-1",
+    },
+  ],
+  [
+    "think",
+    {
+      ...WHITE_ACCENT,
+      cover: "bg-topic-think text-accent-3",
+      paper: "fill-topic-think",
+    },
+  ],
+]);
+
+const CoverImageWithTitle = ({ slug, title, topic, cover }: Props) => {
+  const { isHeld, releaseOnceInView } = useHoldUntilInView();
+  const colors = TOPIC_COLORS.get(topic) ?? DEFAULT_COLORS;
+  const redrawing = cn(
+    "motion-safe:group-hover:animate-connect-dots motion-safe:group-focus-visible:animate-connect-dots",
+    isHeld
+      ? "motion-safe:hoverless:invisible"
+      : "motion-safe:hoverless:animate-connect-dots"
   );
 
   return (
-    <div className="sm:mx-0 md:max-w-5xl lg:max-w-4xl xl:max-w-3xl md:mx-auto">
-      {slug ? (
-        <Link href={`/posts/${slug}`} aria-label={title} className="block">
-          {image}
-        </Link>
-      ) : (
-        image
+    <Link
+      href={`/posts/${slug}`}
+      aria-label={title}
+      className={cn(
+        "group relative flex aspect-[1300/630] w-full flex-col rounded-lg shadow-md transition-[transform,box-shadow] duration-300 [print-color-adjust:exact] hover:scale-[1.02] hover:shadow-xl",
+        colors.cover
       )}
-    </div>
+    >
+      <CoverDrawing
+        ref={releaseOnceInView}
+        cover={cover}
+        colors={colors}
+        className="min-h-32 w-full flex-1 pb-3 pt-3.5"
+        lineClassName={redrawing}
+      />
+      <h3 className="break-words px-5 pb-5 text-lg font-bold leading-snug md:text-xl lg:text-2xl">
+        {title}
+      </h3>
+      <span className="absolute right-3 top-3 rounded-full bg-white px-3 py-1 text-sm opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+        👀
+      </span>
+    </Link>
   );
 };
 

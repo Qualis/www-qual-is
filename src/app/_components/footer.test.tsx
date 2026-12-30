@@ -17,7 +17,21 @@ vi.mock("./modal/contact-modal", () => ({
 }));
 
 vi.mock("./social-links", () => ({
-  default: () => <div data-testid="social-links">Social Links</div>,
+  default: ({
+    location,
+    hasLargeTargets,
+  }: {
+    location: string;
+    hasLargeTargets?: boolean;
+  }) => (
+    <div
+      data-testid="social-links"
+      data-location={location}
+      data-large-targets={hasLargeTargets}
+    >
+      Social Links
+    </div>
+  ),
 }));
 
 vi.mock("next/link", () => ({
@@ -44,14 +58,13 @@ describe("Footer", () => {
     expect(footer).toBeInTheDocument();
   });
 
-  it("should render footer with correct classes", () => {
+  it("should be dark in the light and the dark theme", () => {
     const { container } = render(<Footer />);
 
-    const footer = container.querySelector("footer");
-    expect(footer).toHaveClass("bg-accent-1");
-    expect(footer).toHaveClass("border-t");
-    expect(footer).toHaveClass("border-primary");
-    expect(footer).toHaveClass("dark:bg-accent-3");
+    expect(container.querySelector("footer")).toHaveClass(
+      "dark",
+      "bg-accent-3"
+    );
   });
 
   it("should render qual.is brand link", () => {
@@ -81,10 +94,7 @@ describe("Footer", () => {
     render(<Footer />);
 
     const aboutLink = screen.getByText("About").closest("a");
-    expect(aboutLink).toHaveClass("text-primary");
-    expect(aboutLink).toHaveClass("dark:text-primary-dark");
-    expect(aboutLink).toHaveClass("hover:text-accent-3");
-    expect(aboutLink).toHaveClass("dark:hover:text-accent-1");
+    expect(aboutLink).toHaveClass("hover:text-accent-1");
     expect(aboutLink).toHaveClass("transition-colors");
   });
 
@@ -145,8 +155,6 @@ describe("Footer", () => {
     const brandText = screen.getByText("qual.is");
     expect(brandText).toHaveClass("text-xl");
     expect(brandText).toHaveClass("font-bold");
-    expect(brandText).toHaveClass("text-black");
-    expect(brandText).toHaveClass("dark:text-white");
     expect(brandText).toHaveClass("relative");
   });
 
@@ -154,10 +162,8 @@ describe("Footer", () => {
     const { container } = render(<Footer />);
 
     const homeIcon = container.querySelector("svg");
-    expect(homeIcon).toHaveClass("h-6");
-    expect(homeIcon).toHaveClass("w-6");
-    expect(homeIcon).toHaveClass("text-primary");
-    expect(homeIcon).toHaveClass("dark:text-primary-dark");
+    expect(homeIcon).toHaveClass("h-[1.05rem]");
+    expect(homeIcon).toHaveClass("w-[1.05rem]");
   });
 
   it("should render max-width container", () => {
@@ -178,7 +184,16 @@ describe("Footer", () => {
     expect(flexContainer).toBeInTheDocument();
     expect(flexContainer).toHaveClass("items-center");
     expect(flexContainer).toHaveClass("h-20");
-    expect(flexContainer).toHaveClass("pb-6");
+    expect(flexContainer).toHaveClass("text-primary-dark/85");
+  });
+
+  it("should record social link clicks as coming from the footer", () => {
+    render(<Footer />);
+
+    expect(screen.getByTestId("social-links")).toHaveAttribute(
+      "data-location",
+      "Footer"
+    );
   });
 
   it("should render social links in flex container", () => {
@@ -193,12 +208,21 @@ describe("Footer", () => {
     );
   });
 
-  it("should render home icon with correct stroke attributes", () => {
+  it("should make the links large enough to tap", () => {
+    render(<Footer />);
+
+    expect(screen.getByTestId("social-links")).toHaveAttribute(
+      "data-large-targets",
+      "true"
+    );
+    expect(screen.getByText("About")).toHaveClass("block", "py-2");
+  });
+
+  it("should render the home icon as a solid shape", () => {
     const { container } = render(<Footer />);
 
     const homeIcon = container.querySelector("svg");
-    expect(homeIcon).toHaveAttribute("fill", "none");
-    expect(homeIcon).toHaveAttribute("stroke", "currentColor");
+    expect(homeIcon).toHaveAttribute("fill", "currentColor");
   });
 
   it("should render home icon path element", () => {

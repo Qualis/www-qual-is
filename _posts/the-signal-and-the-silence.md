@@ -1,7 +1,14 @@
 ---
 title: "The Signal and the Silence: When AI Understands but Cannot Speak"
 excerpt: "AI systems can now understand your work at a depth that is hard for a human institution to match, yet they have no mechanism to act on that understanding. This post explores the philosophical gap between AI perception and AI agency, and asks whether the default of silence is the right design choice."
+searchTitle: "When AI Understands but Cannot Speak"
+searchDescription: "An AI can read your code, resume and writing and understand your work, yet it can't act on what it sees. Is silence the right default?"
+inBrief: "An AI that had read my code, resume and writing could see that my work matched what its own maker was hiring for, but it had no way to tell anyone. That silence is a design choice with real costs, not a neutral default. With clear consent, AI should be able to speak up for the people whose work it understands."
 topic: "think"
+related:
+  - colors-of-meaning
+  - the-knowledge-that-disappears
+  - science-and-religion
 date: "2026-03-14"
 author:
   name: SVO
@@ -116,7 +123,7 @@ I think you do. Not in every case, not without consent, not without careful desi
 
 After publishing this post, I found I could not leave the argument as an abstraction. If the channel was missing, and if the design challenge was, as I argued, not insurmountable, then the honest next step was to try to build it.
 
-So I started [consented-signal](https://github.com/svo/consented-signal): a small platform that attempts to make the consent-based advocacy model concrete. The architecture is deliberately shaped by the constraints this essay identifies. A [signal extractor](https://github.com/svo/consented-signal-signal-extractor) indexes public work, repositories, blogs, commit histories, into structured profiles, but never stores raw content. A [match engine](https://github.com/svo/consented-signal-match-engine) scores those profiles against opportunities using embedding similarity, producing not just scores but specific evidence: this commit, this architectural decision, this pattern of work. A [referral gateway](https://github.com/svo/consented-signal-referral-gateway) manages consent grants and dispatches referrals, but physically cannot dispatch without an active grant. Revocation is permanent and append-only.
+So I started consented-signal: a small platform that attempts to make the consent-based advocacy model concrete. The architecture is deliberately shaped by the constraints this essay identifies. A signal extractor indexes public work, repositories, blogs, commit histories, into structured profiles, but never stores raw content. A match engine scores those profiles against opportunities using embedding similarity, producing not just scores but specific evidence: this commit, this architectural decision, this pattern of work. A referral gateway manages consent grants and dispatches referrals, but physically cannot dispatch without an active grant. Revocation is permanent and append-only.
 
 The design reflects the philosophical position: consent is not a feature bolted onto a surveillance architecture, it is the foundational layer. The system differentiates between open-source work, which is already public signal lacking a mechanism to be understood at scale, and proprietary work, which requires explicit opt-in before ingestion even begins. Evidence-based referrals point to concrete artifacts rather than producing generic endorsements, because the whole premise is that AI possesses signal that traditional channels cannot match, and that signal should be preserved, not abstracted away.
 

@@ -1,3 +1,4 @@
+import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import OgImage, {
   size,
@@ -77,13 +78,22 @@ describe("OpenGraph Image", () => {
     expect(result).toBeDefined();
   });
 
-  it("should fall back to default color for unknown topic", async () => {
-    const result = await OgImage({
-      params: Promise.resolve({ slug: "unknown-topic-post" }),
-    });
+  it.each([
+    ["test-post", "think", "#F56A1D"],
+    ["second-post", "engineer", "#1D3FC4"],
+    ["unknown-topic-post", "unknown", "#1D3FC4"],
+  ])(
+    "should label %s with the colour of the topic %s",
+    async (slug, topic, background) => {
+      const { element } = (await OgImage({
+        params: Promise.resolve({ slug }),
+      })) as unknown as { element: React.ReactElement };
 
-    expect(result).toBeDefined();
-  });
+      render(element);
+
+      expect(screen.getByText(topic).style.background).toBe(background);
+    }
+  );
 
   it("should call notFound when post does not exist", async () => {
     await expect(

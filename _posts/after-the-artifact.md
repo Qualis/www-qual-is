@@ -1,7 +1,14 @@
 ---
 title: "After the Artifact"
 excerpt: "When AI commoditizes the outputs that once underpinned technical credibility, the basis of influence without authority shifts in ways that most organizations haven't fully reckoned with."
+searchTitle: "After the Artifact: Influence in the Age of AI"
+searchDescription: "AI has made technical output cheap. When anyone can produce the design or the code, what does a principal engineer's influence rest on?"
+inBrief: "AI is making designs and code cheap to produce, so producing them earns a technical leader less credibility than it used to. What still earns it is judgment: noticing what others miss, knowing when to trust the tool, and reaching the people who need convincing. Little of that work shows up in metrics, so organizations risk undervaluing it."
 topic: "lead"
+related:
+  - the-knowledge-that-disappears
+  - the-apprenticeship-gap
+  - leadership-and-management
 date: "2026-04-07"
 author:
   name: SVO
@@ -18,7 +25,7 @@ They haven't said anything yet. They don't have a competing document. They don't
 
 This is what technical influence looks like now: not a pull request, not a brilliant technical design, but a question and a memory.
 
----
+## The Artifact Is Becoming Cheap
 
 For most of the history of software engineering, technical credibility and technical output were tightly coupled. The engineer who could produce better code, faster, in harder domains, earned the standing to say "no, not like that." Influence without formal authority ran on demonstrated mastery. The principal engineer's leverage was earned through the artifacts of expertise: the difficult problem solved, the codebase deeply understood, the architecture that held together under pressure.
 
@@ -28,19 +35,19 @@ The [2025 DORA State of AI-Assisted Software Development report](https://cloud.g
 
 Which raises an uncomfortable question: when the outputs that once underwrote technical credibility become widely accessible, what does influence without authority actually run on?
 
----
+## When the Tool Disappears
 
 There's a useful way to think about tools and attention: when tools work well, they disappear. You don't think about the hammer while you're hanging a picture; you think about where the nail should go. The hammer becomes absorbed into your intention, invisible in use. It only becomes an object of attention when it breaks or resists: the handle splits, the nail bends, the code generator produces something confidently wrong.
 
 This is what AI code generation is becoming in most engineering organizations: [ready-to-hand](https://en.wikipedia.org/wiki/Heideggerian_terminology#Ready-to-hand). The act of writing code is ceasing to be a site of focused attention and becoming infrastructure, like the text editor or the compiler. You don't notice it until it fails.
 
-There's something quietly significant in this. When a tool is ready-to-hand, you stop developing expertise _in the tool itself_. The generation that grew up using automatic spell-checkers writes more but proofreads less carefully. The engineer who reaches for AI code generation as a default reflex may never build the low-level intuition that comes from wrestling with the problem directly: the feel for why a particular abstraction is leaky, the memory of the time you made the same mistake in a slightly different context and it cost weeks of debugging.
+There's something quietly significant in this. When a tool is ready-to-hand, you stop developing expertise _in the tool itself_. The generation that grew up using automatic spell-checkers writes more but proofreads less carefully. The engineer who reaches for AI code generation as a default reflex [may never build the low-level intuition](/posts/the-apprenticeship-gap) that comes from wrestling with the problem directly: the feel for why a particular abstraction is leaky, the memory of the time you made the same mistake in a slightly different context and it cost weeks of debugging.
 
 The principal engineer in the back of the meeting has that intuition. They built it in the era when tools were [present-at-hand](https://en.wikipedia.org/wiki/Heideggerian_terminology#Present-at-hand); when they had to pay attention to the code because no tool would generate it for them. The question is whether organizations are creating conditions where the next generation of technical leaders can build equivalent judgment, even when the artifact-generating work is increasingly automated.
 
 The breakdown moments (when the AI produces plausible nonsense, when the generated architecture is locally coherent but globally wrong) are the moments that reveal who actually understands the system. But you have to be watching for them, and someone has to have the standing to say "this is one of those moments."
 
----
+## Influence Is a Relational Act
 
 There's a second dimension to influence that AI doesn't touch, and it has nothing to do with technical depth.
 
@@ -54,7 +61,7 @@ Brainstorming tools and AI thinking partners can help you pressure-test your arg
 
 That encounter, meeting someone where they actually are, is not scalable, not automatable, not legible to a dashboard. It is also, increasingly, the thing that determines whether the right decision gets made.
 
----
+## The Work No Dashboard Shows
 
 There's a structural risk emerging in organizations that don't think carefully about this.
 
@@ -62,9 +69,9 @@ AI is making engineering output more legible than it has ever been. Velocity met
 
 The principal engineer who redirects a disastrous architectural decision in a whiteboard session contributes nothing to the sprint metrics. The technical leader who recognizes that a team is about to make a choice that will calcify a bad assumption shows up nowhere in the throughput charts. The person who simply _remembers the right things_ and makes them available at the right moment; their work is invisible until the counterfactual plays out.
 
-The risk is that as AI makes the producing side of engineering faster and more visible, organizations inadvertently devalue the reading side: the accumulated understanding of why things are the way they are, who made which decisions under what pressures, and which coupling looks innocuous on the diagram but may bite you in six months.
+The risk is that as AI makes the producing side of engineering faster and more visible, organizations inadvertently devalue the reading side: [the accumulated understanding of why things are the way they are](/posts/the-knowledge-that-disappears), who made which decisions under what pressures, and which coupling looks innocuous on the diagram but may bite you in six months.
 
----
+## What Technical Credibility Looks Like Now
 
 So what does technical credibility actually look like when AI can generate code?
 
@@ -76,7 +83,7 @@ The principal engineer in the sprint planning meeting isn't valuable because the
 
 This creates a tension that the next generation of technical leaders may have to navigate consciously: how do you build judgment when the judgment-building friction has been engineered away? The answer isn't to reject the tools; the productivity gains are real, and the competitive pressure is not going away. The answer might be to treat deliberate friction as a professional development choice: the choice to sometimes write it yourself, not because the AI couldn't, but because you need to know what it feels like when it goes wrong.
 
----
+## Who Should Be Hired as a Technical Leader?
 
 It's worth sitting with a question that I don't think has a clean answer yet: does this shift change who should be hired as a technical leader?
 

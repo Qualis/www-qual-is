@@ -100,7 +100,7 @@ describe("RSS Feed Route", () => {
     const body = await response.text();
 
     expect(body).toContain(
-      'href="https://www.qual.is/feed.xml" rel="self" type="application/rss+xml"'
+      '<atom:link href="https://www.qual.is/feed.xml" rel="self"'
     );
   });
 });

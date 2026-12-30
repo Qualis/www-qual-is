@@ -1,7 +1,11 @@
 ---
 title: "Make Your macOS Setup Testable and Repeatable"
 excerpt: "Automate your macOS setup with Ansible to ensure a consistent, repeatable, and testable system configuration. This approach saves time, reduces errors, and keeps your setup version-controlled."
+searchDescription: "Automate your Mac setup with Ansible, so every new machine ends up the same. Fork the repository, adapt the roles and test the result."
 topic: "engineer"
+related:
+  - my-debian-setup
+  - command-line-tools
 date: "2022-03-12"
 author:
   name: SVO
@@ -47,12 +51,12 @@ If you want to see what each role does, browse the **roles** directory and open 
 
 Here's what these roles do:
 
-- **cli-tools** - Installs essential command-line utilities (e.g., **htop**, **curl**).
+- **cli-tools** - Installs essential [command-line utilities](/posts/command-line-tools) (e.g., **htop**, **curl**).
 - **development** - Sets up development tools like **git**, **docker**, and programming languages.
 
 **NOTE:** This is not necessarily best practice, as roles should ideally be singularly purposed. However, I have structured it this way to reduce the number of roles and make it easier to maintain the setup.
 
-## Customizing Your Setup
+## Customizing and Testing Your Setup
 
 1. **Fork the Repository** - Clone your own version and modify it as needed.
 2. **Modify playbook.yml** - Add or remove roles to fit your setup.
@@ -63,9 +67,7 @@ Here's what these roles do:
    ./prepare.sh && ./build.sh
    ```
 
-## Testing Your Setup
-
-- Utilize [GitHub Workflow](https://github.com/svo/my-macos-setup/blob/main/.github/workflows/main.yml) to validate your setup.
+5. **Test Your Setup** - Utilize [GitHub Workflow](https://github.com/svo/my-macos-setup/blob/main/.github/workflows/main.yml) to validate your setup.
 
 ## Conclusion
 

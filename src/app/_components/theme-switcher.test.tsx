@@ -7,8 +7,33 @@ import {
   afterEach,
   type Mock,
 } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { ThemeSwitcher, NoFOUCScript } from "./theme-switcher";
+
+function blockStorage() {
+  Object.defineProperty(window, "localStorage", {
+    get: () => {
+      throw new DOMException("The operation is insecure.", "SecurityError");
+    },
+    configurable: true,
+  });
+}
+
+async function renderWithBlockedStorage() {
+  blockStorage();
+  vi.resetModules();
+  const { ThemeSwitcher: FirstVisitSwitcher } = await import(
+    "./theme-switcher"
+  );
+  return render(<FirstVisitSwitcher />);
+}
 
 interface MockClassList {
   add: Mock;
@@ -67,7 +92,7 @@ describe("ThemeSwitcher", () => {
 
   it("should render theme switcher button", () => {
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
     expect(button).toBeInTheDocument();
   });
 
@@ -79,7 +104,7 @@ describe("ThemeSwitcher", () => {
 
   it("should cycle from system to dark mode", () => {
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
 
     fireEvent.click(button);
 
@@ -90,7 +115,7 @@ describe("ThemeSwitcher", () => {
     localStorageMock["qualis-theme"] = "dark";
 
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
 
     fireEvent.click(button);
 
@@ -101,7 +126,7 @@ describe("ThemeSwitcher", () => {
     localStorageMock["qualis-theme"] = "light";
 
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
 
     fireEvent.click(button);
 
@@ -110,7 +135,7 @@ describe("ThemeSwitcher", () => {
 
   it("should call updateDOM when mode changes", async () => {
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
 
     fireEvent.click(button);
 
@@ -128,10 +153,41 @@ describe("ThemeSwitcher", () => {
     window.updateDOM = originalUpdateDOM;
   });
 
-  it("should have aria-label for accessibility", () => {
+  it("should name the current theme and the next one on every click", () => {
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
-    expect(button).toHaveAttribute("aria-label", "Toggle theme");
+    const button = screen.getByRole("button");
+
+    const names = [0, 1, 2, 3].map(() => {
+      const name = button.getAttribute("aria-label");
+      fireEvent.click(button);
+      return name;
+    });
+
+    expect(names).toEqual([
+      "Theme: system. Switch to dark",
+      "Theme: dark. Switch to light",
+      "Theme: light. Switch to system",
+      "Theme: system. Switch to dark",
+    ]);
+  });
+
+  it("should not name a theme on the server, where the saved one is not known", () => {
+    expect(renderToString(<ThemeSwitcher />)).toContain(
+      'aria-label="Toggle theme"'
+    );
+  });
+
+  it("should name the saved theme once the page from the server is running", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    container.innerHTML = renderToString(<ThemeSwitcher />);
+    localStorageMock["qualis-theme"] = "dark";
+
+    render(<ThemeSwitcher />, { container, hydrate: true });
+
+    expect(within(container).getByRole("button")).toHaveAccessibleName(
+      "Theme: dark. Switch to light"
+    );
   });
 
   it("should render button element", () => {
@@ -202,7 +258,7 @@ describe("ThemeSwitcher", () => {
 
   it("should handle multiple mode switches", () => {
     render(<ThemeSwitcher />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+    const button = screen.getByRole("button", { name: /^theme: /i });
 
     fireEvent.click(button);
     expect(localStorage.setItem).toHaveBeenCalledWith("qualis-theme", "dark");
@@ -212,6 +268,22 @@ describe("ThemeSwitcher", () => {
 
     fireEvent.click(button);
     expect(localStorage.setItem).toHaveBeenCalledWith("qualis-theme", "system");
+  });
+
+  it("should show the button when the visitor blocks site storage", async () => {
+    await renderWithBlockedStorage();
+
+    expect(
+      screen.getByRole("button", { name: /^theme: /i })
+    ).toBeInTheDocument();
+  });
+
+  it("should apply the chosen mode when the visitor blocks site storage", async () => {
+    await renderWithBlockedStorage();
+
+    fireEvent.click(screen.getByRole("button", { name: /^theme: /i }));
+
+    expect(window.updateDOM).toHaveBeenLastCalledWith("dark");
   });
 
   it("should set up storage event listener on mount", () => {
@@ -305,6 +377,13 @@ describe("NoFOUCScript", () => {
     delete (window as unknown as { updateDOM?: () => void }).updateDOM;
   });
 
+  function turnSystemDark() {
+    mockMatchMedia.matches = true;
+    mockMatchMedia.addEventListener.mock.calls
+      .filter(([event]) => event === "change")
+      .forEach(([event, followSystem]) => followSystem(new Event(event)));
+  }
+
   it("should create and set up window.updateDOM function", () => {
     NoFOUCScript("qualis-theme");
 
@@ -371,12 +450,40 @@ describe("NoFOUCScript", () => {
     );
   });
 
-  it("should set up media query change listener", () => {
+  it("should turn dark when the system turns dark", () => {
     NoFOUCScript("qualis-theme");
 
-    expect(mockMatchMedia.addEventListener).toHaveBeenCalledWith(
-      "change",
-      window.updateDOM
+    turnSystemDark();
+
+    expect(mockClassList.add).toHaveBeenCalledWith("dark");
+  });
+
+  it("should stay light when the system turns dark after the visitor chose light", () => {
+    NoFOUCScript("qualis-theme");
+    window.updateDOM("light");
+
+    turnSystemDark();
+
+    expect(mockClassList.add).not.toHaveBeenCalled();
+  });
+
+  it("should follow the system when the visitor blocks site storage", () => {
+    blockStorage();
+    mockMatchMedia.matches = true;
+
+    NoFOUCScript("qualis-theme");
+
+    expect(mockClassList.add).toHaveBeenCalledWith("dark");
+  });
+
+  it("should show the system mode when the visitor blocks site storage", () => {
+    blockStorage();
+
+    NoFOUCScript("qualis-theme");
+
+    expect(mockDocumentElement.setAttribute).toHaveBeenLastCalledWith(
+      "data-mode",
+      "system"
     );
   });
 

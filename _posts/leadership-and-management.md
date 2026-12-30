@@ -1,7 +1,13 @@
 ---
 title: "Leadership and Management: What's the Difference and Why It Matters"
 excerpt: "Management focuses on coordination and control; leadership on vision and influence. This post explores both, and how to consciously shift between them to build healthier systems, stronger teams, and more thoughtful outcomes."
+searchTitle: "Leadership vs Management: What's the Difference?"
+searchDescription: "Management is about coordination and control. Leadership is about vision and influence. How engineering managers can move between the two."
 topic: "think"
+related:
+  - the-fork-in-the-org-chart
+  - agree-and-adjust
+  - deflect-and-defer
 date: "2025-05-26"
 author:
   name: SVO
@@ -68,7 +74,7 @@ Great leadership is often invisible. Often, the ideal is that the person or grou
 Effective management provides clarity and accountability without friction. It shows up in:
 
 - **Templates and systems**: Like [epic, story, and bug templates](/posts/epic-story-and-bug-templates) that make expectations clear.
-- **Regular feedback loops**: Through [structured 1:1](1-on-1-structure), retrospectives, and planning.
+- **Regular feedback loops**: Through [structured 1:1](/posts/1-on-1-structure), retrospectives, and planning.
 - **Decision-making processes**: Tools like [Architectural Decision Records](/posts/making-better-decisions-with-adr) that improve alignment without slowing you down.
 
 You manage to **stabilize** the system and make it repeatable.
