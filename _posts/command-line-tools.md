@@ -25,10 +25,10 @@ It is intended for absolute beginners. If you have the love already, move right 
 
 The setup in the repository gives you a virtual machine with everything installed, so you can try things without worrying about your own computer.
 
-If you already have a Debian or Ubuntu machine, you can install the tools there instead. The ones not in this list come with the system:
+If you already have a Debian or Ubuntu machine, you can install the tools there instead. Most of the others come with the system:
 
 ```bash
-sudo apt-get install locate ncdu tree psmisc nmap lsof mc wondershaper jq
+sudo apt-get install locate ncdu tree psmisc nmap lsof mc jq
 ```
 
 ## Finding Things
@@ -97,7 +97,7 @@ sudo apt-get install locate ncdu tree psmisc nmap lsof mc wondershaper jq
 - **write** - Sends a message to one of them, using the name and terminal that **who** gave you. Type your message, then press **Ctrl+D** to finish.
 
   ```bash
-  write <username> <terminal>
+  sudo write <username> <terminal>
   ```
 
 ## Working With Text
@@ -122,12 +122,7 @@ sudo apt-get install locate ncdu tree psmisc nmap lsof mc wondershaper jq
   nmap localhost
   ```
 
-- **wondershaper** - Limits how fast a network adapter can go, which is handy for seeing what a slow connection feels like. This limits **eth0** to 1024 kilobits per second down and 256 up, and then removes the limit:
-
-  ```bash
-  sudo wondershaper eth0 1024 256
-  sudo wondershaper remove eth0
-  ```
+- **wondershaper** - Limits how fast a network adapter can go, which is handy for seeing what a slow connection feels like.
 
 ## Putting Them Together
 
